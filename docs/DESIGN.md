@@ -101,3 +101,15 @@ missing, and it wasn't clear which matches a report used.
   button.
 - **Print**: event pages and reports switch to a light sheet (white, dark text, light borders), with the menu, forms,
   sliders, strip and buttons hidden. The field drawings keep their dark background so the coloured routes stay visible.
+
+## The Toggle fight on the site (6 Dec)
+
+Brief: for 2360A's drive team and scouts, make the buzzer-time Toggle fight visible wherever they already look: a team's report, a replay, and each match in event prep. Same dark panels, gold accent and Big Shoulders numbers as the rest of the site; the new colour roles are fixed everywhere so they read the same on every page.
+
+- Colour roles: gold = the other alliance's Toggles and trips to them (what you take); warm grey = your own Toggles; rose (#ef6b8a) = opponents coming for you; green/red only for "helps / costs" in the league charts. Red and blue stay reserved for alliances.
+- Field drawings are always from the team's own side (own Toggles bottom and left), matching the existing auton maps.
+- **Report → The Toggle fight**: role strip (locker / guard / raider / scorer per match), facts list, a field with trip paths whose thickness is trips per match, a raid timeline (one row per match, dot per trip, median line), and "Playing against it" tips written from thresholds in `fightTips`.
+- **Replay → Toggles strip**: one bar per readable wall, white notches for steals, a list of steals that jumps the replay to 4 s before each one; on the 3D field the Toggle bar shows its current colour and its quadrant flashes in the new owner's colour for 1.6 s (off with reduced motion).
+- **Event prep → Toggle plan**: sits beside the auton map (stacked under 1100 px). Risk line from `strategy.json` "risk", four steps, and a timing bar (Auton 15 / Score 75 / Raid 25 / Off 5, proportional to the 2:00 match).
+- **How it's won** (new home section, `js/strategy.js`, loaded near the viewport): one authored animation (a late raid flips red's left Toggle, the three yellow halves change owner, the score swings), with a Replay button and a static end state under reduced motion; then the league charts and a "compare your team" panel.
+- Scanner/verification: rendered at 1360 and 390 wide with Playwright (swiftshader) and checked by eye; `tests/site_check.py` passes. No new scanner run this round.

@@ -287,3 +287,10 @@
 - Found that `tools/toggle_flips.py` only looks 122 s past the start of autonomous, so on streams with a long scoring pause it misses late flips, and `late` (t >= 90) is on the wrong clock. `tools/timeline.py` puts everything on the match clock. The site's flip counts still use the old window; fixing toggle_flips is a to-do.
 - Toggle colour is read wrong on some walls of some streams (the camera sees the back of the Toggle). Those walls are now detected and skipped in the study (see tools/strategy/common.py). The site's Toggle facts don't skip them yet.
 - The old scouting report's Midfield ending (average position over the last 10 s) misses robots that arrive late. 2360A parked in 3 of 7 Great Lakes matches.
+
+### Dec 6 (overnight) — The Toggle fight on the site
+
+- `tools/toggle_flips.py`: reads the whole match (it stopped 122 s after autonomous started, so late flips on streams with a scoring pause were lost), drops readings while a robot is within 70 cm of the Toggle, finds walls the camera reads backwards (impossible colours in autonomous) and skips them, takes Cornfield's top-down Toggle reads (`data/strategy/toggles_topdown/`), and writes each replay's Toggle colours over time (`toggles`).
+- `tools/scout_report.py`: per match the robot's role (locker/guard/raider/scorer), trips to the far Toggles with start/end times, where it is at the buzzer (last 2 s, not the old 10-s average), its own Toggles in autonomous and at the buzzer, which trips took the Toggle, and when its own Toggles were taken and taken back. Per team in `sections.fight`.
+- `tools/strategy_site.py` writes `site2/data/strategy.json` (league numbers for How it's won and the match-plan risk line). Added to rebuild.sh after scout_report.
+- Site: Toggle fight section on reports (and the phone fold-out), Toggle strip + steal list + quadrant flash in replays, Toggle plan per match in event prep, Toggle trips sort in the pick list, and the new How it's won section.
