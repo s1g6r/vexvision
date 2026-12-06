@@ -182,6 +182,17 @@ const EQ = [["far", "Their bottom Toggle", "far wall", false], ["mine_l", "Your 
 const PPS = 70 / 2 / 120;   // a median alliance scores about 70 a match, two robots, 120 seconds
 const egRate = (left) => Math.round(left * PPS);
 const eg = { level: S.trip_success?.by_level ? "local" : "all", answer: false, margin: -6, left: 30, score: egRate(30), cy: 2, me: 0, them: 0, q: { far: ["theirs", 3], mine_l: ["yours", 2], far_r: ["theirs", 2], mine_b: ["yours", 3] } };
+const QK = ["far", "far_r", "mine_l", "mine_b"], CS = { yours: "Y", theirs: "T", nobody: "N" }, SC = { Y: "yours", T: "theirs", N: "nobody" };
+const egCode = () => [eg.margin, eg.left, eg.score, eg.cy, eg.me, eg.them, eg.answer ? 1 : 0, eg.level, QK.map((k) => CS[eg.q[k][0]] + eg.q[k][1]).join("")].join("_");
+(() => {   // a shared setup: ?eg=… in the address
+  const c = new URLSearchParams(location.search).get("eg"); if (!c) return;
+  const p = c.split("_"); if (p.length !== 9) return;
+  const n = p.slice(0, 7).map(Number); if (n.some((x) => !Number.isFinite(x))) return;
+  const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(v)));
+  Object.assign(eg, { margin: clampN(n[0], -60, 60), left: [45, 30, 15].includes(n[1]) ? n[1] : 30, score: clampN(n[2], 0, 40), cy: clampN(n[3], 0, 8), me: clampN(n[4], 0, 2), them: clampN(n[5], 0, 2), answer: n[6] === 1, level: ["local", "signature", "all"].includes(p[7]) ? p[7] : eg.level });
+  const qs = p[8].match(/[YTN]\d/g) || [];
+  if (qs.length === 4) QK.forEach((k, i) => { eg.q[k] = [SC[qs[i][0]], +qs[i][1]]; });
+})();
 const TB = S.trip_success?.by_time || [];
 const RT = S.retakes || [];
 const TBL = { all: TB, ...(S.trip_success?.by_level || {}) }, RTL = { all: RT, ...(S.retakes_level || {}) };
@@ -279,12 +290,12 @@ const endgame = `<figure class="sw-chart wide eg" id="eg">
     </div>
     <p class="eg-legend"><span><i class="g"></i>Where your best plan acts</span><span><i class="r"></i>Where their best reply hits</span></p></div>
     <div class="eg-side">
-      <div class="eg-pre"><span>Try</span>${PRESETS.map((p, i) => `<button type="button" class="chipbtn" data-p="${i}">${p.label}</button>`).join("")}</div>
+      <div class="eg-pre"><span>Try</span>${PRESETS.map((p, i) => `<button type="button" class="chipbtn" data-p="${i}">${p.label}</button>`).join("")}<button type="button" class="chipbtn eg-share">Copy a link to this setup</button></div>
       <div class="eg-knobs">
         <label class="eg-k">Score now<span class="eg-mrg"><input type="range" min="-60" max="60" step="2" value="${eg.margin}" aria-label="Your score minus theirs"><output></output></span></label>
         <div class="eg-k">Time left<div class="seg eg-time" role="group" aria-label="Time left">${[45, 30, 15].map((v) => `<button type="button" data-t="${v}" aria-pressed="${v === eg.left}">0:${v}</button>`).join("")}</div></div>
-        ${S.trip_success?.by_level ? `<div class="eg-k">Rates from<div class="seg eg-lvl" role="group" aria-label="Which events the success rates come from"><button type="button" data-l="local" aria-pressed="true">Local events</button><button type="button" data-l="signature" aria-pressed="false">Signature events</button><button type="button" data-l="all" aria-pressed="false">All</button></div></div>` : ""}
-        <div class="eg-k">The other alliance<div class="seg eg-ans" role="group" aria-label="What the other alliance does"><button type="button" data-a="0" aria-pressed="true">Keeps scoring</button><button type="button" data-a="1" aria-pressed="false">Answers with its best move</button></div></div>
+        ${S.trip_success?.by_level ? `<div class="eg-k">Rates from<div class="seg eg-lvl" role="group" aria-label="Which events the success rates come from">${[["local", "Local events"], ["signature", "Signature events"], ["all", "All"]].map(([v, l]) => `<button type="button" data-l="${v}" aria-pressed="${eg.level === v}">${l}</button>`).join("")}</div></div>` : ""}
+        <div class="eg-k">The other alliance<div class="seg eg-ans" role="group" aria-label="What the other alliance does"><button type="button" data-a="0" aria-pressed="${!eg.answer}">Keeps scoring</button><button type="button" data-a="1" aria-pressed="${eg.answer}">Answers with its best move</button></div></div>
         <label class="eg-k">A robot that keeps scoring adds ${step("score", eg.score, 0, 40, "points")} points, theirs too<small class="eg-hint">A typical robot adds about this much in the time left: a median alliance scores 70 a match.</small></label>
       </div>
       <p class="eg-sr" aria-live="polite"></p><div class="eg-out"></div>
@@ -436,7 +447,7 @@ draw(reduced ? 7.5 : 0);
     } else return;
     egRender();
   });
-  f.querySelectorAll(".eg-pre button").forEach((b) => b.addEventListener("click", () => {
+  f.querySelectorAll(".eg-pre button[data-p]").forEach((b) => b.addEventListener("click", () => {
     const p = PRESETS[+b.dataset.p];
     Object.assign(eg, { margin: p.margin, left: p.left, cy: p.cy, me: p.me, them: p.them, score: egRate(p.left), q: JSON.parse(JSON.stringify(p.q)) });
     f.querySelector(".eg-mrg input").value = eg.margin;
@@ -445,6 +456,13 @@ draw(reduced ? 7.5 : 0);
     f.querySelectorAll(".eg-step").forEach((sp) => { const k = sp.dataset.k; sp.querySelector("output").textContent = k.startsWith("q.") ? eg.q[k.slice(2)][1] : eg[k]; });
     egRender();
   }));
+  f.querySelector(".eg-share").addEventListener("click", async (e) => {
+    const u = new URL(location.href); u.searchParams.set("eg", egCode()); u.hash = "won";
+    const b = e.currentTarget, was = b.textContent;
+    try { await navigator.clipboard.writeText(u.toString()); b.textContent = "Link copied"; } catch { history.replaceState(null, "", u); b.textContent = "Link is in the address bar"; }
+    setTimeout(() => { b.textContent = was; }, 2200);
+  });
+  if (new URLSearchParams(location.search).has("eg")) setTimeout(() => f.scrollIntoView({ block: "start" }), 300);
   f.querySelector(".eg-print").addEventListener("click", () => {
     const was = document.body.dataset.print || ""; document.body.dataset.print = "rules";
     const back = () => { document.body.dataset.print = was; window.removeEventListener("afterprint", back); };
