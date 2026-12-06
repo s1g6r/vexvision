@@ -181,12 +181,13 @@ function compare(id) {
 const EQ = [["far", "Their bottom Toggle", "far wall", false], ["mine_l", "Your left Toggle", "left wall", true], ["far_r", "Their left Toggle", "right wall", false], ["mine_b", "Your bottom Toggle", "near wall", true]];
 const PPS = 70 / 2 / 120;   // a median alliance scores about 70 a match, two robots, 120 seconds
 const egRate = (left) => Math.round(left * PPS);
-const eg = { level: S.trip_success?.by_level ? "local" : "all", answer: false, margin: -6, left: 30, score: egRate(30), cy: 2, me: 0, them: 0, q: { far: ["theirs", 3], mine_l: ["yours", 2], far_r: ["theirs", 2], mine_b: ["yours", 3] } };
+const eg = { park: 1, level: S.trip_success?.by_level ? "local" : "all", answer: false, margin: -6, left: 30, score: egRate(30), cy: 2, me: 0, them: 0, q: { far: ["theirs", 3], mine_l: ["yours", 2], far_r: ["theirs", 2], mine_b: ["yours", 3] } };
 const QK = ["far", "far_r", "mine_l", "mine_b"], CS = { yours: "Y", theirs: "T", nobody: "N" }, SC = { Y: "yours", T: "theirs", N: "nobody" };
-const egCode = () => [eg.margin, eg.left, eg.score, eg.cy, eg.me, eg.them, eg.answer ? 1 : 0, eg.level, QK.map((k) => CS[eg.q[k][0]] + eg.q[k][1]).join("")].join("_");
+const egCode = () => [eg.margin, eg.left, eg.score, eg.cy, eg.me, eg.them, eg.answer ? 1 : 0, eg.level, QK.map((k) => CS[eg.q[k][0]] + eg.q[k][1]).join(""), Math.round(eg.park * 100)].join("_");
 (() => {   // a shared setup: ?eg=… in the address
   const c = new URLSearchParams(location.search).get("eg"); if (!c) return;
-  const p = c.split("_"); if (p.length !== 9) return;
+  const p = c.split("_"); if (p.length !== 9 && p.length !== 10) return;
+  if (p.length === 10 && [100, 80, 60].includes(+p[9])) eg.park = +p[9] / 100;
   const n = p.slice(0, 7).map(Number); if (n.some((x) => !Number.isFinite(x))) return;
   const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(v)));
   Object.assign(eg, { margin: clampN(n[0], -60, 60), left: [45, 30, 15].includes(n[1]) ? n[1] : 30, score: clampN(n[2], 0, 40), cy: clampN(n[3], 0, 8), me: clampN(n[4], 0, 2), them: clampN(n[5], 0, 2), answer: n[6] === 1, level: ["local", "signature", "all"].includes(p[7]) ? p[7] : eg.level });
@@ -214,7 +215,7 @@ function egMoves(s, side) {
     if (!r) continue;
     out.push({ k, name: home ? `Take back ${NM[k]}` : `Flip ${NM[k]}`, p: r.p, apply: (t) => { t.q[k] = [mine, t.q[k][1]]; }, own: home });
   }
-  out.push({ k: "park", name: "Park in the Midfield", p: 1, apply: side === "us" ? (t) => { t.me += 1; } : (t) => { t.them += 1; }, park: true });
+  out.push({ k: "park", name: "Park in the Midfield", p: eg.park, apply: side === "us" ? (t) => { t.me += 1; } : (t) => { t.them += 1; }, park: true });
   return out;
 }
 function egCombos(mv, free) {
@@ -296,20 +297,21 @@ const endgame = `<figure class="sw-chart wide eg" id="eg">
         <div class="eg-k">Time left<div class="seg eg-time" role="group" aria-label="Time left">${[45, 30, 15].map((v) => `<button type="button" data-t="${v}" aria-pressed="${v === eg.left}">0:${v}</button>`).join("")}</div></div>
         ${S.trip_success?.by_level ? `<div class="eg-k">Rates from<div class="seg eg-lvl" role="group" aria-label="Which events the success rates come from">${[["local", "Local events"], ["signature", "Signature events"], ["all", "All"]].map(([v, l]) => `<button type="button" data-l="${v}" aria-pressed="${eg.level === v}">${l}</button>`).join("")}</div></div>` : ""}
         <div class="eg-k">The other alliance<div class="seg eg-ans" role="group" aria-label="What the other alliance does"><button type="button" data-a="0" aria-pressed="${!eg.answer}">Keeps scoring</button><button type="button" data-a="1" aria-pressed="${eg.answer}">Answers with its best move</button></div></div>
+<div class="eg-k">Parking works<div class="seg eg-park" role="group" aria-label="How often a robot that goes to park gets in">${[[1, "Every time"], [0.8, "4 in 5"], [0.6, "3 in 5"]].map(([v, l]) => `<button type="button" data-pk="${v}" aria-pressed="${eg.park === v}">${l}</button>`).join("")}</div></div>
         <label class="eg-k">A robot that keeps scoring adds ${step("score", eg.score, 0, 40, "points")} points, theirs too<small class="eg-hint">A typical robot adds about this much in the time left: a median alliance scores 70 a match.</small></label>
       </div>
       <p class="eg-sr" aria-live="polite"></p><div class="eg-out"></div>
     </div>
   </div>
   <div class="eg-rules"><div class="eg-rh"><b>Rules of thumb</b><button type="button" class="chipbtn eg-print">Print for the drive team</button></div><span>The first four come from running the planner over a few hundred setups with 0:30 and 0:15 left; the last two from what tracked matches show about steals.</span><ol>
-    <li><b>Last 15 seconds, park.</b> A robot without a Toggle job is worth 8 points parked, about twice what a typical robot scores in that time. In tracked matches parking netted less, about ${PARK ? sgn(PARK.points) : "+2"} a match, about the same as a late trip to their Toggle, but it's a near-sure gain where the trip is a long shot.</li>
+    <li><b>Last 15 seconds, park.</b> A robot without a Toggle job is worth 8 points parked, about twice what a typical robot scores in that time. In tracked matches parking netted less, about ${PARK ? sgn(PARK.points) : "+2"} a match, about the same as a late trip to their Toggle, but it's a near-sure gain where the trip is a long shot. The planner still picks parking in close matches when only 3 in 5 parking attempts get in.</li>
     <li><b>Down 20 or more, go for Toggles.</b> Parking won't close that gap. Send robots at their most loaded quadrants, knowing a late trip takes the Toggle only about 1 time in ${TB[2] && TB[2].took ? Math.round(TB[2].trips / TB[2].took) : 8}. In Signature matches with a live score, alliances down 15 or more with a minute left that made two or more Toggle trips came back 49% of the time, against 31% for those that made one or none (118 alliances).</li>
     <li><b>Ahead, don't gamble.</b> Park and keep scoring. A flip attempt pulls a robot away for a small chance at points you don't need.</li>
     <li><b>Count the Midfield before the buzzer.</b> Two of theirs against one of yours hands them the Center Goal's yellows. A tie gives them to nobody.</li>
     <li><b>Watch your Toggles from 0:25.</b> A Toggle stolen in the last 20 seconds came back only ${RT[2] && RT[2].back != null ? pct(RT[2].back) : "10%"} of the time, against ${RT[0] && RT[0].back != null ? pct(RT[0].back) : "62%"} earlier. A robot scoring near them makes a late steal harder, and once one is taken there's rarely time to win it back.</li>
     <li><b>Last 3 seconds, hands off.</b> A Toggle a robot is touching at the buzzer counts for nobody, yours included.</li>
   </ol></div>
-  <p class="cap">Success rates come from every tracked trip at this point in a match, good robots and bad, so treat them as a floor for a robot built to flip. Parking assumes the robot gets in. Every robot not on a job is assumed to keep scoring, on both sides, and the chances allow for the usual swing in the time left. The planner can't see defense or Pins, so it's a guide to what's at stake, not a promise.</p>
+  <p class="cap">Success rates come from every tracked trip at this point in a match, good robots and bad, so treat them as a floor for a robot built to flip. Parking works as often as you set it to, for both sides; pushing and crowding can keep a robot out. Every robot not on a job is assumed to keep scoring, on both sides, and the chances allow for the usual swing in the time left. The planner can't see defense or Pins, so it's a guide to what's at stake, not a promise.</p>
 </figure>`;
 function egRender() {
   const f = root.querySelector("#eg"); if (!f) return;
@@ -437,6 +439,7 @@ draw(reduced ? 7.5 : 0);
   f.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.q) { eg.q[b.dataset.q][0] = b.dataset.v; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
+    else if (b.dataset.pk) { eg.park = +b.dataset.pk; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
     else if (b.dataset.l) { eg.level = b.dataset.l; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
     else if (b.dataset.a) { eg.answer = b.dataset.a === "1"; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
     else if (b.dataset.t) { eg.left = +b.dataset.t; eg.score = egRate(eg.left); f.querySelector('.eg-step[data-k="score"] output').textContent = eg.score; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
