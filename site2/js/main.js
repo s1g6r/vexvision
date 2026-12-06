@@ -567,6 +567,10 @@ function togglePlan(me, partner, op) {
     const left = (c) => { const k = Math.max(0, Math.round(120 - c)); return `${Math.floor(k / 60)}:${String(k % 60).padStart(2, "0")}`; };
     return ` Most of their trips come between ${left(q1)} and ${left(q3)} left on the clock.`; })() : "";
   const totalThreat = threat.bottom + threat.left;
+  const lostN = op.reduce((a, n) => a + (S(n).fight?.lost_during || 0), 0), backN = op.reduce((a, n) => a + (S(n).fight?.retook || 0), 0);
+  const retakers = lostN >= 3 && backN * 3 >= lostN * 2, slow = lostN >= 3 && backN * 3 <= lostN;
+  const answer = retakers ? ` They took back ${backN} of the ${lostN} Toggles they lost, so go later and stay on it until 0:03.` : slow ? ` They took back only ${backN} of the ${lostN} Toggles they lost, so an earlier steal can hold.` : "";
+  const goAt = retakers ? "About 0:15 left" : slow ? "About 0:45 left" : "About 0:30 left";
   if (!opF.length && !target) return "";
   const m = 30, s = 180, W = s + 2 * m, c = m + s / 2;
   const bar = (x, y, vert, cls) => vert ? `<rect class="${cls}" x="${x - 5}" y="${y - 26}" width="10" height="52" rx="5"/>` : `<rect class="${cls}" x="${x - 26}" y="${y - 5}" width="52" height="10" rx="5"/>`;
@@ -583,7 +587,7 @@ function togglePlan(me, partner, op) {
   </svg>`;
   const steps = [
     `<li><b>Autonomous:</b> set both of your Toggles.${mine && (a.set || a.neutral) ? ` ${esc(me)} has set its own ${a.set || 0} of ${(a.set || 0) + (a.neutral || 0) + (a.wrong || 0)} times we could read.` : ""}</li>`,
-    target ? `<li><b>About 0:30 left:</b> ${esc(go)} goes for their ${target === "right" ? "left" : "bottom"} Toggle (your ${target} one). ${esc(targetWhy)}, so it decides their yellows.</li>` : "",
+    target ? `<li><b>${goAt}:</b> ${esc(go)} goes for their ${target === "right" ? "left" : "bottom"} Toggle (your ${target} one). ${esc(targetWhy)}, so it decides their yellows.${answer}</li>` : "",
     totalThreat >= 0.6 ? `<li><b>Watch your ${threat.left >= threat.bottom ? "left" : "bottom"} Toggle:</b> ${esc((threat.left >= threat.bottom ? who.left : who.bottom).join(" and ") || op.join(" and "))} come${(threat.left >= threat.bottom ? who.left : who.bottom).length === 1 ? "s" : ""} for it about ${Math.max(threat.left, threat.bottom).toFixed(1)} times a match.${when} Retake it after their last visit, not during it.</li>`
       : `<li><b>Your Toggles:</b> these opponents rarely come for them (${totalThreat.toFixed(1)} trips a match between them), so keep both robots scoring until the raid.</li>`,
     `<li><b>Last 3 seconds:</b> everyone off the Toggles. A Toggle a robot is touching at the buzzer counts for nobody.</li>`,
@@ -718,8 +722,7 @@ function evMatches(ev, me, mine) {
   return `<div class="pm-sec"><h4 class="disp" style="font-size:34px;margin:30px 0 4px">${esc(me)}'s matches</h4>` + jumpStrip(mine, me) + mine.map((m, mi) => {
     const v = matchView(m, me);
     return `<div class="pm" id="pm-${mi}"><div class="pm-head"><b>${esc(m.m)}</b><span>${v.red ? "Red" : "Blue"} alliance${v.win != null ? ` · ${Math.round(v.win * 100)}% to win going in` : ""}</span>${v.done ? `<span class="res">${v.res} ${v.my}–${v.th}</span>` : ""}</div>
-      ${planBlock(me, v.partner[0], v.op)}
-      ${togglePlan(me, v.partner[0], v.op)}
+      <div class="pm-plans">${planBlock(me, v.partner[0], v.op)}${togglePlan(me, v.partner[0], v.op)}</div>
       <div class="pm-grid">${v.partner.map((p) => teamCard(p, v.side, ev, me, true)).join("")}${v.op.map((o) => teamCard(o, v.oside, ev, me, false)).join("")}</div></div>`;
   }).join("") + "</div>";
 }
