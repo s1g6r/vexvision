@@ -137,6 +137,7 @@ const mine = `<div class="sw-team"><form class="find sw-find" autocomplete="off"
 function compare(id) {
   const R = V.REP[id], F = R?.sections?.fight, el = root.querySelector(".sw-me");
   if (!F) { el.innerHTML = `<p class="scout-note">No tracked matches for ${esc(id)} yet.</p>`; return; }
+  try { localStorage.setItem("vv-me", id); } catch {}
   const all = Object.values(V.REP).map((r) => r.sections?.fight).filter((f) => f && f.n >= 3);
   const med = (f) => { const v = all.map(f).sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; };
   const share = (o, k) => (o[k] || 0) / Math.max(1, Object.values(o).reduce((a, b) => a + b, 0));
@@ -157,7 +158,8 @@ function compare(id) {
 
 root.querySelector(".won-body").innerHTML = intro + `<div class="sw-grid">${timing}${buzzer}</div><div class="sw-grid">${riskFig}${tripWin.replace('class="sw-chart"', 'class="sw-chart tw-fig"')}</div>${habits}<div class="sw-grid">${setups}${uneven}</div><div class="sw-grid">${events.replace('class="sw-chart wide"', 'class="sw-chart"')}${mine}</div>${plays}`;
 root.querySelector(".sw-find").addEventListener("submit", (e) => { e.preventDefault(); const id = root.querySelector("#sw-q").value.trim().toUpperCase(); if (id) compare(id); });
-const me = localStorage.getItem("vv-me") || "2360A";
+let me = "2360A"; try { me = localStorage.getItem("vv-me") || me; } catch {}
+window.addEventListener("vv-compare", (e) => { root.querySelector("#sw-q").value = e.detail; compare(e.detail); });
 root.querySelector("#sw-q").value = me; compare(me);
 
 /* ---------- the animation loop ---------- */

@@ -883,7 +883,8 @@ function fightPart(id, S, n) {
       ${ownN + farN ? `<p class="cap">Toggle colours come from the walls the camera reads reliably, so some matches have none.</p>` : ""}</div>
     <div>${fightField(F)}<p class="cap">Seen from its own side, bottom left. Gold bars are the other alliance's Toggles; the thicker the path, the more often it goes for that one.</p>
       ${raidTimeline(REP[id].matches)}
-      ${tips.length ? `<h5 class="vs-h">Playing against it</h5><ul class="vs-list">${tips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>
+      ${tips.length ? `<h5 class="vs-h">Playing against it</h5><ul class="vs-list">${tips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      <a class="more fight-cmp" href="#won" data-cmp="${esc(id)}">Compare ${esc(id)} with what wins</a></div>
   </section>`;
 }
 function reportParts(id) {
@@ -1005,6 +1006,7 @@ function showTeam(id) {
     ${other.length ? `<div class="scout-head" style="margin-top:34px"><b>Other videos</b></div><div class="vids">${other.map((v) => `<a class="vid" href="${v.u || yt(v.id)}"><span class="th">${thumb(v.id)}</span>${esc(v.t)}<br><small>${esc(v.c)}</small></a>`).join("")}</div>` : ""}`;
 }
 document.addEventListener("click", (e) => {
+  const c = e.target.closest("[data-cmp]"); if (c) { try { localStorage.setItem("vv-me", c.dataset.cmp); } catch {} window.dispatchEvent(new CustomEvent("vv-compare", { detail: c.dataset.cmp })); }
   const b = e.target.closest("[data-replay]"); if (!b) return;
   document.getElementById("replay").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   loadReplay(b.dataset.replay, true, b.dataset.t != null ? +b.dataset.t : null);
