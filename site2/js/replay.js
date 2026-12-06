@@ -194,7 +194,7 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
     const nearest = (q, tt, side) => {   // the robot of the stealing alliance closest to that Toggle just before the change
       let best = null;
       robots.forEach((r) => { if (r.side !== side) return; for (let a = tt - 3; a <= tt + 0.5; a += 0.5) { const p = sample(r.path, a); const d = Math.hypot(p[1] - TOGM[q][0], p[2] - TOGM[q][1]); if (d < 1.0 && (!best || d < best.d)) best = { d, r }; } });
-      return best ? best.r.label : null;
+      return best ? (best.r.named ? best.r.team : best.r.maybe ? `${best.r.maybe[0]} or ${best.r.maybe[1]}` : best.r.label) : null;
     };
     const whoAt = (q, tt, side) => { const e = R.events.find((x) => (x.type === "flip" || x.type === "half") && x.q === q && Math.abs(x.t - tt) < 5); return e?.team || nearest(q, tt, side); };
     const stealList = [];
