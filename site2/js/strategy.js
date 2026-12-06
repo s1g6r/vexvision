@@ -154,7 +154,7 @@ function compare(id) {
     <a class="btn ghost" href="#report-${esc(id)}">${esc(id)}'s full Toggle fight</a>`;
 }
 
-root.querySelector(".won-body").innerHTML = intro + `<div class="sw-grid">${timing}${buzzer}</div><div class="sw-grid">${riskFig}${tripWin.replace('class="sw-chart"', 'class="sw-chart tw-fig"')}</div>${habits}<div class="sw-grid">${uneven}${events.replace('class="sw-chart wide"', 'class="sw-chart"')}</div>${plays}<div class="sw-grid">${setups}${mine}</div>`;
+root.querySelector(".won-body").innerHTML = intro + `<div class="sw-grid">${timing}${buzzer}</div><div class="sw-grid">${riskFig}${tripWin.replace('class="sw-chart"', 'class="sw-chart tw-fig"')}</div>${habits}<div class="sw-grid">${setups}${uneven}</div><div class="sw-grid">${events.replace('class="sw-chart wide"', 'class="sw-chart"')}${mine}</div>${plays}`;
 root.querySelector(".sw-find").addEventListener("submit", (e) => { e.preventDefault(); const id = root.querySelector("#sw-q").value.trim().toUpperCase(); if (id) compare(id); });
 const me = localStorage.getItem("vv-me") || "2360A";
 root.querySelector("#sw-q").value = me; compare(me);
