@@ -577,6 +577,7 @@ function togglePlan(me, partner, op) {
   const lostN = op.reduce((a, n) => a + (S(n).fight?.lost_during || 0), 0), backN = op.reduce((a, n) => a + (S(n).fight?.retook || 0), 0);
   const retakers = lostN >= 3 && backN * 3 >= lostN * 2, slow = lostN >= 3 && backN * 3 <= lostN;
   const answer = retakers ? ` They took back ${backN} of the ${lostN} Toggles they lost, so go later and stay on it until 0:03.` : slow ? ` They took back only ${backN} of the ${lostN} Toggles they lost, so an earlier steal can hold.` : "";
+  const lateBack = STRAT?.retakes?.[2]?.back ?? null, earlyBack = STRAT?.retakes?.[0]?.back ?? null;
   const goAt = retakers ? "About 0:15 left" : slow ? "About 0:45 left" : "About 0:30 left";
   if (!opF.length && !target) return "";
   const m = 30, s = 180, W = s + 2 * m, c = m + s / 2;
@@ -595,7 +596,7 @@ function togglePlan(me, partner, op) {
   const steps = [
     `<li><b>Autonomous:</b> set both of your Toggles.${mine && (a.set || a.neutral) ? ` ${esc(me)} has set its own ${a.set || 0} of ${(a.set || 0) + (a.neutral || 0) + (a.wrong || 0)} times we could read.` : ""}</li>`,
     target ? `<li><b>${goAt}:</b> ${esc(go)} goes for their ${target === "right" ? "left" : "bottom"} Toggle (your ${target} one). ${esc(targetWhy)}, so it decides their yellows.${answer}${stays ? ` ${esc(stays)} keeps scoring and joins if the steal turns into a fight.` : ""}</li>` : "",
-    totalThreat >= 0.6 ? `<li><b>Watch your ${threat.left >= threat.bottom ? "left" : "bottom"} Toggle:</b> ${esc((threat.left >= threat.bottom ? who.left : who.bottom).join(" and ") || op.join(" and "))} come${(threat.left >= threat.bottom ? who.left : who.bottom).length === 1 ? "s" : ""} for it about ${Math.max(threat.left, threat.bottom).toFixed(1)} times a match.${when} Retake it after their last visit, not during it.</li>`
+    totalThreat >= 0.6 ? `<li><b>Watch your ${threat.left >= threat.bottom ? "left" : "bottom"} Toggle:</b> ${esc((threat.left >= threat.bottom ? who.left : who.bottom).join(" and ") || op.join(" and "))} come${(threat.left >= threat.bottom ? who.left : who.bottom).length === 1 ? "s" : ""} for it about ${Math.max(threat.left, threat.bottom).toFixed(1)} times a match.${when}${lateBack != null ? ` A Toggle taken in the last 20 seconds came back only ${Math.round(lateBack * 100)}% of the time, against ${Math.round(earlyBack * 100)}% with more than 0:45 left, so ${stays ? `${esc(stays)} should be scoring near it by 0:25` : "have a robot near it by 0:25"}. An earlier steal can be retaken after their last visit.` : " Retake it after their last visit, not during it."}</li>`
       : `<li><b>Your Toggles:</b> these opponents rarely come for them (${totalThreat.toFixed(1)} trips a match between them), so keep both robots scoring until the raid.</li>`,
     `<li><b>Last 3 seconds:</b> everyone off the Toggles. A Toggle a robot is touching at the buzzer counts for nobody.</li>`,
   ].filter(Boolean);
