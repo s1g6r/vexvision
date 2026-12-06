@@ -77,6 +77,36 @@ def main():
                 "vs_rating": round(float(np.mean(a[:, 1] - K * a[:, 0])), 1)}
     h, _ = np.histogram(steal_t, np.arange(0, 121, 10))
 
+    # ---- events side by side: how each one plays the Toggle fight
+    evs = {}
+    for f in glob.glob("site2/data/replays/*.json"):
+        R = json.load(open(f))
+        if not isinstance(R, dict) or not R.get("toggles") or not R.get("event"):
+            continue
+        drv = R.get("driver") or 15.0
+        for q, ser in R["toggles"].items():
+            ss = [(t, c) for t, c in ser if t <= drv + 105]
+            if ss:
+                e = evs.setdefault(R["event"], {"read": 0, "stolen": 0})
+                e["read"] += 1; e["stolen"] += ss[-1][1] in ("red", "blue") and ss[-1][1] != QC[q]
+    per_ev = {}
+    for team, r in rep.items():
+        for m in r["matches"]:
+            if "tog" not in m:
+                continue
+            e = per_ev.setdefault(m["event"], {"rm": 0, "trips": 0, "park": 0, "guard": 0.0, "lockers": 0})
+            e["rm"] += 1; e["trips"] += len(m["raids"]); e["park"] += m["end_at"] == "mid"; e["guard"] += m["tog"]["own_bottom"] + m["tog"]["own_left"]
+            e["lockers"] += m.get("role") == "locker"
+    events = []
+    for ev, e in per_ev.items():
+        if e["rm"] < 30:
+            continue
+        t = evs.get(ev, {})
+        events.append({"event": ev, "robot_matches": e["rm"], "trips": round(e["trips"] / e["rm"], 2), "park": round(e["park"] / e["rm"], 3),
+                       "guard": round(e["guard"] / e["rm"], 3), "lockers": round(e["lockers"] / e["rm"], 3),
+                       "stolen": round(t["stolen"] / t["read"], 3) if t.get("read", 0) >= 20 else None, "toggles_read": t.get("read", 0)})
+    events.sort(key=lambda x: -x["trips"])
+
     # ---- habits: how common each one is, and what it's worth (each team compared with itself)
     rows = []
     for team, r in rep.items():
@@ -140,7 +170,7 @@ def main():
         xs = [x for r in rep.values() for m in r["matches"] for x in (m.get("steals") or []) if lo <= x[0] < hi]
         took = sum(x[2] for x in xs); held = sum(x[3] for x in xs)
         win.append({"label": label, "trips": len(xs), "took": took, "held": held})
-    out = {"trip_success": {"trips": rt, "took": tk, "held": hd, "by_time": win},
+    out = {"events": events, "trip_success": {"trips": rt, "took": tk, "held": hd, "by_time": win},
            "points_per_rating": round(K, 2), "favourite_wins": round(fav, 3), "official_matches": int(len(d)),
            "toggles": {"kept": grp(kept), "stolen": grp(stolen), "neutral": grp(neutral)},
            "steal_timing": [int(v) for v in h], "steals_last20": round(float(np.mean(np.array(steal_t) >= 100)), 3) if steal_t else None,

@@ -1,24 +1,106 @@
 {
+ "events": [
+  {
+   "event": "Great Planes Signature",
+   "robot_matches": 554,
+   "trips": 1.9,
+   "park": 0.148,
+   "guard": 0.207,
+   "lockers": 0.258,
+   "stolen": null,
+   "toggles_read": 6
+  },
+  {
+   "event": "GHOST Halloween Spotlight",
+   "robot_matches": 109,
+   "trips": 1.85,
+   "park": 0.128,
+   "guard": 0.201,
+   "lockers": 0.385,
+   "stolen": null,
+   "toggles_read": 13
+  },
+  {
+   "event": "One World Signature",
+   "robot_matches": 302,
+   "trips": 1.75,
+   "park": 0.113,
+   "guard": 0.245,
+   "lockers": 0.311,
+   "stolen": 0.258,
+   "toggles_read": 132
+  },
+  {
+   "event": "Highlander Summit Signature",
+   "robot_matches": 626,
+   "trips": 1.74,
+   "park": 0.139,
+   "guard": 0.234,
+   "lockers": 0.241,
+   "stolen": 0.494,
+   "toggles_read": 83
+  },
+  {
+   "event": "Illini Cornfield Clash Jr. (Fall 2026)",
+   "robot_matches": 177,
+   "trips": 1.67,
+   "park": 0.249,
+   "guard": 0.215,
+   "lockers": 0.215,
+   "stolen": 0.339,
+   "toggles_read": 124
+  },
+  {
+   "event": "Speedway Signature",
+   "robot_matches": 750,
+   "trips": 1.43,
+   "park": 0.175,
+   "guard": 0.201,
+   "lockers": 0.199,
+   "stolen": 0.143,
+   "toggles_read": 70
+  },
+  {
+   "event": "Smoky Mountain Forge Signature",
+   "robot_matches": 287,
+   "trips": 1.43,
+   "park": 0.139,
+   "guard": 0.168,
+   "lockers": 0.132,
+   "stolen": 0.275,
+   "toggles_read": 102
+  },
+  {
+   "event": "Great Lakes #1",
+   "robot_matches": 145,
+   "trips": 1.24,
+   "park": 0.228,
+   "guard": 0.211,
+   "lockers": 0.172,
+   "stolen": 0.297,
+   "toggles_read": 138
+  }
+ ],
  "trip_success": {
-  "trips": 796,
-  "took": 145,
+  "trips": 677,
+  "took": 142,
   "held": 75,
   "by_time": [
    {
     "label": "Before 1:00",
-    "trips": 270,
-    "took": 74,
+    "trips": 233,
+    "took": 71,
     "held": 26
    },
    {
     "label": "1:00 to 1:35",
-    "trips": 298,
+    "trips": 251,
     "took": 53,
     "held": 35
    },
    {
     "label": "Last 25 seconds",
-    "trips": 228,
+    "trips": 193,
     "took": 18,
     "held": 14
    }
@@ -29,22 +111,22 @@
  "official_matches": 878,
  "toggles": {
   "kept": {
-   "n": 296,
-   "won": 0.574,
-   "expected": 0.552,
-   "vs_rating": 7.7
+   "n": 289,
+   "won": 0.578,
+   "expected": 0.553,
+   "vs_rating": 8.3
   },
   "stolen": {
-   "n": 213,
-   "won": 0.39,
-   "expected": 0.457,
-   "vs_rating": -12.6
+   "n": 146,
+   "won": 0.308,
+   "expected": 0.428,
+   "vs_rating": -20.1
   },
   "neutral": {
-   "n": 66,
-   "won": 0.394,
-   "expected": 0.482,
-   "vs_rating": -4.6
+   "n": 59,
+   "won": 0.407,
+   "expected": 0.491,
+   "vs_rating": -5.1
   }
  },
  "steal_timing": [
@@ -53,15 +135,15 @@
   8,
   8,
   10,
-  11,
-  17,
-  25,
+  10,
+  14,
+  23,
   22,
   16,
-  33,
+  32,
   34
  ],
- "steals_last20": 0.358,
+ "steals_last20": 0.367,
  "habits": [
   {
    "key": "trips",

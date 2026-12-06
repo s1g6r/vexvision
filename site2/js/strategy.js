@@ -98,6 +98,15 @@ const setups = `<figure class="sw-chart">
   <p class="cap">Locker: a quarter of driver control at the other alliance's Toggles. Guard: 30% at its own. Raider: mostly on the far side. Scorer: the rest.</p>
 </figure>`;
 
+const EV = (S.events || []).filter((e) => e.robot_matches >= 60);
+const evMax = Math.max(...EV.map((e) => e.trips), 1);
+const events = EV.length ? `<figure class="sw-chart wide">
+  <figcaption><b>Every event fights over Toggles, local ones included</b><span>Per tracked robot in each match. Toggles stolen at the buzzer only where the camera reads enough Toggle colours.</span></figcaption>
+  <div class="evt" role="table"><div class="evt-r evt-h" role="row"><span role="columnheader">Event</span><span role="columnheader" class="evt-th">Trips to their Toggles</span><span role="columnheader">Lockers</span><span role="columnheader">Parks</span><span role="columnheader">Toggles stolen at the buzzer</span></div>
+  ${EV.map((e) => `<div class="evt-r${/Cornfield|Great Lakes/.test(e.event) ? " local" : ""}" role="row"><span role="cell">${esc(V.shortEv(e.event))}${/Cornfield|Great Lakes/.test(e.event) ? ' <small class="tag">Illinois</small>' : ""}</span>
+    <span role="cell" class="evt-trips"><span class="evt-bar"><i style="width:${(e.trips / evMax) * 100}%"></i></span><b>${e.trips.toFixed(1)}</b></span><span role="cell">${pct(e.lockers)}</span><span role="cell">${pct(e.park)}</span><span role="cell">${e.stolen != null ? pct(e.stolen) : "–"}</span></div>`).join("")}</div>
+</figure>` : "";
+
 /* ---------- 3. for one team: its habits next to what pays ---------- */
 const mine = `<div class="sw-team"><form class="find sw-find" autocomplete="off"><label for="sw-q" hidden>Team</label><input id="sw-q" placeholder="Your team, like 2360A" spellcheck="false"><button class="btn solid" type="submit">Compare</button></form><div class="sw-me"></div></div>`;
 function compare(id) {
@@ -121,7 +130,7 @@ function compare(id) {
     <a class="btn ghost" href="#report-${esc(id)}">${esc(id)}'s full Toggle fight</a>`;
 }
 
-root.querySelector(".won-body").innerHTML = intro + `<div class="sw-grid">${timing}${buzzer}</div>${tripWin}${habits}<div class="sw-grid">${setups}${mine}</div>`;
+root.querySelector(".won-body").innerHTML = intro + `<div class="sw-grid">${timing}${buzzer}</div>${tripWin}${habits}${events}<div class="sw-grid">${setups}${mine}</div>`;
 root.querySelector(".sw-find").addEventListener("submit", (e) => { e.preventDefault(); const id = root.querySelector("#sw-q").value.trim().toUpperCase(); if (id) compare(id); });
 const me = localStorage.getItem("vv-me") || "2360A";
 root.querySelector("#sw-q").value = me; compare(me);

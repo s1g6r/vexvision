@@ -153,7 +153,16 @@ def series(perc, obs, driver, bad):
 
 SPLIT = {}   # flips checked on the video that ended half turned (data/toggle_split.json)
 
-def bad_walls(items):
+def auton_reads(perc, obs):
+    """Every red/blue reading during autonomous, per wall: (readings, readings showing the other alliance)."""
+    ts = perc.get("t_start"); out = {}
+    for q, v in obs.items():
+        cs = [c for t, c in v if c in ("red", "blue") and ts <= t <= ts + 15]
+        out[q] = (len(cs), sum(c != F.QUADRANT_COLOR[q] for c in cs))
+    return out
+
+
+def bad_walls(items, reads=()):
     """Walls a stream reads wrong. In autonomous neither alliance may touch the other's side, so a Toggle
     showing the other alliance's colour at the end of autonomous is almost always a misread (the camera sees
     the back of the Toggle). A wall where over a quarter of autonomous endings look like that is skipped."""
@@ -164,17 +173,26 @@ def bad_walls(items):
             if col in ("red", "blue"):
                 c[(ev, q)][0] += 1
                 c[(ev, q)][1] += col != F.QUADRANT_COLOR[q]
-    return {k for k, (n, o) in c.items() if (n >= 8 and o / n > 0.25) or (n >= 4 and o / n > 0.5)}
+    bad = {k for k, (n, o) in c.items() if (n >= 8 and o / n > 0.25) or (n >= 4 and o / n > 0.5)}
+    r = collections.defaultdict(lambda: [0, 0])
+    for ev, rd in reads:
+        for q, (n, o) in rd.items():
+            r[(ev, q)][0] += n; r[(ev, q)][1] += o
+    bad |= {k for k, (n, o) in r.items() if (n >= 6 and o / n > 0.5) or (n >= 20 and o / n > 0.3)}
+    return bad
 
 
 TOPDOWN = "data/strategy/toggles_topdown"
+# walls whose reads were checked frame by frame against the video (Dec 2026). Cornfield's bottom Toggle really does
+# show blue after some autonomous runs (a robot pushing it lands it on the wrong face), so the rule above would drop it.
+CHECKED = {("Illini Cornfield Clash Jr. (Fall 2026)", q) for q in "ESW"}
 
 
 def main(raw, rdir, out_path):
     sp = os.path.join(os.path.dirname(out_path), "toggle_split.json")
     SPLIT.update(json.load(open(sp)) if os.path.exists(sp) else {})
     allf, n = {}, 0
-    files, ae = [], []
+    files, ae, rd = [], [], []
     for f in sorted(glob.glob(os.path.join(rdir, "*.json"))):
         mid = os.path.basename(f)[:-5]
         pp = os.path.join(raw, mid + ".perc.json")
@@ -186,9 +204,11 @@ def main(raw, rdir, out_path):
         td = os.path.join(TOPDOWN, mid + ".json")
         P = json.load(open(pp))
         if P.get("t_start") is not None:
-            ae.append((R.get("event"), auton_end(P, unblocked(P, obs_of(P, json.load(open(td)) if os.path.exists(td) else None), R["robots"]))))
+            Ou = unblocked(P, obs_of(P, json.load(open(td)) if os.path.exists(td) else None), R["robots"])
+            ae.append((R.get("event"), auton_end(P, Ou))); rd.append((R.get("event"), auton_reads(P, Ou)))
         files.append((f, mid, pp, td))
-    BAD = bad_walls(ae)
+    BAD = bad_walls(ae, rd) - CHECKED
+
     print("walls read wrong, skipped:", sorted(BAD))
     for f, mid, pp, td in files:
         R = json.load(open(f)); P = json.load(open(pp))
