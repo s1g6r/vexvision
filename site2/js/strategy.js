@@ -171,9 +171,6 @@ const rate = {
   back: (left) => { const b = RT[left > 45 ? 0 : left > 20 ? 1 : 2]; return b && b.back != null ? { p: b.back, n: b.n } : null; },
 };
 const egVal = (s) => Object.values(s.q).reduce((a, [c, y]) => a + 10 * y * (c === "yours" ? 1 : c === "theirs" ? -1 : 0), 0) + 10 * s.cy * Math.sign(s.me - s.them) + 8 * (s.me - s.them);
-const egMirror = (s) => ({ ...s, margin: -s.margin, me: s.them, them: s.me,
-  q: { far: s.q.mine_b.map((v, i) => i ? v : v === "yours" ? "theirs" : v === "theirs" ? "yours" : v), far_r: s.q.mine_l.map((v, i) => i ? v : v === "yours" ? "theirs" : v === "theirs" ? "yours" : v),
-       mine_b: s.q.far.map((v, i) => i ? v : v === "yours" ? "theirs" : v === "theirs" ? "yours" : v), mine_l: s.q.far_r.map((v, i) => i ? v : v === "yours" ? "theirs" : v === "theirs" ? "yours" : v) } });
 const PARK = (S.habits || []).find((h) => h.key === "park");
 const NM = { far: "their bottom Toggle", far_r: "their left Toggle", mine_b: "your bottom Toggle", mine_l: "your left Toggle" };
 // moves for one side, written in your frame: "us" sets Toggles to yours, "them" to theirs
