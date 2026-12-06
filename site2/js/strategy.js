@@ -161,7 +161,9 @@ function compare(id) {
 
 /* ---------- last-seconds planner ---------- */
 const EQ = [["far", "Their bottom Toggle", "far wall", false], ["mine_l", "Your left Toggle", "left wall", true], ["far_r", "Their left Toggle", "right wall", false], ["mine_b", "Your bottom Toggle", "near wall", true]];
-const eg = { margin: -6, left: 30, score: 10, cy: 2, me: 1, them: 0, q: { far: ["theirs", 3], mine_l: ["yours", 2], far_r: ["theirs", 2], mine_b: ["yours", 3] } };
+const PPS = 70 / 2 / 120;   // a median alliance scores about 70 a match, two robots, 120 seconds
+const egRate = (left) => Math.round(left * PPS);
+const eg = { margin: -6, left: 30, score: egRate(30), cy: 2, me: 1, them: 0, q: { far: ["theirs", 3], mine_l: ["yours", 2], far_r: ["theirs", 2], mine_b: ["yours", 3] } };
 const TB = S.trip_success?.by_time || [];
 const RT = S.retakes || [];
 const rate = {
@@ -243,7 +245,7 @@ const endgame = `<figure class="sw-chart wide eg" id="eg">
       <div class="eg-knobs">
         <label class="eg-k">Score now<span class="eg-mrg"><input type="range" min="-60" max="60" step="2" value="${eg.margin}" aria-label="Your score minus theirs"><output></output></span></label>
         <div class="eg-k">Time left<div class="seg eg-time" role="group" aria-label="Time left">${[45, 30, 15].map((v) => `<button type="button" data-t="${v}" aria-pressed="${v === eg.left}">0:${v}</button>`).join("")}</div></div>
-        <label class="eg-k">A robot that keeps scoring adds ${step("score", eg.score, 0, 40, "points")} points, theirs too</label>
+        <label class="eg-k">A robot that keeps scoring adds ${step("score", eg.score, 0, 40, "points")} points, theirs too<small class="eg-hint">A typical robot adds about this much in the time left: a median alliance scores 70 a match.</small></label>
       </div>
       <div class="eg-out" aria-live="polite"></div>
     </div>
@@ -355,9 +357,9 @@ draw(reduced ? 7.5 : 0);
   f.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.q) { eg.q[b.dataset.q][0] = b.dataset.v; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
-    else if (b.dataset.t) { eg.left = +b.dataset.t; eg.score = { 45: 15, 30: 10, 15: 5 }[eg.left]; f.querySelector('.eg-step[data-k="score"] output').textContent = eg.score; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
+    else if (b.dataset.t) { eg.left = +b.dataset.t; eg.score = egRate(eg.left); f.querySelector('.eg-step[data-k="score"] output').textContent = eg.score; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
     else if (b.closest(".eg-step")) {
-      const sp = b.closest(".eg-step"), k = sp.dataset.k, d = b === sp.firstElementChild ? -1 : 1, by = k === "score" ? 5 : 1;
+      const sp = b.closest(".eg-step"), k = sp.dataset.k, d = b === sp.firstElementChild ? -1 : 1, by = k === "score" ? 2 : 1;
       const get = () => k.startsWith("q.") ? eg.q[k.slice(2)][1] : eg[k];
       const v = Math.max(+sp.dataset.lo, Math.min(+sp.dataset.hi, get() + d * by));
       if (k.startsWith("q.")) eg.q[k.slice(2)][1] = v; else eg[k] = v;
