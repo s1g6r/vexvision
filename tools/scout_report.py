@@ -213,6 +213,10 @@ def match_features(r, rb, meta):
             ser = tstate["series"].get(w)
             if not ser:
                 continue
+            # a trip to a Toggle that already shows your colour can't take it, so it isn't counted as an attempt
+            before = [col for tt, col in ser if tt <= c0]
+            if before and before[-1] == al:
+                continue
             # the colour is only read once robots move off the Toggle, so the change can show up a few seconds after it leaves
             took = [tt for (tt, col), (_, prev) in zip(ser[1:], ser[:-1]) if col == al and prev != al and c0 - 1 <= tt <= c1 + 6]
             held = bool(took) and ser[-1][1] == al and max(tt for tt, col in ser if col == al) <= max(took) + 0.01

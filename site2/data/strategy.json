@@ -548,25 +548,25 @@
   }
  ],
  "trip_success": {
-  "trips": 677,
-  "took": 142,
+  "trips": 546,
+  "took": 140,
   "held": 75,
   "by_time": [
    {
     "label": "Before 1:00",
-    "trips": 233,
-    "took": 71,
+    "trips": 200,
+    "took": 69,
     "held": 26
    },
    {
     "label": "1:00 to 1:35",
-    "trips": 251,
+    "trips": 206,
     "took": 53,
     "held": 35
    },
    {
     "label": "Last 25 seconds",
-    "trips": 193,
+    "trips": 140,
     "took": 18,
     "held": 14
    }
