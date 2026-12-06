@@ -18,8 +18,16 @@ def moves(s, side):
         if c==mine or not y: continue
         home = OWN[k] if side=='us' else not OWN[k]
         out.append((('back' if home else 'flip')+':'+k, back(s['left']) if home else flip(s['left']), ('q',k,mine)))
+    for k,(c,y) in s['q'].items():   # guarding a Toggle you have: a steal against it works about half as often
+        home = OWN[k] if side=='us' else not OWN[k]
+        if home and c==mine and y: out.append(('guard:'+k, 1.0, ('guard', k)))
     out.append(('park', PARK_P, ('park', side)))
     return out
+G = S.get('guard') or {}
+GF = G['guarded_threat']['lost']/G['open_threat']['lost'] if G.get('guarded_threat') and G.get('open_threat') else 0.55
+def guarded(A, B):
+    g={m[2][1] for m in A if m[2][0]=='guard'}
+    return [(m[0], m[1]*GF, m[2]) if m[2][0]=='q' and m[2][1] in g else m for m in B]
 def combos(mv, free):
     res=[()]
     for n in range(1, free+1):
@@ -31,10 +39,12 @@ def combos(mv, free):
 def apply(t, m):
     a=m[2]
     if a[0]=='q': t['q'][a[1]]=(a[2], t['q'][a[1]][1])
+    elif a[0]=='guard': pass
     elif a[1]=='us': t['me']+=1
     else: t['them']+=1
 Phi=lambda z: 0.5*(1+math.erf(z/math.sqrt(2)))
-def ev(s,P,Q):
+def ev(s,P0,Q0):
+    P=guarded(Q0,P0); Q=guarded(P0,Q0)
     base=val(s); sd=6+0.3*s['left']; fu=2-s['me']; ft=2-s['them']; al=list(P)+list(Q); win=0
     for mask in range(1<<len(al)):
         t={**s,'q':dict(s['q'])}; pr=1

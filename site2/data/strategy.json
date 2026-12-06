@@ -1,4 +1,22 @@
 {
+ "guard": {
+  "open_quiet": {
+   "n": 103,
+   "lost": 0.058
+  },
+  "guarded_threat": {
+   "n": 121,
+   "lost": 0.116
+  },
+  "open_threat": {
+   "n": 105,
+   "lost": 0.219
+  },
+  "guarded_quiet": {
+   "n": 61,
+   "lost": 0.164
+  }
+ },
  "midfield": {
   "more": {
    "n": 391,

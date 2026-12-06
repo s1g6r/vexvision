@@ -306,7 +306,36 @@ def main():
             key = "none" if cnt[al] + cnt[op] == 0 else "more" if cnt[al] > cnt[op] else "fewer" if cnt[al] < cnt[op] else "tie"
             mids[key].append(c)
     midfield = {k: grp(v) for k, v in mids.items()}
-    out = {"midfield": midfield, "retakes": retakes, "plays": sig + loc, "uneven": uneven_out, "risk": risk, "events": events, "trip_success": {"trips": rt, "took": tk, "held": hd, "by_time": win, "by_level": win_level}, "retakes_level": retakes_level,
+
+    # ---- guarding: a Toggle you still had with 0:25 left, how often it was lost at the buzzer, by whether
+    # the other alliance came near it (1 s or more within 1 m) and whether one of yours stayed near it (5 s or more within 0.9 m)
+    TOGP = {"N": (0, 1.78), "S": (0, -1.78), "E": (1.78, 0), "W": (-1.78, 0)}
+    OWNQ = {"S": "red", "W": "red", "N": "blue", "E": "blue"}
+    gd = {}
+    for f in glob.glob("site2/data/replays/*.json"):
+        R = json.load(open(f))
+        if not isinstance(R, dict) or not R.get("toggles") or len(R.get("robots") or []) != 4:
+            continue
+        end = (R.get("driver") or 15.0) + 105
+        for q, ser in R["toggles"].items():
+            ss = [(t, c) for t, c in ser if t <= end]
+            at = [c for t, c in ss if t <= end - 25]
+            if not ss or not at or at[-1] != OWNQ[q]:
+                continue
+            own = OWNQ[q]; opp = "blue" if own == "red" else "red"
+            def near(side, dist):
+                n_ = 0
+                for t in np.arange(end - 25, end - 2, 0.5):
+                    for rb in R["robots"]:
+                        if rb["alliance"] == side:
+                            p_ = pos(rb["path"], t)
+                            if p_ and np.hypot(p_[0] - TOGP[q][0], p_[1] - TOGP[q][1]) < dist:
+                                n_ += 1
+                return n_ * 0.5
+            key = ("guarded" if near(own, 0.9) >= 5 else "open") + ("_threat" if near(opp, 1.0) >= 1 else "_quiet")
+            g = gd.setdefault(key, [0, 0]); g[0] += 1; g[1] += ss[-1][1] == opp
+    guard = {k: {"n": v[0], "lost": round(v[1] / v[0], 3)} for k, v in gd.items() if v[0]}
+    out = {"guard": guard, "midfield": midfield, "retakes": retakes, "plays": sig + loc, "uneven": uneven_out, "risk": risk, "events": events, "trip_success": {"trips": rt, "took": tk, "held": hd, "by_time": win, "by_level": win_level}, "retakes_level": retakes_level,
            "points_per_rating": round(K, 2), "favourite_wins": round(fav, 3), "official_matches": int(len(d)),
            "toggles": {"kept": grp(kept), "stolen": grp(stolen), "neutral": grp(neutral)},
            "steal_timing": [int(v) for v in h], "steals_last20": round(float(np.mean(np.array(steal_t) >= 100)), 3) if steal_t else None,

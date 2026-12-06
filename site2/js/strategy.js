@@ -215,6 +215,11 @@ function egMoves(s, side) {
     if (!r) continue;
     out.push({ k, name: home ? `Take back ${NM[k]}` : `Flip ${NM[k]}`, p: r.p, apply: (t) => { t.q[k] = [mine, t.q[k][1]]; }, own: home });
   }
+  // guarding a Toggle you already have: it doesn't score, but a steal against it works about half as often
+  for (const [k, , , own] of EQ) {
+    const [c, y] = s.q[k], home = side === "us" ? own : !own;
+    if (home && c === mine && y) out.push({ k, name: `Guard ${NM[k]}`, p: 1, apply: () => {}, guard: true });
+  }
   out.push({ k: "park", name: "Park in the Midfield", p: eg.park, apply: side === "us" ? (t) => { t.me += 1; } : (t) => { t.them += 1; }, park: true });
   return out;
 }
@@ -234,7 +239,10 @@ function egCombos(mv, free) {
 }
 const Phi = (z) => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
 // your chance to be ahead when you run plan P and they run plan Q (theirs land after yours, so a retake beats a steal)
-function egEval(s, P, Q) {
+const GD = S.guard || {}, GF = GD.guarded_threat && GD.open_threat && GD.open_threat.lost ? GD.guarded_threat.lost / GD.open_threat.lost : 0.55;
+const guarded = (A, B) => { const g = new Set(A.filter((m) => m.guard).map((m) => m.k)); return B.map((m) => (!m.guard && !m.park && g.has(m.k) ? { ...m, p: m.p * GF } : m)); };
+function egEval(s, P0, Q0) {
+  const P = guarded(Q0, P0), Q = guarded(P0, Q0);
   const base = egVal(s), sd = 6 + 0.3 * s.left, fu = Math.max(0, 2 - s.me), ft = Math.max(0, 2 - s.them), all = [...P, ...Q];
   const end = (t) => s.margin + egVal(t) - base + (fu - P.length) * s.score - (ft - Q.length) * s.score;
   let win = 0, exp = 0;
@@ -244,7 +252,7 @@ function egEval(s, P, Q) {
     if (!pr) continue;
     const fin = end(t); win += pr * Phi(fin / sd); exp += pr * fin;
   }
-  const t = { ...s, q: { ...s.q } }; all.forEach((mv) => mv.apply(t));
+  const t = { ...s, q: { ...s.q } }; P.forEach((mv) => mv.apply(t));   // yours all work, theirs all miss
   return { win, exp, best: end(t) };
 }
 function egPlans(s, answer) {
@@ -306,7 +314,7 @@ const endgame = `<figure class="sw-chart wide eg" id="eg">
   <div class="eg-rules"><div class="eg-rh"><b>Rules of thumb</b><button type="button" class="chipbtn eg-print">Print for the drive team</button></div><span>The first four come from running the planner over a few hundred setups with 0:30 and 0:15 left; the last two from what tracked matches show about steals.</span><ol>
     <li><b>Last 15 seconds, park.</b> A robot without a Toggle job is worth 8 points parked, about twice what a typical robot scores in that time. In tracked matches parking netted less, about ${PARK ? sgn(PARK.points) : "+2"} a match, about the same as a late trip to their Toggle, but it's a near-sure gain where the trip is a long shot. The planner still picks parking in close matches when only 3 in 5 parking attempts get in.</li>
     <li><b>Down 20 or more, go for Toggles.</b> Parking won't close that gap. Send robots at their most loaded quadrants, knowing a late trip takes the Toggle only about 1 time in ${TB[2] && TB[2].took ? Math.round(TB[2].trips / TB[2].took) : 8}. In Signature matches with a live score, alliances down 15 or more with a minute left that made two or more Toggle trips came back 49% of the time, against 31% for those that made one or none (118 alliances).</li>
-    <li><b>Ahead, don't gamble.</b> Park and keep scoring. A flip attempt pulls a robot away for a small chance at points you don't need.</li>
+    <li><b>Ahead, don't gamble.</b> Park and keep scoring. A flip attempt pulls a robot away for a small chance at points you don't need. Up 20 or more against a team that will come for your Toggles, guard the one over the most yellows: a robot near its own Toggle late cut how often it was lost, when the other alliance came, from ${GD.open_threat ? pct(GD.open_threat.lost) : "22%"} to ${GD.guarded_threat ? pct(GD.guarded_threat.lost) : "12%"}.</li>
     <li><b>Count the Midfield before the buzzer.</b> Two of theirs against one of yours hands them the Center Goal's yellows. A tie gives them to nobody.</li>
     <li><b>Watch your Toggles from 0:25.</b> A Toggle stolen in the last 20 seconds came back only ${RT[2] && RT[2].back != null ? pct(RT[2].back) : "10%"} of the time, against ${RT[0] && RT[0].back != null ? pct(RT[0].back) : "62%"} earlier. A robot scoring near them makes a late steal harder, and once one is taken there's rarely time to win it back.</li>
     <li><b>Last 3 seconds, hands off.</b> A Toggle a robot is touching at the buzzer counts for nobody, yours included.</li>
@@ -328,7 +336,7 @@ function egRender() {
   f.querySelectorAll(".eg-card").forEach((el) => { const k = [...el.classList].find((c) => c.startsWith("eg-") && c !== "eg-card").slice(3); el.classList.toggle("act", hot.has(k)); el.classList.toggle("threat", cold.has(k)); });
   f.querySelector(".eg-sr").textContent = free ? `Best: ${planName(B)}, ahead ${pw(B.win)} of the time.` : "Both your robots are parked.";
   f.querySelector(".eg-out").innerHTML = `<p class="eg-head">${free ? `Best: <b>${esc(planName(B))}</b>` : "Both your robots are parked"}</p>
-    <ol class="eg-plans">${top.map((p) => `<li class="${p === B ? "best" : ""}"><span class="eg-pn">${esc(planName(p))}</span><span class="eg-bar"><i style="width:${Math.round(p.win * 100)}%"></i></span><span class="eg-pw">${pw(p.win)}<small>ahead</small></span><span class="eg-pm">${p.ch.some((x) => x.p < 1) || (eg.answer && p.reply.length) ? `Ends about ${signed(p.best)} if it all works, ${signed(p.exp)} on average` : `Ends about ${signed(p.best)}`}${eg.answer && p.reply.length ? `. Their best reply: ${esc(rep(p))}` : ""}</span></li>`).join("")}</ol>
+    <ol class="eg-plans">${top.map((p) => `<li class="${p === B ? "best" : ""}"><span class="eg-pn">${esc(planName(p))}</span><span class="eg-bar"><i style="width:${Math.round(p.win * 100)}%"></i></span><span class="eg-pw">${pw(p.win)}<small>ahead</small></span><span class="eg-pm">${p.ch.some((x) => x.p < 1) || (eg.answer && p.reply.length) ? `Ends about ${signed(p.best)} if ${eg.answer && p.reply.length ? "your moves all work and theirs miss" : "it all works"}, ${signed(p.exp)} on average` : `Ends about ${signed(p.best)}`}${eg.answer && p.reply.length ? `. Their best reply: ${esc(rep(p))}` : ""}</span></li>`).join("")}</ol>
     <p class="eg-note">${fr ? `At this point${eg.level === "local" ? " at local events" : eg.level === "signature" ? " at Signature events" : ""}, a trip to the other alliance's Toggle took it ${pct(fr.took)} of the time and ${pct(fr.held)} of those held to the buzzer (${fr.n} trips). ` : ""}${bk ? `A stolen Toggle came back ${pct(bk.p)} of the time from here (${bk.n} steals).` : ""}${B.ch.some((x) => x.park) && PARK ? ` In tracked matches, ending parked was worth only about ${sgn(PARK.points)} points on average, so check the setup: parking pays most when the Center Goal holds yellows and the robot count can flip.` : ""}</p>
     ${!eg.answer && B.reply.length && B.worst.win < B.calm.win - 0.03 ? `<p class="eg-warn"><b>If they answer well,</b> their best reply is to ${esc(rep(B))}, which drops you to ${pw(B.worst.win)}. ${B.reply.some((x) => !x.park && !x.own) ? "That reply goes for your Toggles: a robot scoring near them makes it harder." : ""}</p>` : ""}`;
 }
