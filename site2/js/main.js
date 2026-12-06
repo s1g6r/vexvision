@@ -811,7 +811,7 @@ function fightTips(S) {
   const out = [], n = F.n, T = F.target || {}, tt = (T.far_top || 0) + (T.far_right || 0);
   // their top Toggle is your bottom one, their right Toggle is your left one
   const aim = tt >= 3 && Math.max(T.far_top, T.far_right) >= 0.65 * tt ? (T.far_top > T.far_right ? "your bottom Toggle" : "your left Toggle") : "your Toggles";
-  if (F.trips >= 2 || F.lock_share >= 0.2) out.push(`Comes for ${aim}: ${F.trips.toFixed(1)} trips a match. Keep a robot near home late and retake the Toggle after its last visit, not during it.`);
+  if (F.trips >= 2 || F.lock_share >= 0.2) out.push(`Comes for ${aim}: ${F.trips.toFixed(1)} trips a match. Keep a robot scoring near home from 0:25: a Toggle taken in the last 20 seconds rarely comes back.`);
   else if (F.trips >= 1.2) out.push(`Visits ${aim} now and then (${F.trips.toFixed(1)} trips a match). Check your Toggles before the buzzer.`);
   if (F.late >= 0.5) out.push("Goes for Toggles in the last 25 seconds, so don't count a Toggle as safe until the buzzer.");
   const own = F.own_end || {}, ownN = (own.ours || 0) + (own.theirs || 0) + (own.neutral || 0);
@@ -820,7 +820,7 @@ function fightTips(S) {
   else if (F.trips < 0.8 && F.guard_share < 0.15) out.push("Rarely touches Toggles. Take one of its Toggles late; it may not come back for it.");
   if (F.lost_during >= 3 && F.retook * 3 >= F.lost_during * 2) out.push(`Takes its Toggles back (${F.retook} of ${F.lost_during}${F.retake_s != null ? `, usually within ${Math.round(F.retake_s)} s` : ""}). Steal late enough that it can't answer.`);
   else if (F.lost_during >= 3 && F.retook * 3 <= F.lost_during) out.push(`Rarely takes a lost Toggle back (${F.retook} of ${F.lost_during}), so an earlier steal can stick.`);
-  if ((F.ends?.mid || 0) * 2 >= n && n >= 2) out.push("Parks in the Midfield at the end, which leaves its Toggles open in the last seconds.");
+  if ((F.ends?.mid || 0) * 2 >= n && n >= 2) out.push("Parks in the Midfield at the end. That leaves its Toggles open in the last seconds, and you need as many robots in the Midfield to keep the Center Goal's yellows from going its way.");
   const b = busiestToggle(S);
   if (b) out.push(`Its busiest Goal is ${b.goal}. Take its ${b.theirs} Toggle (your ${b.yours} one) and its yellows there are yours.`);
   const a = F.auton || {};
