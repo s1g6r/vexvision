@@ -804,7 +804,7 @@ function fightLine(R) {
   const F = R?.sections?.fight; if (!F || F.n < 2) return "";
   const r = F.roles || {}, top = Object.keys(ROLE_N).sort((a, b) => (r[b] || 0) - (r[a] || 0))[0];
   const own = F.own_end || {}, ownN = (own.ours || 0) + (own.theirs || 0);
-  return `<div class="fight-line"><span><b>${ROLE_N[top]}</b> in ${r[top]} of ${F.n}</span><span><b>${F.trips.toFixed(1)}</b> trips a match to their Toggles</span>${ownN ? `<span>kept its own Toggles <b>${own.ours} of ${ownN}</b> times at the buzzer</span>` : ""}</div>`;
+  return `<div class="fight-line"><span><b>${ROLE_N[top]}</b> in ${r[top]} of ${F.n}</span><span><b>${F.trips.toFixed(1)}</b> trips a match to their Toggles</span>${ownN ? `<span>kept its own Toggles <b>${own.ours} of ${ownN}</b> times at the buzzer</span>` : ""}<span>parked in the Midfield in <b>${F.ends?.mid || 0} of ${F.n}</b></span></div>`;
 }
 function fightTips(S) {
   const F = S.fight; if (!F) return [];
