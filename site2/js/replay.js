@@ -144,6 +144,16 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
     const [x, z, rot] = TOG[q]; m.position.set(x, 0.064, z); if (rot) m.rotation.y = Math.PI / 2; m.renderOrder = 4; F.world.add(m);
     return { q, ser, m };
   });
+  // when a Toggle changes hands, its whole quadrant flashes in the new owner's colour: every yellow there just moved
+  const QTRI = { N: [[0, 0], [-1.83, 1.83], [1.83, 1.83]], S: [[0, 0], [1.83, -1.83], [-1.83, -1.83]], E: [[0, 0], [1.83, 1.83], [1.83, -1.83]], W: [[0, 0], [-1.83, -1.83], [-1.83, 1.83]] };
+  const quadFlash = stateBars.map(({ q, ser }) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(QTRI[q].flatMap(([x, y]) => [x, 0.006, -y])), 3));
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+    m.renderOrder = 1; F.world.add(m);
+    const changes = ser.filter(([tt, c], i) => i && (c === "red" || c === "blue") && ser[i - 1][1] !== c).map(([tt, c]) => [tt, c]);
+    return { m, changes };
+  });
   const togAt = (ser, t) => { let c = null; for (const [tt, cc] of ser) { if (tt <= t) c = cc; else break; } return c; };
 
   // labels
@@ -278,6 +288,11 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
     heatA += ((heatOn ? 1 : 0) - heatA) * Math.min(1, dt * 6); heat.material.opacity = heatA;
     flashes.forEach(({ e, m }) => { const a = t - e.t; m.material.opacity = a >= 0 && a < 1.2 ? 1 - a / 1.2 : 0; m.scale.setScalar(1 + Math.max(0, a) * 1.6); });
     const flipping = new Set();
+    quadFlash.forEach(({ m, changes }) => {
+      let op = 0;
+      for (const [tt, c] of changes) { const a = t - tt; if (a >= 0 && a < 1.6) { op = 0.32 * (1 - a / 1.6) * (a < 0.15 ? a / 0.15 : 1); m.material.color.setHex(COLS[c]); } }
+      m.material.opacity = reduced ? 0 : op;
+    });
     stateBars.forEach(({ ser, m }) => { const c = togAt(ser, t); m.material.opacity = c ? 0.92 : 0; if (c) m.material.color.setHex(COLS[c] ?? 0xffffff); });
     flipGlows.forEach(({ e, m }) => {
       const a = t - e.t, held = a >= 0 && (e.until == null || t < e.until);
