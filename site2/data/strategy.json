@@ -21,7 +21,7 @@
      "clock": 23.7,
      "wall": "red's bottom",
      "by": "blue",
-     "who": null,
+     "who": "1698V or 1698Z",
      "held": false
     }
    ],
@@ -231,7 +231,7 @@
      "clock": 117.5,
      "wall": "red's left",
      "by": "blue",
-     "who": null,
+     "who": "2827S or 2827A",
      "held": true
     }
    ],

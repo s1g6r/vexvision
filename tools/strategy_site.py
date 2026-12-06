@@ -244,7 +244,7 @@ def main():
                             if p:
                                 dist = np.hypot(p[0] - TOGM[q][0], p[1] - TOGM[q][1])
                                 if dist < 1.0 and dist < best:
-                                    best, who = dist, (rb["team"] if rb.get("named") else None)
+                                    best, who = dist, (rb["team"] if rb.get("named") and rb.get("team") else " or ".join(o[c]))
                     held = ss[-1][1] == c and all(cc == c for _, cc in ss[k:])
                     steals.append({"t": round(t, 1), "clock": round(clk(t), 1), "wall": f"{WALLN[q][0]}'s {WALLN[q][1]}", "by": c, "who": who, "held": held})
         if not steals:
