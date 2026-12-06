@@ -177,7 +177,7 @@ def main():
     win_level = {"local": by_time(is_local), "signature": by_time(lambda ev: not is_local(ev))}
     # ---- how likely you are to lose a Toggle, from how often the two opponents usually go for Toggles
     fightp = {t: r["sections"].get("fight") or {} for t, r in rep.items()}
-    risk_rows, seen = [], set()
+    risk_rows, risk_full, seen = [], [], set()
     for team, r in rep.items():
         for m in r["matches"]:
             key = (m["id"], m["alliance"]); ts = ((m.get("tog_state") or {}).get("end") or {})
@@ -191,10 +191,14 @@ def main():
                 continue
             thr = sum(f["trips"] for f in fs)
             risk_rows += [(thr, v == "theirs") for w, v in ts.items() if w.startswith("own")]
+            risk_full += [(thr, v) for w, v in ts.items() if w.startswith("own")]
     risk = []
     for lo, hi in ((0, 2), (2, 3), (3, 4), (4, 99)):
         xs = [b for t_, b in risk_rows if lo <= t_ < hi]
-        risk.append({"from": lo, "to": hi, "n": len(xs), "lost": round(float(np.mean(xs)), 3) if xs else None})
+        full = [v for t_, v in risk_full if lo <= t_ < hi]
+        share = lambda k: round(sum(v == k for v in full) / len(full), 3) if full else None
+        risk.append({"from": lo, "to": hi, "n": len(xs), "lost": round(float(np.mean(xs)), 3) if xs else None,
+                     "kept": share("ours"), "neutral": share("neutral")})
     # ---- uneven partners (15+ rating points apart): who should travel?
     pairs = {}
     for r_ in rows:

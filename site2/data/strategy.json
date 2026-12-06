@@ -488,25 +488,33 @@
    "from": 0,
    "to": 2,
    "n": 37,
-   "lost": 0.135
+   "lost": 0.135,
+   "kept": 0.73,
+   "neutral": 0.135
   },
   {
    "from": 2,
    "to": 3,
    "n": 122,
-   "lost": 0.221
+   "lost": 0.221,
+   "kept": 0.697,
+   "neutral": 0.082
   },
   {
    "from": 3,
    "to": 4,
    "n": 116,
-   "lost": 0.345
+   "lost": 0.345,
+   "kept": 0.578,
+   "neutral": 0.078
   },
   {
    "from": 4,
    "to": 99,
    "n": 82,
-   "lost": 0.439
+   "lost": 0.439,
+   "kept": 0.451,
+   "neutral": 0.11
   }
  ],
  "events": [

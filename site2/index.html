@@ -546,7 +546,8 @@ html,body{background:#fff!important;color:#111}
 .nav,.hero,footer,.ticker,#replay,#read,.head,.find,.picks,.pm-jump,.pick-sort,#pick-mix-slot,.btn,.back,.tc-links,.rp-fix,.take,.pick-help{display:none!important}
 body[data-print=prep] #teams,body[data-print=teams] #prep{display:none!important}
 body[data-print=plan] #teams,body[data-print=plan] #prep,body[data-print=prep] #plan,body[data-print=teams] #plan,body[data-print=plan] .plan-find,body[data-print=plan] .plan-pick,body[data-print=plan] .gp-acts{display:none!important}
-.gp-card,.gp-rules{break-inside:avoid}.gp{grid-template-columns:1fr!important}
+.gp-card,
+.gp-rules{break-inside:avoid}.gp{grid-template-columns:1fr!important}
 body[data-print=rules] #teams,body[data-print=rules] #prep{display:none!important}
 body[data-print=rules] #won{display:block!important}body[data-print=rules] #won .head,body[data-print=rules] #won .won-body>*:not(#eg),body[data-print=rules] #eg>*:not(.eg-rules),body[data-print=rules] .eg-print{display:none!important}
 body[data-print=rules] #eg{border:0!important;padding:0!important;background:#fff!important}body[data-print=rules] .eg-rules{border:1px solid #999;color:#111}body[data-print=rules] .eg-rules *{color:#111!important}body[data-print=rules] .eg-rules ol{grid-template-columns:1fr}
@@ -584,6 +585,13 @@ a{color:#111}
 .gp-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 @media(max-width:900px){.gp{grid-template-columns:1fr}.plan-find{grid-template-columns:1fr 1fr}.plan-find button{grid-column:1/-1}}
 @media(max-width:640px){.gp-rules ol{grid-template-columns:1fr}.plan-pick{flex-direction:column;align-items:stretch}.plan-pick select{max-width:none}}
+
+.gp-main{display:grid;gap:18px}
+.sp h4{margin-bottom:8px}.sp-lead{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:#c9c2b5}
+.sp-rows{margin:0;display:grid}.sp-rows>div{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:6px 18px;padding:12px 0;border-top:1px solid var(--line)}
+.sp-rows dt{font-weight:600;font-size:15px;display:grid;gap:2px;align-content:start}.sp-rows dt small{font-weight:400;font-size:12.5px;color:var(--mute)}
+.sp-rows dd{margin:0;font-size:14.5px;line-height:1.5;color:#c9c2b5}.sp-rows dd b{color:var(--ink)}.sp-how{display:block;margin-top:6px;color:var(--mute)}
+@media(max-width:640px){.sp-rows>div{grid-template-columns:1fr}}
 </style>
 </head>
 <body>

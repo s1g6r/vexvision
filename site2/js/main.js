@@ -598,7 +598,7 @@ function togglePlan(me, partner, op) {
     ${target ? (target === "top" ? `<text class="ff-t tp-g" x="${c}" y="${m - 14}">take</text>` : `<text class="ff-t tp-g" x="${m + s + 18}" y="${c}" transform="rotate(90 ${m + s + 18} ${c})">take</text>`) : ""}
   </svg>`;
   const steps = [
-    `<li><b>Autonomous:</b> set both of your Toggles.${mine && (a.set || a.neutral) ? ` ${esc(me)} has set its own ${a.set || 0} of ${(a.set || 0) + (a.neutral || 0) + (a.wrong || 0)} times we could read.` : ""}</li>`,
+    `<li><b>Autonomous:</b> set both of your Toggles.${mine && (a.set || a.neutral) ? ` ${esc(me)} has set its own ${a.set || 0} of ${(a.set || 0) + (a.neutral || 0) + (a.wrong || 0)} times we could read.` : ""} Yellow you score in autonomous only counts toward the 12-point Bonus if that quadrant's Toggle is set to your colour when autonomous ends, and Center Goal yellow doesn't count at all then. A Toggle set in autonomous was still yours at the buzzer 69% of the time, against 48% when left yellow.</li>`,
     target ? `<li><b>${goAt}:</b> ${esc(go)} goes for their ${target === "right" ? "left" : "bottom"} Toggle (your ${target} one). ${esc(targetWhy)}, so it decides their yellows.${answer}${stays ? ` ${esc(stays)} keeps scoring and joins if the steal turns into a fight.` : ""}</li>` : "",
     totalThreat >= 0.6 ? `<li><b>Watch your ${threat.left >= threat.bottom ? "left" : "bottom"} Toggle:</b> ${esc((threat.left >= threat.bottom ? who.left : who.bottom).join(" and ") || op.join(" and "))} come${(threat.left >= threat.bottom ? who.left : who.bottom).length === 1 ? "s" : ""} for it about ${Math.max(threat.left, threat.bottom).toFixed(1)} times a match.${when}${lateBack != null ? ` A Toggle taken in the last 20 seconds came back only ${Math.round(lateBack * 100)}% of the time (${Math.round(earlyBack * 100)}% earlier), so ${stays ? `${esc(stays)} should be scoring near it by 0:25` : "have a robot near it by 0:25"}${STRAT.guard?.open_threat && STRAT.guard?.guarded_threat ? `; with a robot near, a Toggle under attack was lost ${Math.round(STRAT.guard.guarded_threat.lost * 100)}% of the time instead of ${Math.round(STRAT.guard.open_threat.lost * 100)}%` : ""}.` : " Retake it after their last visit, not during it."}</li>`
       : `<li><b>Your Toggles:</b> these opponents rarely come for them (${totalThreat.toFixed(1)} trips a match between them), so keep both robots scoring until the raid.</li>`,
@@ -1060,6 +1060,56 @@ function land(el) {
     if (--left <= 0) stop();
   }, 250);
 }
+/* ---------- what to score where: which Pin halves to show in each Goal, from how likely you are to own each Toggle at the buzzer ---------- */
+// A visible yellow half is worth +10 to whoever owns its Toggle at the buzzer and -10 to you if they do; your colour's half is a sure 5.
+// Each Cup in a stack hides one Pin half under its gray side, so every Cup is a choice of which half to give up.
+function riskBand(trips) { const R = (STRAT.risk || []).filter((b) => b.kept != null); return R.find((b) => trips >= b.from && trips < b.to) || null; }
+function yellowValue(b, guard) {
+  if (!b) return null;
+  const G = STRAT.guard || {}, gf = G.guarded_threat && G.open_threat?.lost ? G.guarded_threat.lost / G.open_threat.lost : 0.55;
+  const lost = guard ? b.lost * gf : b.lost, kept = b.kept + (b.lost - lost);
+  return 10 * (kept - lost);
+}
+function midfieldOdds(op, ourParks) {   // chance you end with more / fewer robots in the Midfield than them
+  const rate = op.map((n) => { const F = REP[n]?.sections?.fight; return F && F.n >= 3 ? (F.ends?.mid || 0) / F.n : 0.15; });
+  const theirs = [(1 - rate[0]) * (1 - rate[1]), rate[0] * (1 - rate[1]) + rate[1] * (1 - rate[0]), rate[0] * rate[1]];
+  const ours = ourParks;   // [P(0), P(1), P(2)] of yours there
+  let more = 0, fewer = 0;
+  ours.forEach((pu, u) => theirs.forEach((pt, t) => { if (u > t) more += pu * pt; else if (u < t) fewer += pu * pt; }));
+  return { more, fewer, rate };
+}
+function scorePlan(me, partner, op) {
+  const S = (n) => REP[n]?.sections || {};
+  const known = op.every((n) => S(n).fight?.n >= 3), trips = op.reduce((a, n) => a + (S(n).fight?.trips || 0), 0);
+  const b = known ? riskBand(trips) : null;
+  if (!b) return "";
+  const vOpen = yellowValue(b, false), vGuard = yellowValue(b, true);
+  const r1 = (v) => (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, "");
+  // which of your Toggles they come for most
+  const thr = { bottom: 0, left: 0 };
+  for (const n of op) { const F = S(n).fight, T = F?.target || {}, tot = (T.far_top || 0) + (T.far_right || 0); if (F && tot) { thr.bottom += F.trips * T.far_top / tot; thr.left += F.trips * T.far_right / tot; } }
+  const hot = thr.bottom + thr.left > 0.5 ? (thr.left > thr.bottom * 1.4 ? "left" : thr.bottom > thr.left * 1.4 ? "bottom" : null) : null;
+  const cold = hot === "left" ? "bottom" : hot === "bottom" ? "left" : null;
+  const showYellow = vOpen >= 6 ? "yes" : vGuard >= 6 ? "guard" : "no";
+  const decision = showYellow === "yes" ? `<b>Show yellow</b> in your own quadrants: each yellow half is worth about ${r1(vOpen)} against these two, more than your colour's 5.`
+    : showYellow === "guard" ? `<b>Show your colour unless you'll guard.</b> A yellow half in your quadrants is worth about ${r1(vOpen)} against these two, less than your colour's 5. With a robot near the Toggle when they come it rises to about ${r1(vGuard)}, so show yellow only in a quadrant you'll guard${cold ? ` (your ${cold} one: they mostly come for your ${hot} Toggle)` : ""}.`
+    : `<b>Show your colour.</b> These two make ${trips.toFixed(1)} trips a match to the other alliance's Toggles between them; against pairs like that, alliances kept their own Toggle ${pct(b.kept)} of the time and lost it ${pct(b.lost)}. That makes a yellow half in your quadrants worth about ${r1(vOpen)} (about ${r1(vGuard)} even with a guard), less than your colour's sure 5.`;
+  const cup = showYellow === "no" ? "Put the yellow half of each Pin where the next Cup's gray side covers it, so your colour stays showing. Leave yellow/yellow Pins out of your quadrants."
+    : showYellow === "guard" ? `In the quadrant you guard, hide your colour's half under the gray side and keep yellow showing; yellow/yellow Pins go there too. Everywhere else, hide yellow.`
+    : "Hide your colour's half under each Cup's gray side and keep yellow showing; this is where yellow/yellow Pins pay best.";
+  // Center Goal: owned by whoever has more robots in the Midfield at the buzzer
+  const mo = midfieldOdds(op, [0.02, 0.18, 0.8]), vCenter = 10 * (mo.more - mo.fewer);
+  const center = vCenter >= 6 ? `Worth loading with yellow if both your robots will end in the Midfield: you'd likely win the count (these two parked ${op.map((n, i) => `${esc(n)} ${pct(mo.rate[i])}`).join(", ")} of the time), so a yellow half there is worth about ${r1(vCenter)}.`
+    : `Show your colour: these two park often enough (${op.map((n, i) => `${esc(n)} ${pct(mo.rate[i])}`).join(", ")}) that a yellow half there is only worth about ${r1(vCenter)} even with both your robots parked.`;
+  return `<div class="gp-card sp"><h4>What to score where</h4>
+    <p class="sp-lead">Every visible Pin half scores: your colour's half is a sure 5, a yellow half is +10 if you own that Toggle at the buzzer and −10 if they do. A Cup between two Pins hides one of their halves under its gray side, so every Cup is a choice of which half to give up.</p>
+    <dl class="sp-rows">
+      <div><dt>Your two quadrants<small>Alliance Goals and the neutral Goals beside them</small></dt><dd>${decision}<span class="sp-how">${cup}</span></dd></div>
+      <div><dt>Center Goal<small>yellow goes to whoever has more robots in the Midfield</small></dt><dd>${center}<span class="sp-how">No placing on it in the last 10 seconds, so load it before then.</span></dd></div>
+      <div><dt>Their quadrants</dt><dd><b>Your colour only.</b> A yellow half there scores for them unless you take that Toggle and keep it, which happened on about 1 trip in ${STRAT.trip_success?.took ? Math.round(STRAT.trip_success.trips / Math.max(1, STRAT.trip_success.held)) : 7}. Hide yellow under the gray side.</dd></div>
+      <div><dt>Neutral Goals</dt><dd>Either alliance can add to them, so the other side can cover your top half with a gray-down Cup. Put your best halves in your Alliance Goals, which they can't touch, and cover their exposed halves on neutral Goals when you can.</dd></div>
+    </dl></div>`;
+}
 /* ---------- Game plan: what to do against two given opponents, from every tracked match ---------- */
 const PLAN_KEYS = ["me", "partner", "op1", "op2"];
 const planIn = (k) => document.getElementById("plan-" + k);
@@ -1114,11 +1164,12 @@ function showPlan(me, partner, op1, op2) {
   try { localStorage.setItem("vv-me", me); } catch {}
   const op = [op1, op2], odds = planOdds(me, partner, op), tp = togglePlan(me, partner, op);
   out.innerHTML = `<div class="gp-top"><h3>${esc(me)} &amp; ${esc(partner)} vs ${esc(op1)} &amp; ${esc(op2)}</h3>${odds ? `<span class="gp-odds">Going by season ratings: <b>${Math.round(odds.win * 100)}%</b> to win, about ${odds.pts >= 0 ? "+" : "−"}${Math.abs(Math.round(odds.pts))} points</span>` : ""}</div>
-    <div class="gp"><div class="gp-main">${tp || `<div class="gp-card"><p class="scout-note">There aren't enough tracked matches for these teams to plan the Toggles. The rules below still apply.</p></div>`}</div>
+    <div class="gp"><div class="gp-main">${scorePlan(me, partner, op) || `<div class="gp-card"><p class="scout-note">There aren't enough tracked matches of these opponents to say what to score where. The rules below still apply.</p></div>`}${tp}${planBlock(me, partner, op)}</div>
     <div class="gp-side"><h4 class="disp" style="font-size:26px;margin:0">Who you're up against</h4>${op.map((n) => planCard(n, "op")).join("")}
       <h4 class="disp" style="font-size:26px;margin:6px 0 0">Your partner</h4>${planCard(partner, "partner")}</div></div>
     ${planRules()}
     <div class="gp-acts"><button type="button" class="btn ghost" onclick="print()">Print this plan</button><button type="button" class="btn ghost gp-copy">Copy a link to this plan</button></div>`;
+  drawNew();
   out.querySelector(".gp-copy").addEventListener("click", async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(location.href); b.textContent = "Link copied"; } catch { b.textContent = "Copy the address bar"; } setTimeout(() => { b.textContent = "Copy a link to this plan"; }, 2200); });
 }
 function planWith(o) {
