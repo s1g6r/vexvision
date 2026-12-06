@@ -190,7 +190,22 @@ def main():
     for lo, hi in ((0, 2), (2, 3), (3, 4), (4, 99)):
         xs = [b for t_, b in risk_rows if lo <= t_ < hi]
         risk.append({"from": lo, "to": hi, "n": len(xs), "lost": round(float(np.mean(xs)), 3) if xs else None})
-    out = {"risk": risk, "events": events, "trip_success": {"trips": rt, "took": tk, "held": hd, "by_time": win},
+    # ---- uneven partners (15+ rating points apart): who should travel?
+    pairs = {}
+    for r_ in rows:
+        pairs.setdefault((r_["mid"], r_["al"]), []).append(r_)
+    uneven = {}
+    for (mid, al), v in pairs.items():
+        if len(v) != 2 or not all(x["role"] for x in v) or None in (rate.get(v[0]["team"]), rate.get(v[1]["team"])):
+            continue
+        a_, b_ = sorted(v, key=lambda x: -rate[x["team"]])
+        if rate[a_["team"]] - rate[b_["team"]] < 15:
+            continue
+        trav = lambda x: x["role"] in ("locker", "raider")
+        key = f"{'travels' if trav(a_) else 'home'}|{'travels' if trav(b_) else 'home'}"
+        uneven.setdefault(key, []).append(ctx(mid, al))
+    uneven_out = [{"strong": k.split("|")[0], "weak": k.split("|")[1], **grp(v)} for k, v in uneven.items() if len(v) >= 30]
+    out = {"uneven": uneven_out, "risk": risk, "events": events, "trip_success": {"trips": rt, "took": tk, "held": hd, "by_time": win},
            "points_per_rating": round(K, 2), "favourite_wins": round(fav, 3), "official_matches": int(len(d)),
            "toggles": {"kept": grp(kept), "stolen": grp(stolen), "neutral": grp(neutral)},
            "steal_timing": [int(v) for v in h], "steals_last20": round(float(np.mean(np.array(steal_t) >= 100)), 3) if steal_t else None,

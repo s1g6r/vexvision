@@ -1,4 +1,38 @@
 {
+ "uneven": [
+  {
+   "strong": "home",
+   "weak": "home",
+   "n": 174,
+   "won": 0.443,
+   "expected": 0.484,
+   "vs_rating": -7.5
+  },
+  {
+   "strong": "home",
+   "weak": "travels",
+   "n": 215,
+   "won": 0.507,
+   "expected": 0.515,
+   "vs_rating": 0.6
+  },
+  {
+   "strong": "travels",
+   "weak": "travels",
+   "n": 104,
+   "won": 0.558,
+   "expected": 0.483,
+   "vs_rating": 9.7
+  },
+  {
+   "strong": "travels",
+   "weak": "home",
+   "n": 106,
+   "won": 0.406,
+   "expected": 0.453,
+   "vs_rating": -5.3
+  }
+ ],
  "risk": [
   {
    "from": 0,

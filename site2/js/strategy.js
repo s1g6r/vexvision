@@ -99,6 +99,14 @@ const setups = `<figure class="sw-chart">
   <p class="cap">Locker: a quarter of driver control at the other alliance's Toggles. Guard: 30% at its own. Raider: mostly on the far side. Scorer: the rest.</p>
 </figure>`;
 
+const UN = S.uneven || [];
+const cellU = (st, wk) => UN.find((x) => x.strong === st && x.weak === wk);
+const uneven = UN.length === 4 ? `<figure class="sw-chart">
+  <figcaption><b>With an uneven partner, send the weaker robot across</b><span>Alliances whose two teams are 15+ rating points apart: points beyond what ratings predicted, by which robot spent its match travelling (locker or raider)</span></figcaption>
+  <div class="un" role="table"><span></span><span class="un-h" role="columnheader">Weaker robot stays home</span><span class="un-h" role="columnheader">Weaker robot travels</span>
+  ${["home", "travels"].map((st) => `<span class="un-h un-row" role="rowheader">Stronger robot ${st === "home" ? "stays home" : "travels"}</span>${["home", "travels"].map((wk) => { const c = cellU(st, wk); return `<div class="un-c ${c.vs_rating > 3 ? "good" : c.vs_rating < -3 ? "bad" : ""}" role="cell"><b>${sgn(c.vs_rating)}</b><small>won ${pct(c.won)}, expected ${pct(c.expected)} · ${c.n} alliances</small></div>`; }).join("")}`).join("")}</div>
+  <p class="cap">The stronger robot is usually the better scorer, so it stays on the Goals while the weaker one fights for Toggles. Both travelling at times did best of all.</p>
+</figure>` : "";
 const RK = (S.risk || []).filter((b) => b.lost != null && b.n >= 20);
 const riskFig = RK.length ? `<figure class="sw-chart">
   <figcaption><b>Opponents who travel take your Toggles</b><span>Share of an alliance's own Toggles lost at the buzzer, by how many trips to the other alliance's Toggles its two opponents usually make in a match</span></figcaption>
@@ -137,7 +145,7 @@ function compare(id) {
     <a class="btn ghost" href="#report-${esc(id)}">${esc(id)}'s full Toggle fight</a>`;
 }
 
-root.querySelector(".won-body").innerHTML = intro + `<div class="sw-grid">${timing}${buzzer}</div><div class="sw-grid">${riskFig}${tripWin.replace('class="sw-chart"', 'class="sw-chart tw-fig"')}</div>${habits}${events}<div class="sw-grid">${setups}${mine}</div>`;
+root.querySelector(".won-body").innerHTML = intro + `<div class="sw-grid">${timing}${buzzer}</div><div class="sw-grid">${riskFig}${tripWin.replace('class="sw-chart"', 'class="sw-chart tw-fig"')}</div>${habits}<div class="sw-grid">${uneven}${events.replace('class="sw-chart wide"', 'class="sw-chart"')}</div><div class="sw-grid">${setups}${mine}</div>`;
 root.querySelector(".sw-find").addEventListener("submit", (e) => { e.preventDefault(); const id = root.querySelector("#sw-q").value.trim().toUpperCase(); if (id) compare(id); });
 const me = localStorage.getItem("vv-me") || "2360A";
 root.querySelector("#sw-q").value = me; compare(me);
