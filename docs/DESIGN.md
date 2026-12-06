@@ -123,3 +123,12 @@ Brief: for 2360A's drive team and scouts, make the buzzer-time Toggle fight visi
 - Phones: the field cards stack in one column (their Toggles, Midfield, yours), since the three-way state switch doesn't fit in half a phone width.
 - Scanner (detect.mjs on index.html): 30 findings, unchanged in kind. "Card inside card (figure)" is the quadrant cards inside the planner's panel: intentional, they're places on a field, not nested content panels. Low-contrast hits pair print colours (#fff, #111, #555) with screen backgrounds; the scanner reads both stylesheets at once. The rest were already recorded above.
 - Verification: rendered at 1360 and 390 wide and checked by eye; site_check now clicks a Toggle state and confirms the plan list updates.
+
+## Overnight additions, Dec 6 (second half)
+- Planner: example setups as chips above the controls, so a first-time visitor sees useful answers in one tap. "Copy a link to this setup" puts the whole field in `?eg=` so a drive team can pass a setup around. Shared links open with the planner in view.
+- Planner: the field column stays in view on laptops while the plans scroll. Gold on the field marks where your best plan acts and red where their best reply hits; a two-item legend sits under the field. Screen readers get one live line ("Best: …, ahead N% of the time") instead of the whole list being re-announced.
+- Rules of thumb: six numbered rules in two columns, with a "Print for the drive team" button. It prints only the rules, black on white, in one column, on one page.
+- How it's won: a row of jump links under the animated example. New charts reuse existing patterns: "Late steals stick" uses the risk-ladder bars in gold; "Midfield count" uses the buzzer rows with points-vs-rating on the right.
+- Animated example: score changes float out of the score pills in green (+) or red (−) for 1.4 s. Off with reduced motion.
+- Replay: Midfield count chip bottom-left of the stage, with the border taking the leader's colour in the Endgame. Compact (no ownership line) on phones so it doesn't cover the field. A gold-ruled line under the replay title says how the buzzer counted.
+- Verification: each rendered at 1360 and 390 wide and checked by eye; the drive-team print checked as a PDF; site_check passes.
