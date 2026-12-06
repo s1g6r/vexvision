@@ -634,7 +634,9 @@ function pickFit(me, n) {
   if (!a || !b) return null;
   if (a.start === b.start) return { ok: false, text: "Same start tile" };
   if (a.moved >= 0.6 && b.moved >= 0.6 && [...a.goals].some((g) => b.goals.has(g))) return { ok: false, text: "Same auton Goals" };
-  return { ok: true, text: "Autons fit" };
+  const tm = togTrips(me), tn = togTrips(n);
+  const tog = tm != null && tn != null ? (tn >= 2 && tm < 1.8 ? " · goes for Toggles while you score" : tn < 1 && tm < 1 ? " · neither of you goes for Toggles" : "") : "";
+  return { ok: true, text: "Autons fit" + tog };
 }
 /* teams already picked during alliance selection, per event, on this device */
 const TAKEN = (() => { try { return JSON.parse(localStorage.getItem("vv-taken") || "{}"); } catch { return {}; } })();
