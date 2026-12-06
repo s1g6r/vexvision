@@ -1,4 +1,24 @@
 {
+ "retakes": [
+  {
+   "label": "More than 0:45 left",
+   "n": 206,
+   "back": 0.621,
+   "secs": 27.1
+  },
+  {
+   "label": "0:45 to 0:20 left",
+   "n": 142,
+   "back": 0.479,
+   "secs": 14.3
+  },
+  {
+   "label": "Last 20 seconds",
+   "n": 128,
+   "back": 0.102,
+   "secs": 12.0
+  }
+ ],
  "plays": [
   {
    "id": "e64557-2-sf2-1",
@@ -559,7 +579,7 @@
   "kept": {
    "n": 289,
    "won": 0.578,
-   "expected": 0.599,
+   "expected": 0.595,
    "vs_rating": 8.3
   },
   "stolen": {
@@ -571,7 +591,7 @@
   "neutral": {
    "n": 59,
    "won": 0.407,
-   "expected": 0.457,
+   "expected": 0.47,
    "vs_rating": -5.1
   }
  },

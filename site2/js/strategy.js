@@ -158,7 +158,114 @@ function compare(id) {
     <a class="btn ghost" href="#report-${esc(id)}">${esc(id)}'s full Toggle fight</a>`;
 }
 
-root.querySelector(".won-body").innerHTML = intro + `<div class="sw-grid">${timing}${buzzer}</div><div class="sw-grid">${riskFig}${tripWin.replace('class="sw-chart"', 'class="sw-chart tw-fig"')}</div>${habits}<div class="sw-grid">${setups}${uneven}</div><div class="sw-grid">${events.replace('class="sw-chart wide"', 'class="sw-chart"')}${mine}</div>${plays}`;
+
+/* ---------- last-seconds planner ---------- */
+const EQ = [["far", "Their bottom Toggle", "far wall", false], ["mine_l", "Your left Toggle", "left wall", true], ["far_r", "Their left Toggle", "right wall", false], ["mine_b", "Your bottom Toggle", "near wall", true]];
+const eg = { margin: -6, left: 30, score: 10, cy: 2, me: 1, them: 0, q: { far: ["theirs", 3], mine_l: ["yours", 2], far_r: ["theirs", 2], mine_b: ["yours", 3] } };
+const TB = S.trip_success?.by_time || [];
+const RT = S.retakes || [];
+const rate = {
+  flip: (left) => { const b = TB[left <= 25 ? 2 : 1]; return b && b.trips ? { p: (b.took / b.trips) * (b.held / Math.max(1, b.took)), took: b.took / b.trips, held: b.held / Math.max(1, b.took), n: b.trips } : null; },
+  back: (left) => { const b = RT[left > 45 ? 0 : left > 20 ? 1 : 2]; return b && b.back != null ? { p: b.back, n: b.n } : null; },
+};
+const egVal = (s) => Object.values(s.q).reduce((a, [c, y]) => a + 10 * y * (c === "yours" ? 1 : c === "theirs" ? -1 : 0), 0) + 10 * s.cy * Math.sign(s.me - s.them) + 8 * (s.me - s.them);
+const egMirror = (s) => ({ ...s, margin: -s.margin, me: s.them, them: s.me,
+  q: { far: s.q.mine_b.map((v, i) => i ? v : v === "yours" ? "theirs" : v === "theirs" ? "yours" : v), far_r: s.q.mine_l.map((v, i) => i ? v : v === "yours" ? "theirs" : v === "theirs" ? "yours" : v),
+       mine_b: s.q.far.map((v, i) => i ? v : v === "yours" ? "theirs" : v === "theirs" ? "yours" : v), mine_l: s.q.far_r.map((v, i) => i ? v : v === "yours" ? "theirs" : v === "theirs" ? "yours" : v) } });
+const N_ME = { far: "their bottom Toggle", far_r: "their left Toggle", mine_b: "your bottom Toggle", mine_l: "your left Toggle" };
+const N_THEM = { far: "your bottom Toggle", far_r: "your left Toggle", mine_b: "their bottom Toggle", mine_l: "their left Toggle" };
+function egMoves(s, N) {
+  const out = [], fr = rate.flip(s.left), bk = rate.back(s.left);
+  for (const [k, , , own] of EQ) {
+    const [c, y] = s.q[k];
+    if (c === "yours" || !y) continue;
+    const r = own ? bk : fr;
+    if (!r) continue;
+    out.push({ k, name: own ? `Take back ${N[k]}` : `Flip ${N[k]}`, p: r.p, apply: (t) => { t.q[k] = ["yours", y]; }, own });
+  }
+  out.push({ k: "park", name: "Park in the Midfield", p: 1, apply: (t) => { t.me += 1; }, park: true });
+  return out;
+}
+const Phi = (z) => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
+function egPlans(s, N = N_ME) {
+  const free = Math.max(0, 2 - s.me), theirFree = Math.max(0, 2 - s.them), mv = egMoves(s, N), base = egVal(s), plans = [];
+  const sd = 6 + 0.3 * s.left;   // the usual back-and-forth in the time left
+  const pick = (start, left, chosen) => {
+    plans.push(chosen.slice());
+    if (!left) return;
+    for (let i = start; i < mv.length; i++) {
+      if (!mv[i].park && chosen.includes(mv[i])) continue;
+      if (mv[i].park && chosen.filter((m) => m.park).length >= free) continue;
+      chosen.push(mv[i]); pick(mv[i].park ? i : i + 1, left - 1, chosen); chosen.pop();
+    }
+  };
+  pick(0, free, []);
+  return plans.map((ch) => {
+    let win = 0, exp = 0;
+    for (let m = 0; m < 1 << ch.length; m++) {
+      const t = { ...s, q: { ...s.q } }; let pr = 1;
+      ch.forEach((mvv, i) => { if (m >> i & 1) { pr *= mvv.p; mvv.apply(t); } else pr *= 1 - mvv.p; });
+      if (!pr) continue;
+      const fin = s.margin + egVal(t) - base + (free - ch.length - theirFree) * s.score;
+      win += pr * Phi(fin / sd); exp += pr * fin;
+    }
+    const best = (() => { const t = { ...s, q: { ...s.q } }; ch.forEach((mvv) => mvv.apply(t)); return s.margin + egVal(t) - base + (free - ch.length - theirFree) * s.score; })();
+    return { ch, win, exp, best, free };
+  }).sort((a, b) => b.win - a.win || b.exp - a.exp);
+}
+const planName = (p) => {
+  if (!p.ch.length) return p.free ? (p.free === 2 ? "Both robots keep scoring" : "Keep scoring") : "Stay parked";
+  const parks = p.ch.filter((m) => m.park).length, rest = p.ch.filter((m) => !m.park).map((m) => m.name);
+  const bits = [...(parks === 2 ? ["park both robots in the Midfield"] : parks ? ["park one robot in the Midfield"] : []), ...rest.map((x) => x.charAt(0).toLowerCase() + x.slice(1))];
+  if (p.free - p.ch.length > 0) bits.push("the other keeps scoring");
+  const t = bits.join(", ").replace(/, ([^,]*)$/, " and $1");
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+const pw = (v) => v > 0.99 ? "99%+" : v < 0.01 ? "<1%" : pct(v);
+const signed = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(Math.round(v))}`;
+const step = (key, v, lo, hi, lab) => `<span class="eg-step" data-k="${key}" data-lo="${lo}" data-hi="${hi}"><button type="button" aria-label="Fewer ${lab}">−</button><output aria-live="polite">${v}</output><button type="button" aria-label="More ${lab}">+</button></span>`;
+const card = ([k, name, wall, own]) => { const [c, y] = eg.q[k]; return `<div class="eg-card eg-${k} ${c}">
+  <b>${name}<small>${wall} · yellow halves in its quadrant</small></b>
+  <div class="seg eg-seg" role="group" aria-label="${name} shows">${["yours", "theirs", "nobody"].map((v) => `<button type="button" data-q="${k}" data-v="${v}" aria-pressed="${c === v}">${v === "yours" ? "Yours" : v === "theirs" ? "Theirs" : "Neither"}</button>`).join("")}</div>
+  <label class="eg-y">${step(`q.${k}`, y, 0, 8, "yellow halves")} yellows</label></div>`; };
+const endgame = `<figure class="sw-chart wide eg" id="eg">
+  <figcaption><b>Last seconds: what's each move worth</b><span>Set up the field the way it looks right now. The planner tries every way to use your free robots and gives the chance each one leaves you ahead at the buzzer, using how often moves like it worked in tracked matches.</span></figcaption>
+  <div class="eg-grid">
+    <div class="eg-field">
+      ${card(EQ[0])}${card(EQ[1])}
+      <div class="eg-card eg-mid"><b>Midfield<small>yellow halves on the Center Goal, robots parked</small></b>
+        <label class="eg-y">${step("cy", eg.cy, 0, 8, "yellow halves")} yellows</label>
+        <label class="eg-y">${step("me", eg.me, 0, 2, "of your robots")} yours parked</label>
+        <label class="eg-y">${step("them", eg.them, 0, 2, "of their robots")} theirs parked</label></div>
+      ${card(EQ[2])}${card(EQ[3])}
+    </div>
+    <div class="eg-side">
+      <div class="eg-knobs">
+        <label class="eg-k">Score now<span class="eg-mrg"><input type="range" min="-60" max="60" step="2" value="${eg.margin}" aria-label="Your score minus theirs"><output></output></span></label>
+        <div class="eg-k">Time left<div class="seg eg-time" role="group" aria-label="Time left">${[45, 30, 15].map((v) => `<button type="button" data-t="${v}" aria-pressed="${v === eg.left}">0:${v}</button>`).join("")}</div></div>
+        <label class="eg-k">A robot that keeps scoring adds ${step("score", eg.score, 0, 40, "points")} points, theirs too</label>
+      </div>
+      <div class="eg-out" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="cap">Success rates come from every tracked trip at this point in a match, good robots and bad, so treat them as a floor for a robot built to flip. Parking assumes the robot gets in. Every robot not on a job is assumed to keep scoring, on both sides, and the chances allow for the usual swing in the time left. The planner can't see defense or Pins, so it's a guide to what's at stake, not a promise.</p>
+</figure>`;
+function egRender() {
+  const f = root.querySelector("#eg"); if (!f) return;
+  const o = f.querySelector(".eg-mrg output"), m = eg.margin;
+  o.textContent = m > 0 ? `Up ${m}` : m < 0 ? `Down ${-m}` : "Tied";
+  for (const [k] of EQ) { const el = f.querySelector(`.eg-${k}`); el.classList.remove("yours", "theirs", "nobody"); el.classList.add(eg.q[k][0]); }
+  const P = egPlans(eg), them = egPlans(egMirror(eg), N_THEM)[0], now = P.find((p) => !p.ch.length), top = P.slice(0, 4);
+  if (!top.includes(now) && now) top.push(now);
+  const fr = rate.flip(eg.left), bk = rate.back(eg.left);
+  const free = Math.max(0, 2 - eg.me);
+  f.querySelector(".eg-out").innerHTML = `<p class="eg-head">${free ? `Best: <b>${esc(planName(P[0]))}</b>` : "Both your robots are parked"}</p>
+    <ol class="eg-plans">${top.map((p) => `<li class="${p === P[0] ? "best" : ""}"><span class="eg-pn">${esc(planName(p))}</span><span class="eg-bar"><i style="width:${Math.round(p.win * 100)}%"></i></span><span class="eg-pw">${pw(p.win)}<small>ahead</small></span><span class="eg-pm">${p.ch.some((x) => x.p < 1) ? `Ends about ${signed(p.best)} if it all works, ${signed(p.exp)} on average` : `Ends about ${signed(p.best)}`}</span></li>`).join("")}</ol>
+    <p class="eg-note">${fr ? `At this point, a trip to the other alliance's Toggle took it ${pct(fr.took)} of the time and ${pct(fr.held)} of those held to the buzzer (${fr.n} trips). ` : ""}${bk ? `A stolen Toggle came back ${pct(bk.p)} of the time from here (${bk.n} steals).` : ""}</p>
+    ${them && them.ch.length ? `<p class="eg-warn"><b>If you don't answer,</b> their best move is to ${esc(planName(them).charAt(0).toLowerCase() + planName(them).slice(1))}, which leaves them ahead ${pw(them.win)} of the time. ${them.ch.some((x) => !x.park && !x.own) ? "Your Toggles are what's at stake: a robot near them makes that trip harder." : ""}</p>` : ""}`;
+}
+
+root.querySelector(".won-body").innerHTML = intro + endgame + `<div class="sw-grid">${timing}${buzzer}</div><div class="sw-grid">${riskFig}${tripWin.replace('class="sw-chart"', 'class="sw-chart tw-fig"')}</div>${habits}<div class="sw-grid">${setups}${uneven}</div><div class="sw-grid">${events.replace('class="sw-chart wide"', 'class="sw-chart"')}${mine}</div>${plays}`;
 root.querySelector(".sw-find").addEventListener("submit", (e) => { e.preventDefault(); const id = root.querySelector("#sw-q").value.trim().toUpperCase(); if (id) compare(id); });
 let me = "2360A"; try { me = localStorage.getItem("vv-me") || me; } catch {}
 window.addEventListener("vv-compare", (e) => { root.querySelector("#sw-q").value = e.detail; compare(e.detail); });
@@ -242,3 +349,22 @@ st.querySelectorAll(".sw-mode button").forEach((b) => b.addEventListener("click"
 }));
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !reduced && !playing) play(); }, { threshold: 0.3 }).observe(st);
 draw(reduced ? 7.5 : 0);
+
+{
+  const f = root.querySelector("#eg");
+  f.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.q) { eg.q[b.dataset.q][0] = b.dataset.v; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
+    else if (b.dataset.t) { eg.left = +b.dataset.t; eg.score = { 45: 15, 30: 10, 15: 5 }[eg.left]; f.querySelector('.eg-step[data-k="score"] output').textContent = eg.score; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
+    else if (b.closest(".eg-step")) {
+      const sp = b.closest(".eg-step"), k = sp.dataset.k, d = b === sp.firstElementChild ? -1 : 1, by = k === "score" ? 5 : 1;
+      const get = () => k.startsWith("q.") ? eg.q[k.slice(2)][1] : eg[k];
+      const v = Math.max(+sp.dataset.lo, Math.min(+sp.dataset.hi, get() + d * by));
+      if (k.startsWith("q.")) eg.q[k.slice(2)][1] = v; else eg[k] = v;
+      sp.querySelector("output").textContent = v;
+    } else return;
+    egRender();
+  });
+  f.querySelector(".eg-mrg input").addEventListener("input", (e) => { eg.margin = +e.target.value; egRender(); });
+  egRender();
+}

@@ -253,9 +253,33 @@ def main():
         plays.append({"id": R["id"], "event": R.get("event"), "match": R.get("match"), "red": o["red"], "blue": o["blue"], "rs": o["rs"], "bs": o["bs"],
                       "strength": round(sum(rr), 1), "steals": steals[:6], "toggles": {q: [[round(clk(t), 1), c] for t, c in ser if t <= drv + 105] for q, ser in R["toggles"].items()}})
     plays.sort(key=lambda x: (-("Final" in (x["match"] or "")), -x["strength"]))
+
+    # ---- once a Toggle changes hands, how often does it come back before the buzzer, by time left
+    RB = [("More than 0:45 left", 45, 999), ("0:45 to 0:20 left", 20, 45), ("Last 20 seconds", 0, 20)]
+    rb = {k: [0, 0, []] for k, _, _ in RB}
+    for f in glob.glob("site2/data/replays/*.json"):
+        R = json.load(open(f))
+        if not isinstance(R, dict) or not R.get("toggles"):
+            continue
+        drv = R.get("driver") or 15.0
+        for q, ser in R["toggles"].items():
+            ss = [(t, c) for t, c in ser if t <= drv + 105]
+            for k in range(1, len(ss)):
+                t, c = ss[k]; pc = ss[k - 1][1]
+                if t < drv or c not in ("red", "blue") or pc not in ("red", "blue") or c == pc:
+                    continue
+                left = drv + 105 - t
+                back = next((tt for tt, cc in ss[k + 1:] if cc == pc), None)
+                for name, lo, hi in RB:
+                    if lo <= left < hi:
+                        rb[name][0] += 1
+                        if back is not None:
+                            rb[name][1] += 1; rb[name][2].append(back - t)
+    retakes = [{"label": k, "n": rb[k][0], "back": round(rb[k][1] / rb[k][0], 3) if rb[k][0] else None,
+                "secs": round(float(np.median(rb[k][2])), 1) if rb[k][2] else None} for k, _, _ in RB]
     sig = [p_ for p_ in plays if "Signature" in (p_["event"] or "") or "Spotlight" in (p_["event"] or "")][:6]
     loc = [p_ for p_ in plays if "Cornfield" in (p_["event"] or "") or "Great Lakes" in (p_["event"] or "")][:3]
-    out = {"plays": sig + loc, "uneven": uneven_out, "risk": risk, "events": events, "trip_success": {"trips": rt, "took": tk, "held": hd, "by_time": win},
+    out = {"retakes": retakes, "plays": sig + loc, "uneven": uneven_out, "risk": risk, "events": events, "trip_success": {"trips": rt, "took": tk, "held": hd, "by_time": win},
            "points_per_rating": round(K, 2), "favourite_wins": round(fav, 3), "official_matches": int(len(d)),
            "toggles": {"kept": grp(kept), "stolen": grp(stolen), "neutral": grp(neutral)},
            "steal_timing": [int(v) for v in h], "steals_last20": round(float(np.mean(np.array(steal_t) >= 100)), 3) if steal_t else None,
