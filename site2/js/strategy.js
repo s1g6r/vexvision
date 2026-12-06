@@ -163,7 +163,7 @@ function compare(id) {
 const EQ = [["far", "Their bottom Toggle", "far wall", false], ["mine_l", "Your left Toggle", "left wall", true], ["far_r", "Their left Toggle", "right wall", false], ["mine_b", "Your bottom Toggle", "near wall", true]];
 const PPS = 70 / 2 / 120;   // a median alliance scores about 70 a match, two robots, 120 seconds
 const egRate = (left) => Math.round(left * PPS);
-const eg = { margin: -6, left: 30, score: egRate(30), cy: 2, me: 1, them: 0, q: { far: ["theirs", 3], mine_l: ["yours", 2], far_r: ["theirs", 2], mine_b: ["yours", 3] } };
+const eg = { answer: false, margin: -6, left: 30, score: egRate(30), cy: 2, me: 0, them: 0, q: { far: ["theirs", 3], mine_l: ["yours", 2], far_r: ["theirs", 2], mine_b: ["yours", 3] } };
 const TB = S.trip_success?.by_time || [];
 const RT = S.retakes || [];
 const rate = {
@@ -174,24 +174,24 @@ const egVal = (s) => Object.values(s.q).reduce((a, [c, y]) => a + 10 * y * (c ==
 const egMirror = (s) => ({ ...s, margin: -s.margin, me: s.them, them: s.me,
   q: { far: s.q.mine_b.map((v, i) => i ? v : v === "yours" ? "theirs" : v === "theirs" ? "yours" : v), far_r: s.q.mine_l.map((v, i) => i ? v : v === "yours" ? "theirs" : v === "theirs" ? "yours" : v),
        mine_b: s.q.far.map((v, i) => i ? v : v === "yours" ? "theirs" : v === "theirs" ? "yours" : v), mine_l: s.q.far_r.map((v, i) => i ? v : v === "yours" ? "theirs" : v === "theirs" ? "yours" : v) } });
-const N_ME = { far: "their bottom Toggle", far_r: "their left Toggle", mine_b: "your bottom Toggle", mine_l: "your left Toggle" };
-const N_THEM = { far: "your bottom Toggle", far_r: "your left Toggle", mine_b: "their bottom Toggle", mine_l: "their left Toggle" };
-function egMoves(s, N) {
-  const out = [], fr = rate.flip(s.left), bk = rate.back(s.left);
+const PARK = (S.habits || []).find((h) => h.key === "park");
+const NM = { far: "their bottom Toggle", far_r: "their left Toggle", mine_b: "your bottom Toggle", mine_l: "your left Toggle" };
+// moves for one side, written in your frame: "us" sets Toggles to yours, "them" to theirs
+function egMoves(s, side) {
+  const out = [], fr = rate.flip(s.left), bk = rate.back(s.left), mine = side === "us" ? "yours" : "theirs";
   for (const [k, , , own] of EQ) {
     const [c, y] = s.q[k];
-    if (c === "yours" || !y) continue;
-    const r = own ? bk : fr;
+    if (c === mine || !y) continue;
+    const home = side === "us" ? own : !own;   // a Toggle on this side's own wall
+    const r = home ? bk : fr;
     if (!r) continue;
-    out.push({ k, name: own ? `Take back ${N[k]}` : `Flip ${N[k]}`, p: r.p, apply: (t) => { t.q[k] = ["yours", y]; }, own });
+    out.push({ k, name: home ? `Take back ${NM[k]}` : `Flip ${NM[k]}`, p: r.p, apply: (t) => { t.q[k] = [mine, t.q[k][1]]; }, own: home });
   }
-  out.push({ k: "park", name: "Park in the Midfield", p: 1, apply: (t) => { t.me += 1; }, park: true });
+  out.push({ k: "park", name: "Park in the Midfield", p: 1, apply: side === "us" ? (t) => { t.me += 1; } : (t) => { t.them += 1; }, park: true });
   return out;
 }
-const Phi = (z) => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
-function egPlans(s, N = N_ME) {
-  const free = Math.max(0, 2 - s.me), theirFree = Math.max(0, 2 - s.them), mv = egMoves(s, N), base = egVal(s), plans = [];
-  const sd = 6 + 0.3 * s.left;   // the usual back-and-forth in the time left
+function egCombos(mv, free) {
+  const plans = [];
   const pick = (start, left, chosen) => {
     plans.push(chosen.slice());
     if (!left) return;
@@ -202,17 +202,31 @@ function egPlans(s, N = N_ME) {
     }
   };
   pick(0, free, []);
-  return plans.map((ch) => {
-    let win = 0, exp = 0;
-    for (let m = 0; m < 1 << ch.length; m++) {
-      const t = { ...s, q: { ...s.q } }; let pr = 1;
-      ch.forEach((mvv, i) => { if (m >> i & 1) { pr *= mvv.p; mvv.apply(t); } else pr *= 1 - mvv.p; });
-      if (!pr) continue;
-      const fin = s.margin + egVal(t) - base + (free - ch.length - theirFree) * s.score;
-      win += pr * Phi(fin / sd); exp += pr * fin;
-    }
-    const best = (() => { const t = { ...s, q: { ...s.q } }; ch.forEach((mvv) => mvv.apply(t)); return s.margin + egVal(t) - base + (free - ch.length - theirFree) * s.score; })();
-    return { ch, win, exp, best, free };
+  return plans;
+}
+const Phi = (z) => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
+// your chance to be ahead when you run plan P and they run plan Q (theirs land after yours, so a retake beats a steal)
+function egEval(s, P, Q) {
+  const base = egVal(s), sd = 6 + 0.3 * s.left, fu = Math.max(0, 2 - s.me), ft = Math.max(0, 2 - s.them), all = [...P, ...Q];
+  const end = (t) => s.margin + egVal(t) - base + (fu - P.length) * s.score - (ft - Q.length) * s.score;
+  let win = 0, exp = 0;
+  for (let m = 0; m < 1 << all.length; m++) {
+    const t = { ...s, q: { ...s.q } }; let pr = 1;
+    all.forEach((mv, i) => { if (m >> i & 1) { pr *= mv.p; mv.apply(t); } else pr *= 1 - mv.p; });
+    if (!pr) continue;
+    const fin = end(t); win += pr * Phi(fin / sd); exp += pr * fin;
+  }
+  const t = { ...s, q: { ...s.q } }; all.forEach((mv) => mv.apply(t));
+  return { win, exp, best: end(t) };
+}
+function egPlans(s, answer) {
+  const free = Math.max(0, 2 - s.me), tf = Math.max(0, 2 - s.them);
+  const theirs = egCombos(egMoves(s, "them"), tf);
+  return egCombos(egMoves(s, "us"), free).map((P) => {
+    const calm = egEval(s, P, []);
+    let worst = calm, reply = [];
+    for (const Q of theirs) { const r = egEval(s, P, Q); if (r.win < worst.win - 1e-9) { worst = r; reply = Q; } }
+    return { ch: P, free, ...(answer ? worst : calm), calm, worst, reply, tf };
   }).sort((a, b) => b.win - a.win || b.exp - a.exp);
 }
 const planName = (p) => {
@@ -231,7 +245,7 @@ const card = ([k, name, wall, own]) => { const [c, y] = eg.q[k]; return `<div cl
   <div class="seg eg-seg" role="group" aria-label="${name} shows">${["yours", "theirs", "nobody"].map((v) => `<button type="button" data-q="${k}" data-v="${v}" aria-pressed="${c === v}">${v === "yours" ? "Yours" : v === "theirs" ? "Theirs" : "Neither"}</button>`).join("")}</div>
   <label class="eg-y">${step(`q.${k}`, y, 0, 8, "yellow halves")} yellows</label></div>`; };
 const endgame = `<figure class="sw-chart wide eg" id="eg">
-  <figcaption><b>Last seconds: what's each move worth</b><span>Set up the field the way it looks right now. The planner tries every way to use your free robots and gives the chance each one leaves you ahead at the buzzer, using how often moves like it worked in tracked matches.</span></figcaption>
+  <figcaption><b>Last seconds: what's each move worth</b><span>Set up the field the way it looks right now. The planner tries every way to use your free robots and gives the chance each one leaves you ahead at the buzzer, using how often moves like it worked in tracked matches. Switch the other alliance to answering and it assumes they pick the reply that hurts each plan most.</span></figcaption>
   <div class="eg-grid">
     <div class="eg-field">
       ${card(EQ[0])}${card(EQ[1])}
@@ -245,6 +259,7 @@ const endgame = `<figure class="sw-chart wide eg" id="eg">
       <div class="eg-knobs">
         <label class="eg-k">Score now<span class="eg-mrg"><input type="range" min="-60" max="60" step="2" value="${eg.margin}" aria-label="Your score minus theirs"><output></output></span></label>
         <div class="eg-k">Time left<div class="seg eg-time" role="group" aria-label="Time left">${[45, 30, 15].map((v) => `<button type="button" data-t="${v}" aria-pressed="${v === eg.left}">0:${v}</button>`).join("")}</div></div>
+        <div class="eg-k">The other alliance<div class="seg eg-ans" role="group" aria-label="What the other alliance does"><button type="button" data-a="0" aria-pressed="true">Keeps scoring</button><button type="button" data-a="1" aria-pressed="false">Answers with its best move</button></div></div>
         <label class="eg-k">A robot that keeps scoring adds ${step("score", eg.score, 0, 40, "points")} points, theirs too<small class="eg-hint">A typical robot adds about this much in the time left: a median alliance scores 70 a match.</small></label>
       </div>
       <div class="eg-out" aria-live="polite"></div>
@@ -257,14 +272,16 @@ function egRender() {
   const o = f.querySelector(".eg-mrg output"), m = eg.margin;
   o.textContent = m > 0 ? `Up ${m}` : m < 0 ? `Down ${-m}` : "Tied";
   for (const [k] of EQ) { const el = f.querySelector(`.eg-${k}`); el.classList.remove("yours", "theirs", "nobody"); el.classList.add(eg.q[k][0]); }
-  const P = egPlans(eg), them = egPlans(egMirror(eg), N_THEM)[0], now = P.find((p) => !p.ch.length), top = P.slice(0, 4);
+  const P = egPlans(eg, eg.answer), now = P.find((p) => !p.ch.length), top = P.slice(0, 4);
   if (!top.includes(now) && now) top.push(now);
   const fr = rate.flip(eg.left), bk = rate.back(eg.left);
-  const free = Math.max(0, 2 - eg.me);
-  f.querySelector(".eg-out").innerHTML = `<p class="eg-head">${free ? `Best: <b>${esc(planName(P[0]))}</b>` : "Both your robots are parked"}</p>
-    <ol class="eg-plans">${top.map((p) => `<li class="${p === P[0] ? "best" : ""}"><span class="eg-pn">${esc(planName(p))}</span><span class="eg-bar"><i style="width:${Math.round(p.win * 100)}%"></i></span><span class="eg-pw">${pw(p.win)}<small>ahead</small></span><span class="eg-pm">${p.ch.some((x) => x.p < 1) ? `Ends about ${signed(p.best)} if it all works, ${signed(p.exp)} on average` : `Ends about ${signed(p.best)}`}</span></li>`).join("")}</ol>
-    <p class="eg-note">${fr ? `At this point, a trip to the other alliance's Toggle took it ${pct(fr.took)} of the time and ${pct(fr.held)} of those held to the buzzer (${fr.n} trips). ` : ""}${bk ? `A stolen Toggle came back ${pct(bk.p)} of the time from here (${bk.n} steals).` : ""}</p>
-    ${them && them.ch.length ? `<p class="eg-warn"><b>If you don't answer,</b> their best move is to ${esc(planName(them).charAt(0).toLowerCase() + planName(them).slice(1))}, which leaves them ahead ${pw(them.win)} of the time. ${them.ch.some((x) => !x.park && !x.own) ? "Your Toggles are what's at stake: a robot near them makes that trip harder." : ""}</p>` : ""}`;
+  const free = Math.max(0, 2 - eg.me), lc = (x) => x.charAt(0).toLowerCase() + x.slice(1);
+  const rep = (p) => lc(planName({ ch: p.reply, free: p.tf })).replace(/^keep scoring$/, "keep scoring").replace(/^both robots keep scoring$/, "keep both robots scoring");
+  const B = P[0];
+  f.querySelector(".eg-out").innerHTML = `<p class="eg-head">${free ? `Best: <b>${esc(planName(B))}</b>` : "Both your robots are parked"}</p>
+    <ol class="eg-plans">${top.map((p) => `<li class="${p === B ? "best" : ""}"><span class="eg-pn">${esc(planName(p))}</span><span class="eg-bar"><i style="width:${Math.round(p.win * 100)}%"></i></span><span class="eg-pw">${pw(p.win)}<small>ahead</small></span><span class="eg-pm">${p.ch.some((x) => x.p < 1) || (eg.answer && p.reply.length) ? `Ends about ${signed(p.best)} if it all works, ${signed(p.exp)} on average` : `Ends about ${signed(p.best)}`}${eg.answer && p.reply.length ? `. Their best reply: ${esc(rep(p))}` : ""}</span></li>`).join("")}</ol>
+    <p class="eg-note">${fr ? `At this point, a trip to the other alliance's Toggle took it ${pct(fr.took)} of the time and ${pct(fr.held)} of those held to the buzzer (${fr.n} trips). ` : ""}${bk ? `A stolen Toggle came back ${pct(bk.p)} of the time from here (${bk.n} steals).` : ""}${B.ch.some((x) => x.park) && PARK ? ` In tracked matches, ending parked was worth only about ${sgn(PARK.points)} points on average, so check the setup: parking pays most when the Center Goal holds yellows and the robot count can flip.` : ""}</p>
+    ${!eg.answer && B.reply.length && B.worst.win < B.calm.win - 0.03 ? `<p class="eg-warn"><b>If they answer well,</b> their best reply is to ${esc(rep(B))}, which drops you to ${pw(B.worst.win)}. ${B.reply.some((x) => !x.park && !x.own) ? "That reply goes for your Toggles: a robot scoring near them makes it harder." : ""}</p>` : ""}`;
 }
 
 root.querySelector(".won-body").innerHTML = intro + endgame + `<div class="sw-grid">${timing}${buzzer}</div><div class="sw-grid">${riskFig}${tripWin.replace('class="sw-chart"', 'class="sw-chart tw-fig"')}</div>${habits}<div class="sw-grid">${setups}${uneven}</div><div class="sw-grid">${events.replace('class="sw-chart wide"', 'class="sw-chart"')}${mine}</div>${plays}`;
@@ -357,6 +374,7 @@ draw(reduced ? 7.5 : 0);
   f.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.q) { eg.q[b.dataset.q][0] = b.dataset.v; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
+    else if (b.dataset.a) { eg.answer = b.dataset.a === "1"; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
     else if (b.dataset.t) { eg.left = +b.dataset.t; eg.score = egRate(eg.left); f.querySelector('.eg-step[data-k="score"] output').textContent = eg.score; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
     else if (b.closest(".eg-step")) {
       const sp = b.closest(".eg-step"), k = sp.dataset.k, d = b === sp.firstElementChild ? -1 : 1, by = k === "score" ? 2 : 1;
