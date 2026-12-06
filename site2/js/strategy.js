@@ -37,6 +37,8 @@ const svg = `<svg class="sw-field" viewBox="0 0 300 300" role="img" aria-label="
   <rect class="sw-tog" x="${X(TOG[0]) - 3}" y="${Y(TOG[1]) - 27}" width="10" height="54" rx="5"/>
   <rect class="sw-tog-o b" x="${X(1780) - 3}" y="${Y(0) - 27}" width="10" height="54" rx="5"/>
   <rect class="sw-tog-o" x="${X(0) - 27}" y="${Y(-1780) - 3}" width="54" height="10" rx="5"/><rect class="sw-tog-o b" x="${X(0) - 27}" y="${Y(1780) - 7}" width="54" height="10" rx="5"/>
+  <g class="sw-cgoal" transform="translate(${X(0)} ${Y(0)})"><circle r="13" class="sw-base"/>${[0, 1].map((j) => `<rect x="-8" y="${-18 - j * 12}" width="16" height="10" rx="4" class="sw-cy"/>`).join("")}</g>
+  <g class="sw-rbot" transform="translate(${X(-300)} ${Y(-330)})"><rect x="-13" y="-13" width="26" height="26" rx="7"/><text y="4">R</text></g>
   <g class="sw-bot"><rect x="-13" y="-13" width="26" height="26" rx="7"/><text y="4">B</text></g>
   <g class="sw-ring" transform="translate(${X(TOG[0])} ${Y(TOG[1])})"><circle r="10"/></g>
 </svg>`;
@@ -46,7 +48,7 @@ const intro = `<div class="sw">
     <button type="button" class="chipbtn sw-play">${reduced ? "Play" : "Replay"}</button>
   </div>
   <div class="sw-copy">
-    <div class="seg sw-mode" role="group" aria-label="Which example"><button type="button" data-m="steal" aria-pressed="true">A late steal</button><button type="button" data-m="touch" aria-pressed="false">Still touching at the buzzer</button></div>
+    <div class="seg sw-mode" role="group" aria-label="Which example"><button type="button" data-m="steal" aria-pressed="true">A late steal</button><button type="button" data-m="touch" aria-pressed="false">Still touching at the buzzer</button><button type="button" data-m="mid" aria-pressed="false">The Midfield count</button></div>
     <p class="sw-step" data-k="0">Red leads by 6 with twelve seconds left. Red's left Toggle shows red, so the three yellow halves in that quadrant count 10 each for red.</p>
     <p class="sw-step" data-k="1">A blue robot that's been waiting crosses over.</p>
     <p class="sw-step" data-k="2">It flips the Toggle. Those yellows are now blue's: 30 points leave red's score and land on blue's.</p>
@@ -166,10 +168,40 @@ root.querySelector("#sw-q").value = me; compare(me);
 const st = root.querySelector(".sw"), bot = st.querySelector(".sw-bot"), tog = st.querySelector(".sw-tog"), ring = st.querySelector(".sw-ring circle");
 const ys = [...st.querySelectorAll(".sw-y")], clock = st.querySelector(".sw-clock"), rs = st.querySelector(".sw-score .r i"), bs = st.querySelector(".sw-score .b i");
 const steps = [...st.querySelectorAll(".sw-step")];
+const TXT = {
+  steal: steps.map((p) => p.textContent),
+  touch: null,
+  mid: ["Red leads by 6. Red has a robot parked in the Midfield and blue has none, so the two yellow halves on the Center Goal are red's: 20 points, plus 8 for the parked robot.",
+    "With twelve seconds left, a blue robot heads for the middle instead of a Toggle.",
+    "It gets into the Midfield. Now it's one robot each, a tie, so the Center Goal's yellows belong to nobody: red loses 20.",
+    "Blue's robot also scores 8 for ending in the Midfield. Blue wins by 22 from 6 behind, without touching a Pin."],
+};
+TXT.touch = [...TXT.steal.slice(0, 3), steps[3].dataset.touch];
 const DUR = 9;   // seconds per loop
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (t) => 1 - Math.pow(1 - t, 3);
 let mode = "steal";
+const MIDPATH = [[1100, 700], [850, 560], [560, 380], [330, 250]];
+const cys = [...st.querySelectorAll(".sw-cy")], rbot = st.querySelector(".sw-rbot");
+function drawMid(t) {
+  const drive = ease(clamp((t - 1.2) / 3.0, 0, 1));
+  const [x, y] = along(MIDPATH, drive);
+  bot.setAttribute("transform", `translate(${X(x)} ${Y(y)})`);
+  tog.classList.remove("flipped", "neutral"); tog.style.transform = ""; ring.style.opacity = 0;
+  ys.forEach((el) => el.classList.remove("blue", "none"));
+  const tie = t > 4.5;
+  cys.forEach((el) => el.classList.toggle("none", tie));
+  rs.textContent = tie ? 74 : 94; bs.textContent = t > 6.8 ? 96 : 88;
+  const left = t < 1.2 ? 12 : t > 6.8 ? 0 : Math.max(0, Math.ceil(12 - (t - 1.2) * (12 / 5.6)));
+  clock.textContent = `0:${String(left).padStart(2, "0")}`;
+  st.classList.toggle("final", t > 6.8); st.classList.remove("flip", "dead"); st.classList.toggle("tie", tie);
+  const k = t < 1.2 ? 0 : t < 4.5 ? 1 : t < 6.8 ? 2 : 3;
+  steps.forEach((p, i) => p.classList.toggle("on", i === k));
+}
 function draw(t) {   // t: seconds into the loop
+  st.classList.toggle("m-mid", mode === "mid");
+  if (mode === "mid") return drawMid(t);
+  st.classList.remove("tie");
+  cys.forEach((el) => el.classList.remove("none"));
   const touch = mode === "touch";
   const drive = ease(clamp((t - 1.2) / 2.6, 0, 1)), back = touch ? 0 : ease(clamp((t - 5.8) / 1.0, 0, 1));
   let [x, y] = along(PATH, drive);
@@ -205,7 +237,7 @@ st.querySelector(".sw-play").addEventListener("click", play);
 st.querySelectorAll(".sw-mode button").forEach((b) => b.addEventListener("click", () => {
   mode = b.dataset.m;
   st.querySelectorAll(".sw-mode button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-  const last = st.querySelector('.sw-step[data-k="3"]'); last.textContent = last.dataset[mode];
+  steps.forEach((p, i) => { p.textContent = TXT[mode][i]; });
   if (reduced) draw(7.5); else play();
 }));
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !reduced && !playing) play(); }, { threshold: 0.3 }).observe(st);
