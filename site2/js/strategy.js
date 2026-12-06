@@ -267,7 +267,7 @@ const endgame = `<figure class="sw-chart wide eg" id="eg">
         <div class="eg-k">The other alliance<div class="seg eg-ans" role="group" aria-label="What the other alliance does"><button type="button" data-a="0" aria-pressed="true">Keeps scoring</button><button type="button" data-a="1" aria-pressed="false">Answers with its best move</button></div></div>
         <label class="eg-k">A robot that keeps scoring adds ${step("score", eg.score, 0, 40, "points")} points, theirs too<small class="eg-hint">A typical robot adds about this much in the time left: a median alliance scores 70 a match.</small></label>
       </div>
-      <div class="eg-out" aria-live="polite"></div>
+      <p class="eg-sr" aria-live="polite"></p><div class="eg-out"></div>
     </div>
   </div>
   <div class="eg-rules"><b>Rules of thumb</b><span>From running the planner over a few hundred setups with 0:30 and 0:15 left.</span><ol>
@@ -291,6 +291,7 @@ function egRender() {
   const B = P[0];
   const hot = new Set(B.ch.map((x) => (x.park ? "mid" : x.k))), cold = new Set(eg.answer || B.worst.win < B.calm.win - 0.03 ? B.reply.map((x) => (x.park ? "mid" : x.k)) : []);
   f.querySelectorAll(".eg-card").forEach((el) => { const k = [...el.classList].find((c) => c.startsWith("eg-") && c !== "eg-card").slice(3); el.classList.toggle("act", hot.has(k)); el.classList.toggle("threat", cold.has(k)); });
+  f.querySelector(".eg-sr").textContent = free ? `Best: ${planName(B)}, ahead ${pw(B.win)} of the time.` : "Both your robots are parked.";
   f.querySelector(".eg-out").innerHTML = `<p class="eg-head">${free ? `Best: <b>${esc(planName(B))}</b>` : "Both your robots are parked"}</p>
     <ol class="eg-plans">${top.map((p) => `<li class="${p === B ? "best" : ""}"><span class="eg-pn">${esc(planName(p))}</span><span class="eg-bar"><i style="width:${Math.round(p.win * 100)}%"></i></span><span class="eg-pw">${pw(p.win)}<small>ahead</small></span><span class="eg-pm">${p.ch.some((x) => x.p < 1) || (eg.answer && p.reply.length) ? `Ends about ${signed(p.best)} if it all works, ${signed(p.exp)} on average` : `Ends about ${signed(p.best)}`}${eg.answer && p.reply.length ? `. Their best reply: ${esc(rep(p))}` : ""}</span></li>`).join("")}</ol>
     <p class="eg-note">${fr ? `At this point, a trip to the other alliance's Toggle took it ${pct(fr.took)} of the time and ${pct(fr.held)} of those held to the buzzer (${fr.n} trips). ` : ""}${bk ? `A stolen Toggle came back ${pct(bk.p)} of the time from here (${bk.n} steals).` : ""}${B.ch.some((x) => x.park) && PARK ? ` In tracked matches, ending parked was worth only about ${sgn(PARK.points)} points on average, so check the setup: parking pays most when the Center Goal holds yellows and the robot count can flip.` : ""}</p>
