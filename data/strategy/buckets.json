@@ -1,0 +1,103 @@
+{
+ "logistic_k": 0.04001328658055774,
+ "groups": [
+  {
+   "group": "0 robots ending in the Midfield",
+   "n": 1244,
+   "won": 0.502,
+   "expected": 0.502,
+   "margin": 0.2
+  },
+  {
+   "group": "1 robots ending in the Midfield",
+   "n": 199,
+   "won": 0.492,
+   "expected": 0.488,
+   "margin": -0.5
+  },
+  {
+   "group": "0\u201310% of driver control on the other side",
+   "n": 100,
+   "won": 0.415,
+   "expected": 0.493,
+   "margin": -17.4
+  },
+  {
+   "group": "10\u201320% of driver control on the other side",
+   "n": 177,
+   "won": 0.523,
+   "expected": 0.512,
+   "margin": 2.5
+  },
+  {
+   "group": "20\u201335% of driver control on the other side",
+   "n": 338,
+   "won": 0.53,
+   "expected": 0.5,
+   "margin": 2.9
+  },
+  {
+   "group": "35\u2013100% of driver control on the other side",
+   "n": 837,
+   "won": 0.493,
+   "expected": 0.498,
+   "margin": 0.4
+  },
+  {
+   "group": "no Toggle flips",
+   "n": 1064,
+   "won": 0.496,
+   "expected": 0.5,
+   "margin": -1.0
+  },
+  {
+   "group": "1 Toggle flip",
+   "n": 262,
+   "won": 0.498,
+   "expected": 0.489,
+   "margin": 1.7
+  },
+  {
+   "group": "2 or more Toggle flips",
+   "n": 126,
+   "won": 0.54,
+   "expected": 0.526,
+   "margin": 4.9
+  },
+  {
+   "group": "a flip on the other side",
+   "n": 214,
+   "won": 0.542,
+   "expected": 0.523,
+   "margin": 10.1
+  },
+  {
+   "group": "no robot moved in autonomous",
+   "n": 141,
+   "won": 0.394,
+   "expected": 0.43,
+   "margin": -14.8
+  },
+  {
+   "group": "both robots moved in autonomous",
+   "n": 1159,
+   "won": 0.513,
+   "expected": 0.508,
+   "margin": 1.8
+  },
+  {
+   "group": "reached 2+ Goals in autonomous",
+   "n": 992,
+   "won": 0.516,
+   "expected": 0.513,
+   "margin": 2.8
+  },
+  {
+   "group": "crossed the Autonomous Line",
+   "n": 438,
+   "won": 0.502,
+   "expected": 0.499,
+   "margin": 0.0
+  }
+ ]
+}

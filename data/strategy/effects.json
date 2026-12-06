@@ -1,0 +1,120 @@
+{
+ "matches": 650,
+ "r2_rating_only": 0.381,
+ "r2_with_play": 0.401,
+ "rating_points": 1.31,
+ "effects": [
+  {
+   "key": "mid_end",
+   "what": "robots ending in the Midfield",
+   "unit": "per robot",
+   "points": -0.3,
+   "lo": -8.3,
+   "hi": 6.8
+  },
+  {
+   "key": "other_side",
+   "what": "share of driver control on the other side",
+   "unit": "per 10% of driver control",
+   "points": -1.2,
+   "lo": -3.7,
+   "hi": 1.2
+  },
+  {
+   "key": "press",
+   "what": "share of driver control pressing an opponent on their side",
+   "unit": "per 10% of driver control",
+   "points": 2.6,
+   "lo": -2.1,
+   "hi": 7.4
+  },
+  {
+   "key": "g_own",
+   "what": "time at own Alliance Goals",
+   "unit": "per 10% of driver control",
+   "points": -3.6,
+   "lo": -7.8,
+   "hi": 0.5
+  },
+  {
+   "key": "g_neutral",
+   "what": "time at neutral Goals",
+   "unit": "per 10% of driver control",
+   "points": 1.2,
+   "lo": -2.5,
+   "hi": 5.1
+  },
+  {
+   "key": "g_center",
+   "what": "time at the Center Goal",
+   "unit": "per 10% of driver control",
+   "points": 7.6,
+   "lo": -0.7,
+   "hi": 17.3
+  },
+  {
+   "key": "g_opp",
+   "what": "time at the other alliance's Goals",
+   "unit": "per 10% of driver control",
+   "points": 3.4,
+   "lo": -1.3,
+   "hi": 9.0
+  },
+  {
+   "key": "flips_own",
+   "what": "Toggle flips on own side",
+   "unit": "per flip",
+   "points": -2.9,
+   "lo": -9.1,
+   "hi": 3.5
+  },
+  {
+   "key": "flips_opp",
+   "what": "Toggle flips on the other side",
+   "unit": "per flip",
+   "points": 1.4,
+   "lo": -5.4,
+   "hi": 8.3
+  },
+  {
+   "key": "flips_late",
+   "what": "Toggle flips in the last 15 seconds",
+   "unit": "per flip",
+   "points": 4.3,
+   "lo": -4.4,
+   "hi": 13.7
+  },
+  {
+   "key": "auton_m",
+   "what": "metres driven in autonomous",
+   "unit": "per metre",
+   "points": 1.0,
+   "lo": -0.9,
+   "hi": 3.0
+  },
+  {
+   "key": "auton_cross",
+   "what": "robots crossing the Autonomous Line in autonomous",
+   "unit": "per robot",
+   "points": 9.3,
+   "lo": -15.0,
+   "hi": 32.0
+  },
+  {
+   "key": "auton_goals",
+   "what": "Goals stopped at in autonomous",
+   "unit": "per Goal",
+   "points": -0.5,
+   "lo": -4.1,
+   "hi": 2.9
+  },
+  {
+   "key": "dist_ft",
+   "what": "feet driven in driver control",
+   "unit": "per 10 ft",
+   "points": 1.1,
+   "lo": 0.1,
+   "hi": 2.0
+  }
+ ]
+}

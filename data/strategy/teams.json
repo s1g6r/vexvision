@@ -1,0 +1,3351 @@
+{
+ "K_points_per_rating": 1.33,
+ "logk": 0.04034411758397124,
+ "fav_win": 0.734,
+ "upset_big": 0.132,
+ "n_official": 878,
+ "rows": 2369,
+ "within": [
+  {
+   "key": "other_side",
+   "what": "time on the other side",
+   "unit": "per extra 10% of driver control",
+   "points": 0.6,
+   "lo": -0.1,
+   "hi": 1.4,
+   "teams": 237,
+   "matches": 1955
+  },
+  {
+   "key": "press",
+   "what": "pressing opponents on their side",
+   "unit": "per extra 10% of driver control",
+   "points": 1.8,
+   "lo": -0.1,
+   "hi": 3.7,
+   "teams": 237,
+   "matches": 1955
+  },
+  {
+   "key": "g_own",
+   "what": "time at own Alliance Goals",
+   "unit": "per extra 10% of driver control",
+   "points": -2.2,
+   "lo": -3.9,
+   "hi": -0.5,
+   "teams": 237,
+   "matches": 1955
+  },
+  {
+   "key": "g_neutral",
+   "what": "time at neutral Goals",
+   "unit": "per extra 10% of driver control",
+   "points": 0.6,
+   "lo": -1.6,
+   "hi": 2.6,
+   "teams": 237,
+   "matches": 1955
+  },
+  {
+   "key": "g_center",
+   "what": "time at the Center Goal",
+   "unit": "per extra 10% of driver control",
+   "points": 8.6,
+   "lo": 2.7,
+   "hi": 15.6,
+   "teams": 237,
+   "matches": 1955
+  },
+  {
+   "key": "g_opp",
+   "what": "time at the other alliance's Goals",
+   "unit": "per extra 10% of driver control",
+   "points": 3.0,
+   "lo": 0.7,
+   "hi": 5.3,
+   "teams": 237,
+   "matches": 1955
+  },
+  {
+   "key": "flips",
+   "what": "Toggle flips",
+   "unit": "per extra flip",
+   "points": 4.8,
+   "lo": -0.7,
+   "hi": 10.7,
+   "teams": 149,
+   "matches": 1221
+  },
+  {
+   "key": "flips_opp",
+   "what": "Toggle flips on the other side",
+   "unit": "per extra flip",
+   "points": 10.7,
+   "lo": 0.5,
+   "hi": 19.8,
+   "teams": 101,
+   "matches": 867
+  },
+  {
+   "key": "mid_end",
+   "what": "ending in the Midfield",
+   "unit": "ending there vs not",
+   "points": -0.9,
+   "lo": -10.9,
+   "hi": 8.4,
+   "teams": 100,
+   "matches": 892
+  },
+  {
+   "key": "ft",
+   "what": "distance driven",
+   "unit": "per extra 10 ft",
+   "points": 0.2,
+   "lo": -0.7,
+   "hi": 1.1,
+   "teams": 237,
+   "matches": 1955
+  },
+  {
+   "key": "visits",
+   "what": "Goal visits",
+   "unit": "per extra visit",
+   "points": 0.5,
+   "lo": -0.2,
+   "hi": 1.1,
+   "teams": 237,
+   "matches": 1955
+  },
+  {
+   "key": "yellow",
+   "what": "share of yellow carried",
+   "unit": "per extra 10% of what it carries",
+   "points": -1.8,
+   "lo": -4.3,
+   "hi": 0.8,
+   "teams": 237,
+   "matches": 1946
+  }
+ ],
+ "styles": [
+  {
+   "n_teams": 16,
+   "n_matches": 117,
+   "centre": {
+    "other_side": 4.05,
+    "press": 1.25,
+    "g_own": 1.15,
+    "g_neutral": 1.42,
+    "g_center": 0.72,
+    "g_opp": 0.45,
+    "flips": 0.12,
+    "ft": 6.46,
+    "visits": 8.67
+   },
+   "won": 0.402,
+   "expected": 0.433,
+   "resid": -1.5,
+   "rating": 29.7,
+   "teams": [
+    "10102Z",
+    "2982B",
+    "2360S",
+    "7410D",
+    "8737M",
+    "43280V",
+    "2827A",
+    "43280D",
+    "4326A",
+    "7405C",
+    "3695D",
+    "119P",
+    "7410K",
+    "91725A",
+    "3695E",
+    "88976B"
+   ]
+  },
+  {
+   "n_teams": 72,
+   "n_matches": 620,
+   "centre": {
+    "other_side": 4.33,
+    "press": 1.29,
+    "g_own": 1.1,
+    "g_neutral": 1.64,
+    "g_center": 0.21,
+    "g_opp": 0.63,
+    "flips": 0.24,
+    "ft": 8.32,
+    "visits": 10.9
+   },
+   "won": 0.578,
+   "expected": 0.548,
+   "resid": 2.8,
+   "rating": 48.3,
+   "teams": [
+    "6210M",
+    "11A",
+    "98601S",
+    "10B",
+    "11101B",
+    "1698Z",
+    "96Z",
+    "471B",
+    "95071V",
+    "7701S",
+    "8787A",
+    "66556Z",
+    "12914X",
+    "90696C",
+    "1239E",
+    "2131N",
+    "2982X",
+    "3946E",
+    "1698A",
+    "45434M",
+    "2137A",
+    "2145X",
+    "654T",
+    "4265X",
+    "1082M",
+    "5069Y",
+    "20850X",
+    "2011B",
+    "2145Y",
+    "1769A",
+    "7686V",
+    "81390E",
+    "2011F",
+    "99904E",
+    "11V",
+    "7405A",
+    "663D",
+    "3150A",
+    "91416N",
+    "2360C",
+    "3760X",
+    "295Y",
+    "3642R",
+    "20850G",
+    "50130A",
+    "2627E",
+    "1862X",
+    "10015Z",
+    "7368G",
+    "71414A",
+    "99904C",
+    "2982Z",
+    "3866F",
+    "8047G",
+    "17788F",
+    "1233B",
+    "9909M",
+    "80001C",
+    "12066F",
+    "99751A",
+    "3300Z",
+    "1028B",
+    "5327A",
+    "2145Z",
+    "119X",
+    "81390Z",
+    "4610S",
+    "16099D",
+    "7368M",
+    "57711N",
+    "16099E",
+    "34690A"
+   ]
+  },
+  {
+   "n_teams": 42,
+   "n_matches": 306,
+   "centre": {
+    "other_side": 5.8,
+    "press": 2.02,
+    "g_own": 0.65,
+    "g_neutral": 1.3,
+    "g_center": 0.16,
+    "g_opp": 1.16,
+    "flips": 0.23,
+    "ft": 7.11,
+    "visits": 8.69
+   },
+   "won": 0.425,
+   "expected": 0.424,
+   "resid": 2.6,
+   "rating": 31.3,
+   "teams": [
+    "2011A",
+    "1069A",
+    "62880C",
+    "169C",
+    "16099A",
+    "1233A",
+    "62880D",
+    "13713A",
+    "16099B",
+    "20850T",
+    "3642T",
+    "2502A",
+    "3141W",
+    "99751V",
+    "2498B",
+    "16689G",
+    "4610T",
+    "16099C",
+    "5690X",
+    "1064G",
+    "4610J",
+    "24268S",
+    "1993X",
+    "98601K",
+    "11753A",
+    "43280X",
+    "169R",
+    "48730A",
+    "255H",
+    "4326S",
+    "50130B",
+    "3642E",
+    "5150D",
+    "8995E",
+    "43280W",
+    "3151X",
+    "2702R",
+    "2550V",
+    "2502V",
+    "2360N",
+    "56160A",
+    "20612A"
+   ]
+  },
+  {
+   "n_teams": 61,
+   "n_matches": 491,
+   "centre": {
+    "other_side": 3.34,
+    "press": 0.88,
+    "g_own": 1.21,
+    "g_neutral": 1.18,
+    "g_center": 0.14,
+    "g_opp": 0.47,
+    "flips": 0.14,
+    "ft": 6.45,
+    "visits": 7.93
+   },
+   "won": 0.479,
+   "expected": 0.499,
+   "resid": -2.8,
+   "rating": 39.3,
+   "teams": [
+    "98601Y",
+    "6842V",
+    "32K",
+    "67605X",
+    "5069G",
+    "2135A",
+    "9039J",
+    "99209X",
+    "9621V",
+    "40000A",
+    "1028Y",
+    "32092G",
+    "94517A",
+    "2550R",
+    "54677A",
+    "5813R",
+    "474G",
+    "4610W",
+    "355T",
+    "6210B",
+    "32092B",
+    "1028T",
+    "499R",
+    "74100D",
+    "2668A",
+    "355V",
+    "355P",
+    "98377R",
+    "663H",
+    "12914Y",
+    "7410A",
+    "11753B",
+    "884A",
+    "18799M",
+    "5776V",
+    "8454W",
+    "5069E",
+    "3332A",
+    "96138A",
+    "5776T",
+    "2827Y",
+    "74100A",
+    "1323C",
+    "98601M",
+    "66300A",
+    "4610P",
+    "119B",
+    "2360V",
+    "98377D",
+    "50881X",
+    "3642C",
+    "2154A",
+    "2360H",
+    "96138E",
+    "3695B",
+    "34020D",
+    "4588N",
+    "23545A",
+    "5249Z",
+    "85869E",
+    "7405B"
+   ]
+  },
+  {
+   "n_teams": 46,
+   "n_matches": 421,
+   "centre": {
+    "other_side": 2.51,
+    "press": 0.69,
+    "g_own": 1.85,
+    "g_neutral": 1.1,
+    "g_center": 0.19,
+    "g_opp": 0.36,
+    "flips": 0.16,
+    "ft": 7.66,
+    "visits": 10.32
+   },
+   "won": 0.568,
+   "expected": 0.579,
+   "resid": -0.7,
+   "rating": 51.4,
+   "teams": [
+    "8682A",
+    "12125A",
+    "2393S",
+    "1584A",
+    "20850Z",
+    "1028A",
+    "2145V",
+    "1862A",
+    "34543M",
+    "20850W",
+    "7701Z",
+    "2577X",
+    "21S",
+    "3150Z",
+    "1412J",
+    "10702X",
+    "2360A",
+    "1010Z",
+    "2429A",
+    "2899A",
+    "20850V",
+    "197E",
+    "2982A",
+    "10A",
+    "43280A",
+    "9364E",
+    "5069W",
+    "295A",
+    "68678M",
+    "1468A",
+    "4610Z",
+    "169A",
+    "11811A",
+    "34020X",
+    "169X",
+    "1523A",
+    "62880A",
+    "88288A",
+    "10102C",
+    "3695A",
+    "4478N",
+    "5327V",
+    "7405M",
+    "5327S",
+    "93375B",
+    "7368C"
+   ]
+  }
+ ],
+ "overall": {
+  "other_side": 3.97,
+  "press": 1.19,
+  "g_own": 1.2,
+  "g_neutral": 1.34,
+  "g_center": 0.21,
+  "g_opp": 0.62,
+  "flips": 0.19,
+  "ft": 7.37,
+  "visits": 9.48
+ },
+ "profile": {
+  "top quarter": {
+   "other_side": 3.49,
+   "press": 1.04,
+   "g_own": 1.35,
+   "g_neutral": 1.33,
+   "g_center": 0.2,
+   "g_opp": 0.51,
+   "flips": 0.2,
+   "ft": 8.04,
+   "visits": 10.35,
+   "mid_end": 0.06,
+   "rating": 64.6,
+   "n": 59
+  },
+  "bottom quarter": {
+   "other_side": 4.47,
+   "press": 1.42,
+   "g_own": 1.06,
+   "g_neutral": 1.36,
+   "g_center": 0.25,
+   "g_opp": 0.72,
+   "flips": 0.18,
+   "ft": 6.66,
+   "visits": 8.63,
+   "mid_end": 0.08,
+   "rating": 20.2,
+   "n": 59
+  },
+  "all": {
+   "other_side": 3.97,
+   "press": 1.19,
+   "g_own": 1.2,
+   "g_neutral": 1.34,
+   "g_center": 0.21,
+   "g_opp": 0.62,
+   "flips": 0.19,
+   "ft": 7.37,
+   "visits": 9.48,
+   "mid_end": 0.07,
+   "rating": 42.3,
+   "n": 237
+  }
+ },
+ "events": {
+  "Cornfield Clash Winter": [
+   "2360V",
+   "2360S",
+   "4454B",
+   "4454C",
+   "2360X",
+   "8780A",
+   "8780B",
+   "355S",
+   "8780C",
+   "8780D",
+   "8780E",
+   "321H",
+   "4454V",
+   "2360A",
+   "355T",
+   "355W",
+   "4454D",
+   "355N",
+   "321R",
+   "355Y",
+   "8780G",
+   "88976A",
+   "88976B",
+   "355P",
+   "72474B",
+   "72474A",
+   "72474C",
+   "2360C",
+   "2827A",
+   "2827Y",
+   "2360D",
+   "2827S"
+  ],
+  "Illinois State Championship": [
+   "2360S",
+   "333Y",
+   "2360X",
+   "2360A",
+   "355Z",
+   "8995H",
+   "60441Z",
+   "355P",
+   "38535X",
+   "2827A",
+   "2827Y",
+   "99371V",
+   "2827S"
+  ],
+  "Great Lakes #2": [
+   "355B",
+   "2360V",
+   "2360H",
+   "2360S",
+   "2360X",
+   "8995M",
+   "99371A",
+   "99371B",
+   "99371C",
+   "99371D",
+   "99371E",
+   "8995Z",
+   "355G",
+   "3695A",
+   "3695B",
+   "355K",
+   "355X",
+   "355T",
+   "8995R",
+   "3695C",
+   "355Y",
+   "8995H",
+   "8995S",
+   "14153A",
+   "355A",
+   "3695D",
+   "3695E",
+   "355J",
+   "2827A",
+   "2827Y",
+   "2360D",
+   "2747A",
+   "93086Z",
+   "2827S",
+   "2827D",
+   "2827P"
+  ],
+  "Great Lakes #3": [
+   "2018A",
+   "4454B",
+   "4454C",
+   "333Y",
+   "333V",
+   "333E",
+   "321B",
+   "321D",
+   "333Z",
+   "5741A",
+   "321F",
+   "4454V",
+   "5741B",
+   "4454D",
+   "321R",
+   "4454W",
+   "321G",
+   "333C",
+   "31777A",
+   "31777B",
+   "60156A",
+   "1755N",
+   "1050W",
+   "60156B",
+   "60156C",
+   "1050M",
+   "60589A",
+   "1050Z",
+   "1050X",
+   "60156D",
+   "13859G",
+   "13859X"
+  ]
+ },
+ "cards": {
+  "60589A": {
+   "team": "60589A",
+   "name": "Glenabrd East Team 1",
+   "season": null,
+   "read": 0
+  },
+  "321R": {
+   "team": "321R",
+   "name": "Rubber Duckies",
+   "season": {
+    "rank": 590,
+    "of": 3735,
+    "rating": 41.4,
+    "record": "12-5-0",
+    "matches": 17,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "2360C": {
+   "team": "2360C",
+   "name": "Clockwork",
+   "season": {
+    "rank": 378,
+    "of": 3735,
+    "rating": 46.9,
+    "record": "31-7-0",
+    "matches": 38,
+    "skills": 96,
+    "region": "Illinois"
+   },
+   "read": 10,
+   "summary": [
+    "Most-run autonomous (3 of 9 matches): starts at its own bottom Toggle and ends at its own bottom Alliance Goal.",
+    "Mostly goes to the neutral Goals, and hardly ever goes to the Center Goal. Keeps going back to the left neutral Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "One of the fastest robots we tracked.",
+    "Spends a lot of driver control on the other side of the field.",
+    "Keeps flipping Toggles: seen doing it in 3 of 10 matches, including the other alliance's.",
+    "In eliminations it plays differently: more time on the other side."
+   ],
+   "tags": [
+    "Toggle runner",
+    "Mostly neutral Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.99,
+    "visits": 0.31,
+    "cycle": 0.47
+   },
+   "avg": {
+    "other_side": 6.08,
+    "press": 1.61,
+    "g_own": 0.62,
+    "g_neutral": 1.54,
+    "g_center": 0.05,
+    "g_opp": 0.55,
+    "flips": 0.25,
+    "ft": 9.51,
+    "visits": 8.88,
+    "mid_end": 0.12
+   },
+   "resid": -1.8,
+   "style": 1,
+   "auton": [
+    {
+     "count": 3,
+     "text": "starts at its own bottom Toggle and ends at its own bottom Alliance Goal"
+    },
+    {
+     "count": 3,
+     "text": "starts at its own left Toggle, stops at its own bottom Alliance Goal (8 s) and ends at its own left Alliance Goal"
+    }
+   ]
+  },
+  "99371C": {
+   "team": "99371C",
+   "name": "Klepto",
+   "season": {
+    "rank": 1336,
+    "of": 3735,
+    "rating": 28.6,
+    "record": "6-4-0",
+    "matches": 10,
+    "skills": 10,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "355A": {
+   "team": "355A",
+   "name": "2Xstream Robotics",
+   "season": null,
+   "read": 0
+  },
+  "3695B": {
+   "team": "3695B",
+   "name": "Hector Hyperdrive",
+   "season": {
+    "rank": 2122,
+    "of": 3735,
+    "rating": 20.6,
+    "record": "7-11-1",
+    "matches": 19,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 10,
+   "summary": [
+    "Most-run autonomous (3 of 8 matches): starts at the left neutral Goal and ends at its own left Toggle.",
+    "Splits its time between the neutral Goals and its own Alliance Goals. Keeps going back to the left neutral Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Takes its time between Goals compared with most robots.",
+    "Slower than most robots we tracked.",
+    "Mostly plays its own side, crossing over now and then.",
+    "Seen flipping a Toggle in 1 of 10 matches, including the other alliance's.",
+    "Plays the same way in eliminations as in qualifications."
+   ],
+   "tags": [
+    "Mostly neutral Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.16,
+    "visits": 0.13,
+    "cycle": 0.1
+   },
+   "avg": {
+    "other_side": 3.65,
+    "press": 0.31,
+    "g_own": 0.54,
+    "g_neutral": 1.8,
+    "g_center": 0.16,
+    "g_opp": 0.34,
+    "flips": 0.0,
+    "ft": 5.43,
+    "visits": 7.38,
+    "mid_end": 0.25
+   },
+   "resid": -8.5,
+   "style": 3,
+   "auton": [
+    {
+     "count": 3,
+     "text": "starts at the left neutral Goal and ends at its own left Toggle"
+    },
+    {
+     "count": 2,
+     "text": "stays at its own bottom Toggle"
+    }
+   ]
+  },
+  "321B": {
+   "team": "321B",
+   "name": "BLAST OFF!",
+   "season": null,
+   "read": 0
+  },
+  "1050W": {
+   "team": "1050W",
+   "name": "LMS002",
+   "season": null,
+   "read": 0
+  },
+  "88976B": {
+   "team": "88976B",
+   "name": "Tigerbots 2",
+   "season": {
+    "rank": 3549,
+    "of": 3735,
+    "rating": 7.6,
+    "record": "1-8-0",
+    "matches": 9,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 6,
+   "summary": [
+    "Ran a different autonomous in each of the 3 matches seen. In one it stays at its own bottom Toggle.",
+    "Splits its time between the neutral Goals and its own Alliance Goals, and hardly ever goes to the other alliance's Goals. Keeps going back to the bottom-right neutral Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Takes its time between Goals compared with most robots.",
+    "Slower than most robots we tracked.",
+    "Mostly plays its own side, crossing over now and then."
+   ],
+   "tags": [
+    "Mostly neutral Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.04,
+    "visits": 0.03,
+    "cycle": 0.07
+   },
+   "avg": {
+    "other_side": 2.2,
+    "press": 0.22,
+    "g_own": 1.89,
+    "g_neutral": 1.3,
+    "g_center": 0.76,
+    "g_opp": 0.08,
+    "flips": 0.0,
+    "ft": 4.46,
+    "visits": 6.6,
+    "mid_end": 0.4
+   },
+   "resid": -31.7,
+   "style": 0,
+   "auton": [
+    {
+     "count": 1,
+     "text": "stays at its own bottom Toggle"
+    },
+    {
+     "count": 1,
+     "text": "stays at the bottom-right neutral Goal"
+    }
+   ]
+  },
+  "13859X": {
+   "team": "13859X",
+   "name": "TheBetterPythons",
+   "season": null,
+   "read": 0
+  },
+  "2360V": {
+   "team": "2360V",
+   "name": "void",
+   "season": {
+    "rank": 1586,
+    "of": 3735,
+    "rating": 25.5,
+    "record": "8-9-1",
+    "matches": 18,
+    "skills": 13,
+    "region": "Illinois"
+   },
+   "read": 8,
+   "summary": [
+    "Most-run autonomous (3 of 8 matches): stays at its own bottom Toggle.",
+    "Splits its time between the neutral Goals and its own Alliance Goals. Keeps going back to its own bottom Alliance Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Takes its time between Goals compared with most robots.",
+    "Middle of the pack for speed.",
+    "Mostly plays its own side, crossing over now and then.",
+    "Seen flipping a Toggle in 1 of 8 matches.",
+    "In eliminations it plays differently: less time on the other side."
+   ],
+   "tags": [
+    "Mostly neutral Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.43,
+    "visits": 0.13,
+    "cycle": 0.25
+   },
+   "avg": {
+    "other_side": 2.99,
+    "press": 0.83,
+    "g_own": 1.0,
+    "g_neutral": 0.78,
+    "g_center": 0.19,
+    "g_opp": 0.2,
+    "flips": 0.0,
+    "ft": 6.56,
+    "visits": 7.6,
+    "mid_end": 0.0
+   },
+   "resid": 7.8,
+   "style": 3,
+   "auton": [
+    {
+     "count": 3,
+     "text": "stays at its own bottom Toggle"
+    },
+    {
+     "count": 2,
+     "text": "stays at its own left Alliance Goal"
+    }
+   ]
+  },
+  "60156A": {
+   "team": "60156A",
+   "name": "60156A",
+   "season": null,
+   "read": 4,
+   "summary": [
+    "Most-run autonomous (2 of 4 matches): stays at its own left Toggle.",
+    "Splits its time between its own Alliance Goals and the neutral Goals. Keeps going back to the other alliance's right Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Takes its time between Goals compared with most robots.",
+    "Slower than most robots we tracked.",
+    "Mostly plays its own side, crossing over now and then.",
+    "Keeps flipping Toggles: seen doing it in 2 of 4 matches."
+   ],
+   "tags": [
+    "Toggle runner",
+    "Mostly own Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.0,
+    "visits": 0.01,
+    "cycle": 0.05
+   },
+   "avg": null,
+   "resid": null,
+   "style": null,
+   "auton": [
+    {
+     "count": 2,
+     "text": "stays at its own left Toggle"
+    },
+    {
+     "count": 1,
+     "text": "stays at its own side"
+    }
+   ]
+  },
+  "8995S": {
+   "team": "8995S",
+   "name": "Spades",
+   "season": {
+    "rank": 2841,
+    "of": 3735,
+    "rating": 15.0,
+    "record": "2-6-0",
+    "matches": 8,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "333V": {
+   "team": "333V",
+   "name": "30 Tooth Red Sprocket",
+   "season": {
+    "rank": 1235,
+    "of": 3735,
+    "rating": 30.0,
+    "record": "4-5-0",
+    "matches": 9,
+    "skills": 0,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "2360H": {
+   "team": "2360H",
+   "name": "HAZARD",
+   "season": {
+    "rank": 2028,
+    "of": 3735,
+    "rating": 21.4,
+    "record": "11-12-2",
+    "matches": 25,
+    "skills": 28,
+    "region": "Illinois"
+   },
+   "read": 8,
+   "summary": [
+    "Most-run autonomous (4 of 6 matches): starts at its own left Toggle and ends at its own left Alliance Goal.",
+    "Splits its time between its own Alliance Goals and the neutral Goals. Keeps going back to its own left Alliance Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Quicker than most robots we tracked.",
+    "Mostly plays its own side, crossing over now and then.",
+    "In eliminations it plays differently: more time on the other side, goes to Goals less often."
+   ],
+   "tags": [
+    "Mostly own Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.65,
+    "visits": 0.16,
+    "cycle": 0.32
+   },
+   "avg": {
+    "other_side": 3.11,
+    "press": 0.86,
+    "g_own": 1.26,
+    "g_neutral": 0.87,
+    "g_center": 0.13,
+    "g_opp": 0.1,
+    "flips": 0.0,
+    "ft": 7.04,
+    "visits": 7.71,
+    "mid_end": 0.0
+   },
+   "resid": 2.3,
+   "style": 3,
+   "auton": [
+    {
+     "count": 4,
+     "text": "starts at its own left Toggle and ends at its own left Alliance Goal"
+    },
+    {
+     "count": 2,
+     "text": "works around the bottom-right neutral Goal"
+    }
+   ]
+  },
+  "4454W": {
+   "team": "4454W",
+   "name": "Whirlwind",
+   "season": null,
+   "read": 0
+  },
+  "2360D": {
+   "team": "2360D",
+   "name": "DarkMatter",
+   "season": {
+    "rank": 1997,
+    "of": 3735,
+    "rating": 21.6,
+    "record": "5-8-1",
+    "matches": 14,
+    "skills": 28,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "8995M": {
+   "team": "8995M",
+   "name": "Magma",
+   "season": {
+    "rank": 3541,
+    "of": 3735,
+    "rating": 7.7,
+    "record": "3-5-0",
+    "matches": 8,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "3695E": {
+   "team": "3695E",
+   "name": "Robo Dash",
+   "season": {
+    "rank": 3518,
+    "of": 3735,
+    "rating": 8.0,
+    "record": "2-12-0",
+    "matches": 14,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 12,
+   "summary": [
+    "Most-run autonomous (8 of 10 matches): stays at the bottom-right neutral Goal.",
+    "Splits its time between the neutral Goals and its own Alliance Goals. Keeps going back to the bottom-right neutral Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Gets from Goal to Goal faster than most robots.",
+    "Slower than most robots we tracked.",
+    "Mostly plays its own side, crossing over now and then."
+   ],
+   "tags": [
+    "Mostly neutral Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.05,
+    "visits": 0.26,
+    "cycle": 0.74
+   },
+   "avg": {
+    "other_side": 4.21,
+    "press": 0.98,
+    "g_own": 1.03,
+    "g_neutral": 2.75,
+    "g_center": 0.47,
+    "g_opp": 0.18,
+    "flips": 0.0,
+    "ft": 5.64,
+    "visits": 8.9,
+    "mid_end": 0.1
+   },
+   "resid": -10.3,
+   "style": 0,
+   "auton": [
+    {
+     "count": 8,
+     "text": "stays at the bottom-right neutral Goal"
+    },
+    {
+     "count": 1,
+     "text": "stays at the bottom-right neutral Goal"
+    }
+   ]
+  },
+  "355Z": {
+   "team": "355Z",
+   "name": "Falcons",
+   "season": {
+    "rank": 50,
+    "of": 3735,
+    "rating": 65.1,
+    "record": "23-12-1",
+    "matches": 36,
+    "skills": 216,
+    "region": "Illinois"
+   },
+   "read": 6,
+   "summary": [
+    "Most-run autonomous (3 of 6 matches): starts at its own left Toggle and ends at its own left Alliance Goal.",
+    "Mostly goes to the neutral Goals, with its own Alliance Goals now and then, and hardly ever goes to the Center Goal. Keeps going back to the left neutral Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Quicker than most robots we tracked.",
+    "Mostly plays its own side, crossing over now and then.",
+    "Seen flipping a Toggle in 1 of 6 matches, including the other alliance's.",
+    "In eliminations it plays differently: more time on the other side, goes to Goals less often."
+   ],
+   "tags": [
+    "Mostly neutral Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.62,
+    "visits": 0.57,
+    "cycle": 0.62
+   },
+   "avg": {
+    "other_side": 3.64,
+    "press": 0.66,
+    "g_own": 0.84,
+    "g_neutral": 1.57,
+    "g_center": 0.14,
+    "g_opp": 0.52,
+    "flips": 0.25,
+    "ft": 7.88,
+    "visits": 10.25,
+    "mid_end": 0.0
+   },
+   "resid": -34.4,
+   "style": null,
+   "auton": [
+    {
+     "count": 3,
+     "text": "starts at its own left Toggle and ends at its own left Alliance Goal"
+    },
+    {
+     "count": 1,
+     "text": "starts at its own left Alliance Goal, stops at the bottom-right neutral Goal (6 s) and ends at the bottom of its own side"
+    }
+   ]
+  },
+  "4454V": {
+   "team": "4454V",
+   "name": "Vortex",
+   "season": null,
+   "read": 0
+  },
+  "3695C": {
+   "team": "3695C",
+   "name": "F.R.E.D.",
+   "season": {
+    "rank": 2815,
+    "of": 3735,
+    "rating": 15.3,
+    "record": "5-10-0",
+    "matches": 15,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 5,
+   "summary": [
+    "Most-run autonomous (2 of 5 matches): starts at its own bottom Toggle and ends at its own bottom Alliance Goal.",
+    "Splits its time between its own Alliance Goals and the neutral Goals. Keeps going back to its own left Alliance Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Takes its time between Goals compared with most robots.",
+    "Slower than most robots we tracked.",
+    "Mostly plays its own side, crossing over now and then.",
+    "Seen flipping a Toggle in 1 of 5 matches, including the other alliance's.",
+    "Usually goes for a Toggle in the last 30 seconds."
+   ],
+   "tags": [
+    "Mostly own Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.04,
+    "visits": 0.02,
+    "cycle": 0.15
+   },
+   "avg": {
+    "other_side": 2.27,
+    "press": 0.65,
+    "g_own": 2.24,
+    "g_neutral": 0.24,
+    "g_center": 0.31,
+    "g_opp": 0.05,
+    "flips": 0.0,
+    "ft": 5.0,
+    "visits": 6.0,
+    "mid_end": 0.0
+   },
+   "resid": -12.1,
+   "style": null,
+   "auton": [
+    {
+     "count": 2,
+     "text": "starts at its own bottom Toggle and ends at its own bottom Alliance Goal"
+    },
+    {
+     "count": 1,
+     "text": "stays at the Center Goal"
+    }
+   ]
+  },
+  "321H": {
+   "team": "321H",
+   "name": "Hawks",
+   "season": {
+    "rank": 211,
+    "of": 3735,
+    "rating": 53.4,
+    "record": "13-4-0",
+    "matches": 17,
+    "skills": 156,
+    "region": "Illinois"
+   },
+   "read": 2,
+   "summary": [
+    "Most-run autonomous (2 of 2 matches): starts at its own left Toggle and ends at its own left Alliance Goal.",
+    "Mostly goes to its own Alliance Goals, with the neutral Goals now and then, and hardly ever goes to the Center Goal or the other alliance's Goals. Keeps going back to its own left Alliance Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Gets from Goal to Goal faster than most robots.",
+    "Slower than most robots we tracked.",
+    "Stays home: hardly ever crosses to the other side."
+   ],
+   "tags": [
+    "Stays home",
+    "Mostly own Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.09,
+    "visits": 0.98,
+    "cycle": 0.96
+   },
+   "avg": {
+    "other_side": 0.78,
+    "press": 0.0,
+    "g_own": 2.65,
+    "g_neutral": 1.36,
+    "g_center": 0.0,
+    "g_opp": 0.0,
+    "flips": 0.0,
+    "ft": 8.8,
+    "visits": 15.0,
+    "mid_end": 0.0
+   },
+   "resid": 7.2,
+   "style": null,
+   "auton": [
+    {
+     "count": 2,
+     "text": "starts at its own left Toggle and ends at its own left Alliance Goal"
+    }
+   ]
+  },
+  "355Y": {
+   "team": "355Y",
+   "name": "Express0",
+   "season": null,
+   "read": 2,
+   "summary": [
+    "Ran a different autonomous in each of the 2 matches seen. In one it stays at its own left Toggle.",
+    "Mostly goes to the neutral Goals, with its own Alliance Goals now and then, and hardly ever goes to the Center Goal or the other alliance's Goals. Keeps going back to the left neutral Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Takes its time between Goals compared with most robots.",
+    "Slower than most robots we tracked.",
+    "Mostly plays its own side, crossing over now and then."
+   ],
+   "tags": [
+    "Mostly neutral Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.17,
+    "visits": 0.16,
+    "cycle": 0.06
+   },
+   "avg": null,
+   "resid": null,
+   "style": null,
+   "auton": [
+    {
+     "count": 1,
+     "text": "stays at its own left Toggle"
+    },
+    {
+     "count": 1,
+     "text": "starts at its own bottom Toggle and ends at the bottom-right neutral Goal"
+    }
+   ]
+  },
+  "355X": {
+   "team": "355X",
+   "name": "7000RPM",
+   "season": null,
+   "read": 4,
+   "summary": [
+    "Ran a different autonomous in each of the 4 matches seen. In one it starts at its own left Toggle and ends at its own left Alliance Goal.",
+    "Mostly goes to the neutral Goals, and hardly ever goes to the Center Goal. Keeps going back to the left neutral Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Takes its time between Goals compared with most robots.",
+    "Slower than most robots we tracked.",
+    "Mostly plays its own side, crossing over now and then.",
+    "In eliminations it plays differently: less time on the other side, goes to Goals less often."
+   ],
+   "tags": [
+    "Mostly neutral Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.11,
+    "visits": 0.09,
+    "cycle": 0.1
+   },
+   "avg": null,
+   "resid": null,
+   "style": null,
+   "auton": [
+    {
+     "count": 1,
+     "text": "starts at its own left Toggle and ends at its own left Alliance Goal"
+    },
+    {
+     "count": 1,
+     "text": "starts at its own left Alliance Goal and ends at its own left Toggle"
+    }
+   ]
+  },
+  "8995Z": {
+   "team": "8995Z",
+   "name": "Helicopter",
+   "season": {
+    "rank": 3367,
+    "of": 3735,
+    "rating": 10.0,
+    "record": "1-7-0",
+    "matches": 8,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "333E": {
+   "team": "333E",
+   "name": "333E",
+   "season": {
+    "rank": 2411,
+    "of": 3735,
+    "rating": 18.3,
+    "record": "5-3-0",
+    "matches": 8,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "31777B": {
+   "team": "31777B",
+   "name": "Top Dogs",
+   "season": null,
+   "read": 0
+  },
+  "321G": {
+   "team": "321G",
+   "name": "321G",
+   "season": {
+    "rank": 1262,
+    "of": 3735,
+    "rating": 29.6,
+    "record": "9-9-0",
+    "matches": 18,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "333Y": {
+   "team": "333Y",
+   "name": "SevenDollar SeventySevenCent SpicyChicken Sandwich",
+   "season": {
+    "rank": 165,
+    "of": 3735,
+    "rating": 56.2,
+    "record": "17-3-0",
+    "matches": 20,
+    "skills": 106,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "5741B": {
+   "team": "5741B",
+   "name": "5741B",
+   "season": null,
+   "read": 0
+  },
+  "2827A": {
+   "team": "2827A",
+   "name": "artificiaaly unintelephant",
+   "season": {
+    "rank": 1132,
+    "of": 3735,
+    "rating": 31.6,
+    "record": "8-4-0",
+    "matches": 12,
+    "skills": 68,
+    "region": "Illinois"
+   },
+   "read": 10,
+   "summary": [
+    "Most-run autonomous (4 of 7 matches): starts at its own left Toggle and ends at its own left Alliance Goal.",
+    "Mostly goes to the neutral Goals. Keeps going back to the left neutral Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "One of the fastest robots we tracked.",
+    "Mostly plays its own side, crossing over now and then.",
+    "In eliminations it plays differently: more time on the other side."
+   ],
+   "tags": [
+    "Mostly neutral Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.87,
+    "visits": 0.37,
+    "cycle": 0.66
+   },
+   "avg": {
+    "other_side": 3.99,
+    "press": 1.25,
+    "g_own": 0.59,
+    "g_neutral": 1.3,
+    "g_center": 0.72,
+    "g_opp": 0.3,
+    "flips": 0.0,
+    "ft": 7.98,
+    "visits": 8.78,
+    "mid_end": 0.33
+   },
+   "resid": 20.1,
+   "style": 0,
+   "auton": [
+    {
+     "count": 4,
+     "text": "starts at its own left Toggle and ends at its own left Alliance Goal"
+    },
+    {
+     "count": 1,
+     "text": "starts at its own bottom Alliance Goal and ends at the bottom-right neutral Goal"
+    }
+   ]
+  },
+  "355K": {
+   "team": "355K",
+   "name": "Kinesis",
+   "season": null,
+   "read": 2,
+   "summary": [
+    "Ran a different autonomous in each of the 2 matches seen. In one it starts at its own bottom Toggle and ends at its own bottom Alliance Goal.",
+    "Splits its time between its own Alliance Goals and the neutral Goals, and hardly ever goes to the Center Goal or the other alliance's Goals. Keeps going back to its own bottom Alliance Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Takes its time between Goals compared with most robots.",
+    "Slower than most robots we tracked.",
+    "Stays home: hardly ever crosses to the other side.",
+    "Plays the same way in eliminations as in qualifications."
+   ],
+   "tags": [
+    "Stays home",
+    "Mostly own Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.03,
+    "visits": 0.02,
+    "cycle": 0.16
+   },
+   "avg": null,
+   "resid": null,
+   "style": null,
+   "auton": [
+    {
+     "count": 1,
+     "text": "starts at its own bottom Toggle and ends at its own bottom Alliance Goal"
+    },
+    {
+     "count": 1,
+     "text": "stays at the bottom-right neutral Goal"
+    }
+   ]
+  },
+  "355N": {
+   "team": "355N",
+   "name": "Nautilus",
+   "season": {
+    "rank": 1197,
+    "of": 3735,
+    "rating": 30.5,
+    "record": "9-2-0",
+    "matches": 11,
+    "skills": 0,
+    "region": "Illinois"
+   },
+   "read": 1,
+   "summary": [
+    "Autonomous (seen once): works around the bottom-right neutral Goal.",
+    "Mostly goes to its own Alliance Goals, and hardly ever goes to the Center Goal. Keeps going back to its own left Alliance Goal.",
+    "Mostly handles the other alliance's colour, then its own colour (a rough read from the colour on the robot).",
+    "Gets from Goal to Goal faster than most robots.",
+    "One of the fastest robots we tracked.",
+    "Spends a lot of driver control on the other side of the field."
+   ],
+   "tags": [
+    "Mostly own Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.82,
+    "visits": 0.94,
+    "cycle": 0.98
+   },
+   "avg": {
+    "other_side": 4.57,
+    "press": 1.18,
+    "g_own": 1.93,
+    "g_neutral": 1.11,
+    "g_center": 0.03,
+    "g_opp": 0.48,
+    "flips": 0.0,
+    "ft": 9.2,
+    "visits": 13.0,
+    "mid_end": 0.0
+   },
+   "resid": 47.2,
+   "style": null,
+   "auton": [
+    {
+     "count": 1,
+     "text": "works around the bottom-right neutral Goal"
+    }
+   ]
+  },
+  "8995H": {
+   "team": "8995H",
+   "name": "Habanero",
+   "season": {
+    "rank": 271,
+    "of": 3735,
+    "rating": 50.4,
+    "record": "13-5-0",
+    "matches": 18,
+    "skills": 116,
+    "region": "Illinois"
+   },
+   "read": 5,
+   "summary": [
+    "Most-run autonomous (3 of 4 matches): starts at its own left Toggle, stops at its own left Alliance Goal (3 s), stops at the left of its own side (13 s) and ends at its own left Alliance Goal.",
+    "Mostly goes to its own Alliance Goals, and hardly ever goes to the other alliance's Goals. Keeps going back to its own left Alliance Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Quicker than most robots we tracked.",
+    "Stays home: hardly ever crosses to the other side.",
+    "Plays the same way in eliminations as in qualifications."
+   ],
+   "tags": [
+    "Stays home",
+    "Mostly own Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.68,
+    "visits": 0.07,
+    "cycle": 0.67
+   },
+   "avg": {
+    "other_side": 1.26,
+    "press": 0.17,
+    "g_own": 1.42,
+    "g_neutral": 0.21,
+    "g_center": 0.16,
+    "g_opp": 0.06,
+    "flips": 0.0,
+    "ft": 7.67,
+    "visits": 6.0,
+    "mid_end": 0.0
+   },
+   "resid": -10.2,
+   "style": null,
+   "auton": [
+    {
+     "count": 3,
+     "text": "starts at its own left Toggle, stops at its own left Alliance Goal (3 s), stops at the left of its own side (13 s) and ends at its own left Alliance Goal"
+    },
+    {
+     "count": 1,
+     "text": "stays at its own bottom Alliance Goal"
+    }
+   ]
+  },
+  "321D": {
+   "team": "321D",
+   "name": "Deimos",
+   "season": {
+    "rank": 2934,
+    "of": 3735,
+    "rating": 14.2,
+    "record": "1-6-0",
+    "matches": 7,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "2360A": {
+   "team": "2360A",
+   "name": "Arachnid",
+   "season": {
+    "rank": 122,
+    "of": 3735,
+    "rating": 58.7,
+    "record": "29-7-0",
+    "matches": 36,
+    "skills": 116,
+    "region": "Illinois"
+   },
+   "read": 15,
+   "summary": [
+    "Most-run autonomous (7 of 12 matches): starts at its own left Toggle, stops at its own left Alliance Goal (4 s), stops at the left of its own side (7 s) and ends at its own bottom Alliance Goal.",
+    "Splits its time between its own Alliance Goals and the neutral Goals, and hardly ever goes to the Center Goal. Keeps going back to its own left Alliance Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Middle of the pack for speed.",
+    "Mostly plays its own side, crossing over now and then.",
+    "Seen flipping a Toggle in 1 of 15 matches, including the other alliance's.",
+    "Plays the same way in eliminations as in qualifications."
+   ],
+   "tags": [
+    "Mostly own Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.37,
+    "visits": 0.36,
+    "cycle": 0.45
+   },
+   "avg": {
+    "other_side": 1.86,
+    "press": 1.0,
+    "g_own": 1.6,
+    "g_neutral": 1.23,
+    "g_center": 0.07,
+    "g_opp": 0.13,
+    "flips": 0.0,
+    "ft": 7.95,
+    "visits": 8.7,
+    "mid_end": 0.0
+   },
+   "resid": -8.1,
+   "style": 4,
+   "auton": [
+    {
+     "count": 7,
+     "text": "starts at its own left Toggle, stops at its own left Alliance Goal (4 s), stops at the left of its own side (7 s) and ends at its own bottom Alliance Goal"
+    },
+    {
+     "count": 2,
+     "text": "starts at the bottom-right neutral Goal, stops at the Center Goal (4 s), stops at its own side (10 s) and ends at its own bottom Alliance Goal"
+    }
+   ]
+  },
+  "4454C": {
+   "team": "4454C",
+   "name": "Crash and Burn",
+   "season": {
+    "rank": 2609,
+    "of": 3735,
+    "rating": 16.8,
+    "record": "3-5-0",
+    "matches": 8,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "355W": {
+   "team": "355W",
+   "name": "Walrus",
+   "season": null,
+   "read": 0
+  },
+  "8780G": {
+   "team": "8780G",
+   "name": "Imposters",
+   "season": {
+    "rank": 1510,
+    "of": 3735,
+    "rating": 26.3,
+    "record": "10-6-0",
+    "matches": 16,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 4,
+   "summary": [
+    "Most-run autonomous (3 of 4 matches): starts at its own left Toggle and ends at its own left Alliance Goal.",
+    "Splits its time between the other alliance's Goals and its own Alliance Goals. Keeps going back to the other alliance's right Goal.",
+    "Mostly handles the other alliance's colour, then its own colour (a rough read from the colour on the robot).",
+    "Middle of the pack for speed.",
+    "Plays defence: spends most of driver control on the other side, often right up against an opponent.",
+    "Seen flipping a Toggle in 1 of 4 matches, including the other alliance's.",
+    "In eliminations it plays differently: more time on the other side, goes to Goals less often."
+   ],
+   "tags": [
+    "Plays defence",
+    "Mostly their Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.33,
+    "visits": 0.72,
+    "cycle": 0.27
+   },
+   "avg": {
+    "other_side": 7.94,
+    "press": 2.72,
+    "g_own": 0.35,
+    "g_neutral": 2.15,
+    "g_center": 0.22,
+    "g_opp": 1.24,
+    "flips": 1.0,
+    "ft": 12.5,
+    "visits": 16.0,
+    "mid_end": 0.0
+   },
+   "resid": 57.6,
+   "style": null,
+   "auton": [
+    {
+     "count": 3,
+     "text": "starts at its own left Toggle and ends at its own left Alliance Goal"
+    },
+    {
+     "count": 1,
+     "text": "stays at its own bottom Alliance Goal"
+    }
+   ]
+  },
+  "5741A": {
+   "team": "5741A",
+   "name": "5741A",
+   "season": null,
+   "read": 0
+  },
+  "2360X": {
+   "team": "2360X",
+   "name": "XCalibur",
+   "season": {
+    "rank": 683,
+    "of": 3735,
+    "rating": 39.4,
+    "record": "19-7-0",
+    "matches": 26,
+    "skills": 38,
+    "region": "Illinois"
+   },
+   "read": 1,
+   "summary": [
+    "Autonomous (seen once): stays at its own bottom Alliance Goal.",
+    "Mostly handles yellows, then its own colour (a rough read from the colour on the robot).",
+    "Stays home: hardly ever crosses to the other side.",
+    "Slower than most robots we tracked."
+   ],
+   "tags": [
+    "Stays home"
+   ],
+   "ranks": {
+    "top_fps": 0.0,
+    "visits": 0.0
+   },
+   "avg": {
+    "other_side": 0.0,
+    "press": 0.0,
+    "g_own": 0.0,
+    "g_neutral": 0.0,
+    "g_center": 0.0,
+    "g_opp": 0.0,
+    "flips": 0.0,
+    "ft": 0.1,
+    "visits": 0.0,
+    "mid_end": 0.0
+   },
+   "resid": 11.4,
+   "style": null,
+   "auton": [
+    {
+     "count": 1,
+     "text": "stays at its own bottom Alliance Goal"
+    }
+   ]
+  },
+  "8780C": {
+   "team": "8780C",
+   "name": "Cyanide",
+   "season": {
+    "rank": 3211,
+    "of": 3735,
+    "rating": 11.6,
+    "record": "1-7-0",
+    "matches": 8,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "2827P": {
+   "team": "2827P",
+   "name": "2827P",
+   "season": null,
+   "read": 3,
+   "summary": [
+    "Most-run autonomous (2 of 3 matches): stays at the bottom of its own side.",
+    "Splits its time between its own Alliance Goals and the neutral Goals. Keeps going back to its own left Alliance Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Takes its time between Goals compared with most robots.",
+    "Quicker than most robots we tracked.",
+    "Mostly plays its own side, crossing over now and then.",
+    "Seen flipping a Toggle in 1 of 3 matches."
+   ],
+   "tags": [
+    "Mostly own Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.7,
+    "visits": 0.18,
+    "cycle": 0.2
+   },
+   "avg": null,
+   "resid": null,
+   "style": null,
+   "auton": [
+    {
+     "count": 2,
+     "text": "stays at the bottom of its own side"
+    },
+    {
+     "count": 1,
+     "text": "stays at its own bottom Alliance Goal"
+    }
+   ]
+  },
+  "355S": {
+   "team": "355S",
+   "name": "Tsunami",
+   "season": null,
+   "read": 0
+  },
+  "8780B": {
+   "team": "8780B",
+   "name": "Blackout",
+   "season": {
+    "rank": 2527,
+    "of": 3735,
+    "rating": 17.5,
+    "record": "5-3-0",
+    "matches": 8,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "99371B": {
+   "team": "99371B",
+   "name": "Daniel and The Goons",
+   "season": {
+    "rank": 2544,
+    "of": 3735,
+    "rating": 17.3,
+    "record": "2-4-0",
+    "matches": 6,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 3,
+   "summary": [
+    "Ran a different autonomous in each of the 3 matches seen. In one it starts at its own left Toggle and ends at its own left Alliance Goal.",
+    "Splits its time between its own Alliance Goals and the neutral Goals, and hardly ever goes to the Center Goal. Keeps going back to its own bottom Alliance Goal.",
+    "Mostly handles the other alliance's colour, then its own colour (a rough read from the colour on the robot).",
+    "Takes its time between Goals compared with most robots.",
+    "Slower than most robots we tracked.",
+    "Spends a lot of driver control on the other side of the field.",
+    "Seen flipping a Toggle in 2 of 3 matches, including the other alliance's."
+   ],
+   "tags": [
+    "Mostly own Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.01,
+    "visits": 0.03,
+    "cycle": 0.05
+   },
+   "avg": null,
+   "resid": null,
+   "style": null,
+   "auton": [
+    {
+     "count": 1,
+     "text": "starts at its own left Toggle and ends at its own left Alliance Goal"
+    },
+    {
+     "count": 1,
+     "text": "stays at the other alliance's top Toggle"
+    }
+   ]
+  },
+  "72474A": {
+   "team": "72474A",
+   "name": "Xenon Robotics",
+   "season": {
+    "rank": 1808,
+    "of": 3735,
+    "rating": 23.3,
+    "record": "3-5-0",
+    "matches": 8,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "99371V": {
+   "team": "99371V",
+   "name": "Very Expensive Xylophones",
+   "season": {
+    "rank": 288,
+    "of": 3735,
+    "rating": 49.9,
+    "record": "7-1-0",
+    "matches": 8,
+    "skills": 116,
+    "region": "Illinois"
+   },
+   "read": 4,
+   "summary": [
+    "Most-run autonomous (3 of 4 matches): starts at its own bottom Toggle and ends at its own bottom Alliance Goal.",
+    "Splits its time between its own Alliance Goals and the neutral Goals. Keeps going back to its own bottom Alliance Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Gets from Goal to Goal faster than most robots.",
+    "Quicker than most robots we tracked.",
+    "Mostly plays its own side, crossing over now and then.",
+    "Seen flipping a Toggle in 2 of 4 matches, including the other alliance's.",
+    "Ends in the Midfield in 2 of 4 matches.",
+    "In eliminations it plays differently: more time on the other side."
+   ],
+   "tags": [
+    "Mostly own Goals",
+    "Ends in Midfield"
+   ],
+   "ranks": {
+    "top_fps": 0.71,
+    "visits": 0.89,
+    "cycle": 0.81
+   },
+   "avg": {
+    "other_side": 2.5,
+    "press": 0.87,
+    "g_own": 1.86,
+    "g_neutral": 1.0,
+    "g_center": 0.25,
+    "g_opp": 0.61,
+    "flips": 0.33,
+    "ft": 9.17,
+    "visits": 11.67,
+    "mid_end": 0.67
+   },
+   "resid": -6.5,
+   "style": null,
+   "auton": [
+    {
+     "count": 3,
+     "text": "starts at its own bottom Toggle and ends at its own bottom Alliance Goal"
+    },
+    {
+     "count": 1,
+     "text": "starts at its own left Toggle and ends at its own left Alliance Goal"
+    }
+   ]
+  },
+  "99371A": {
+   "team": "99371A",
+   "name": "12 Inch Drillbit",
+   "season": {
+    "rank": 2229,
+    "of": 3735,
+    "rating": 19.8,
+    "record": "2-5-0",
+    "matches": 7,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 1,
+   "summary": [
+    "Autonomous (seen once): works around the other alliance's right Goal, crossing the Autonomous Line.",
+    "Splits its time between the neutral Goals and the other alliance's Goals, and hardly ever goes to its own Alliance Goals or the Center Goal. Keeps going back to the other alliance's right Goal.",
+    "Mostly handles the other alliance's colour, then its own colour (a rough read from the colour on the robot).",
+    "Takes its time between Goals compared with most robots.",
+    "Middle of the pack for speed.",
+    "Plays defence: spends most of driver control on the other side, often right up against an opponent.",
+    "Seen flipping a Toggle in 1 of 1 match."
+   ],
+   "tags": [
+    "Plays defence",
+    "Mostly neutral Goals",
+    "Auton crosses over"
+   ],
+   "ranks": {
+    "top_fps": 0.4,
+    "visits": 0.75,
+    "cycle": 0.17
+   },
+   "avg": {
+    "other_side": 8.99,
+    "press": 3.48,
+    "g_own": 0.0,
+    "g_neutral": 1.99,
+    "g_center": 0.0,
+    "g_opp": 1.46,
+    "flips": 1.0,
+    "ft": 6.2,
+    "visits": 11.0,
+    "mid_end": 0.0
+   },
+   "resid": 10.3,
+   "style": null,
+   "auton": [
+    {
+     "count": 1,
+     "text": "works around the other alliance's right Goal, crossing the Autonomous Line"
+    }
+   ]
+  },
+  "4454B": {
+   "team": "4454B",
+   "name": "Cyclops",
+   "season": {
+    "rank": 2599,
+    "of": 3735,
+    "rating": 16.8,
+    "record": "3-12-0",
+    "matches": 15,
+    "skills": 13,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "3695A": {
+   "team": "3695A",
+   "name": "BOTSUNE MIKU",
+   "season": {
+    "rank": 875,
+    "of": 3735,
+    "rating": 35.7,
+    "record": "11-6-0",
+    "matches": 17,
+    "skills": 16,
+    "region": "Illinois"
+   },
+   "read": 9,
+   "summary": [
+    "Most-run autonomous (5 of 7 matches): stays at its own bottom Toggle.",
+    "Splits its time between the neutral Goals and its own Alliance Goals, and hardly ever goes to the Center Goal. Keeps going back to its own left Alliance Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "One of the fastest robots we tracked.",
+    "Mostly plays its own side, crossing over now and then.",
+    "Seen flipping a Toggle in 1 of 9 matches, including the other alliance's.",
+    "In eliminations it plays differently: less time on the other side."
+   ],
+   "tags": [
+    "Mostly neutral Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.84,
+    "visits": 0.71,
+    "cycle": 0.47
+   },
+   "avg": {
+    "other_side": 3.72,
+    "press": 1.56,
+    "g_own": 1.93,
+    "g_neutral": 1.1,
+    "g_center": 0.1,
+    "g_opp": 0.42,
+    "flips": 0.14,
+    "ft": 7.43,
+    "visits": 10.29,
+    "mid_end": 0.14
+   },
+   "resid": -21.0,
+   "style": 4,
+   "auton": [
+    {
+     "count": 5,
+     "text": "stays at its own bottom Toggle"
+    },
+    {
+     "count": 1,
+     "text": "works around its own left Alliance Goal"
+    }
+   ]
+  },
+  "88976A": {
+   "team": "88976A",
+   "name": "Tigerbots 1",
+   "season": {
+    "rank": 3715,
+    "of": 3735,
+    "rating": 1.3,
+    "record": "2-7-0",
+    "matches": 9,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 4,
+   "summary": [
+    "Most-run autonomous (2 of 3 matches): stays at its own bottom Toggle.",
+    "Splits its time between the neutral Goals and its own Alliance Goals. Keeps going back to the bottom-right neutral Goal.",
+    "Mostly handles yellows, then its own colour (a rough read from the colour on the robot).",
+    "Slower than most robots we tracked.",
+    "Mostly plays its own side, crossing over now and then."
+   ],
+   "tags": [
+    "Mostly neutral Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.02,
+    "visits": 0.09,
+    "cycle": 0.34
+   },
+   "avg": {
+    "other_side": 3.36,
+    "press": 1.83,
+    "g_own": 0.61,
+    "g_neutral": 1.87,
+    "g_center": 0.57,
+    "g_opp": 0.8,
+    "flips": 0.0,
+    "ft": 4.0,
+    "visits": 7.0,
+    "mid_end": 0.0
+   },
+   "resid": -28.4,
+   "style": null,
+   "auton": [
+    {
+     "count": 2,
+     "text": "stays at its own bottom Toggle"
+    },
+    {
+     "count": 1,
+     "text": "starts at its own left Toggle and ends at its own left Alliance Goal"
+    }
+   ]
+  },
+  "72474C": {
+   "team": "72474C",
+   "name": "Argon Robotics",
+   "season": {
+    "rank": 1879,
+    "of": 3735,
+    "rating": 22.8,
+    "record": "3-5-0",
+    "matches": 8,
+    "skills": 8,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "8780A": {
+   "team": "8780A",
+   "name": "Ascend",
+   "season": {
+    "rank": 1576,
+    "of": 3735,
+    "rating": 25.6,
+    "record": "7-7-1",
+    "matches": 15,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 4,
+   "summary": [
+    "Most-run autonomous (2 of 4 matches): works around its own left Alliance Goal.",
+    "Mostly goes to the neutral Goals. Keeps going back to the left neutral Goal.",
+    "Mostly handles the other alliance's colour, then its own colour (a rough read from the colour on the robot).",
+    "Takes its time between Goals compared with most robots.",
+    "Middle of the pack for speed.",
+    "Mostly plays its own side, crossing over now and then.",
+    "Seen flipping a Toggle in 1 of 4 matches.",
+    "In eliminations it plays differently: less time on the other side."
+   ],
+   "tags": [
+    "Mostly neutral Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.22,
+    "visits": 0.04,
+    "cycle": 0.18
+   },
+   "avg": {
+    "other_side": 3.3,
+    "press": 0.23,
+    "g_own": 0.29,
+    "g_neutral": 2.48,
+    "g_center": 0.07,
+    "g_opp": 0.0,
+    "flips": 0.33,
+    "ft": 6.37,
+    "visits": 6.67,
+    "mid_end": 0.0
+   },
+   "resid": 21.6,
+   "style": null,
+   "auton": [
+    {
+     "count": 2,
+     "text": "works around its own left Alliance Goal"
+    },
+    {
+     "count": 1,
+     "text": "stays at the right of the other side"
+    }
+   ]
+  },
+  "99371D": {
+   "team": "99371D",
+   "name": "Vex Yams",
+   "season": {
+    "rank": 3649,
+    "of": 3735,
+    "rating": 4.8,
+    "record": "0-6-0",
+    "matches": 6,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 1,
+   "summary": [
+    "Autonomous (seen once): stays at the bottom of its own side.",
+    "Mostly goes to its own Alliance Goals, and hardly ever goes to the other alliance's Goals. Keeps going back to its own left Alliance Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Takes its time between Goals compared with most robots.",
+    "Middle of the pack for speed.",
+    "Stays home: hardly ever crosses to the other side.",
+    "Ends in the Midfield in 1 of 1 match."
+   ],
+   "tags": [
+    "Stays home",
+    "Mostly own Goals",
+    "Ends in Midfield"
+   ],
+   "ranks": {
+    "top_fps": 0.56,
+    "visits": 0.09,
+    "cycle": 0.09
+   },
+   "avg": {
+    "other_side": 0.6,
+    "press": 0.0,
+    "g_own": 3.35,
+    "g_neutral": 1.17,
+    "g_center": 1.23,
+    "g_opp": 0.0,
+    "flips": 0.0,
+    "ft": 6.5,
+    "visits": 7.0,
+    "mid_end": 1.0
+   },
+   "resid": -41.4,
+   "style": null,
+   "auton": [
+    {
+     "count": 1,
+     "text": "stays at the bottom of its own side"
+    }
+   ]
+  },
+  "2827S": {
+   "team": "2827S",
+   "name": "Sahur Warriors",
+   "season": {
+    "rank": 763,
+    "of": 3735,
+    "rating": 37.7,
+    "record": "9-2-1",
+    "matches": 12,
+    "skills": 30,
+    "region": "Illinois"
+   },
+   "read": 4,
+   "summary": [
+    "Most-run autonomous (2 of 4 matches): starts at its own bottom Toggle and ends at its own bottom Alliance Goal.",
+    "Splits its time between the neutral Goals and its own Alliance Goals, and hardly ever goes to the Center Goal. Keeps going back to the left neutral Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Takes its time between Goals compared with most robots.",
+    "One of the fastest robots we tracked.",
+    "Spends a lot of driver control on the other side of the field.",
+    "In eliminations it plays differently: goes to Goals less often."
+   ],
+   "tags": [
+    "Mostly neutral Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.95,
+    "visits": 0.68,
+    "cycle": 0.17
+   },
+   "avg": {
+    "other_side": 5.42,
+    "press": 2.05,
+    "g_own": 1.19,
+    "g_neutral": 1.12,
+    "g_center": 0.06,
+    "g_opp": 0.21,
+    "flips": 0.0,
+    "ft": 9.17,
+    "visits": 10.5,
+    "mid_end": 0.0
+   },
+   "resid": 22.3,
+   "style": null,
+   "auton": [
+    {
+     "count": 2,
+     "text": "starts at its own bottom Toggle and ends at its own bottom Alliance Goal"
+    },
+    {
+     "count": 1,
+     "text": "stays at its own bottom Alliance Goal"
+    }
+   ]
+  },
+  "355P": {
+   "team": "355P",
+   "name": "Powerhouse",
+   "season": {
+    "rank": 551,
+    "of": 3735,
+    "rating": 42.4,
+    "record": "11-7-1",
+    "matches": 19,
+    "skills": 126,
+    "region": "Illinois"
+   },
+   "read": 8,
+   "summary": [
+    "Most-run autonomous (6 of 6 matches): starts at its own left Toggle and ends at the bottom of its own side.",
+    "Splits its time between its own Alliance Goals and the neutral Goals. Keeps going back to its own left Alliance Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Quicker than most robots we tracked.",
+    "Mostly plays its own side, crossing over now and then.",
+    "In eliminations it plays differently: less time on the other side."
+   ],
+   "tags": [
+    "Mostly own Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.79,
+    "visits": 0.03,
+    "cycle": 0.37
+   },
+   "avg": {
+    "other_side": 2.61,
+    "press": 0.9,
+    "g_own": 0.49,
+    "g_neutral": 0.75,
+    "g_center": 0.21,
+    "g_opp": 0.09,
+    "flips": 0.0,
+    "ft": 7.45,
+    "visits": 5.88,
+    "mid_end": 0.12
+   },
+   "resid": 4.6,
+   "style": 3,
+   "auton": [
+    {
+     "count": 6,
+     "text": "starts at its own left Toggle and ends at the bottom of its own side"
+    }
+   ]
+  },
+  "1755N": {
+   "team": "1755N",
+   "name": "Nuclear Robotics",
+   "season": null,
+   "read": 0
+  },
+  "321F": {
+   "team": "321F",
+   "name": "Frenzy",
+   "season": {
+    "rank": 1703,
+    "of": 3735,
+    "rating": 24.3,
+    "record": "5-4-0",
+    "matches": 9,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "2018A": {
+   "team": "2018A",
+   "name": "New Trier High School",
+   "season": null,
+   "read": 0
+  },
+  "14153A": {
+   "team": "14153A",
+   "name": "Robo-Stingers",
+   "season": null,
+   "read": 0
+  },
+  "38535X": {
+   "team": "38535X",
+   "name": "Apex",
+   "season": {
+    "rank": 460,
+    "of": 3735,
+    "rating": 44.8,
+    "record": "8-2-0",
+    "matches": 10,
+    "skills": 28,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "4454D": {
+   "team": "4454D",
+   "name": "Distortion",
+   "season": {
+    "rank": 2230,
+    "of": 3735,
+    "rating": 19.7,
+    "record": "1-6-0",
+    "matches": 7,
+    "skills": 8,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "99371E": {
+   "team": "99371E",
+   "name": "FreshPeople",
+   "season": null,
+   "read": 0
+  },
+  "1050Z": {
+   "team": "1050Z",
+   "name": "LMS000",
+   "season": null,
+   "read": 0
+  },
+  "8780D": {
+   "team": "8780D",
+   "name": "Diablos",
+   "season": {
+    "rank": 2364,
+    "of": 3735,
+    "rating": 18.7,
+    "record": "4-4-0",
+    "matches": 8,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "72474B": {
+   "team": "72474B",
+   "name": "Iridium Robotics",
+   "season": {
+    "rank": 3318,
+    "of": 3735,
+    "rating": 10.5,
+    "record": "1-6-0",
+    "matches": 7,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "355G": {
+   "team": "355G",
+   "name": "Gearquest",
+   "season": {
+    "rank": 1931,
+    "of": 3735,
+    "rating": 22.3,
+    "record": "4-3-0",
+    "matches": 7,
+    "skills": 46,
+    "region": "Illinois"
+   },
+   "read": 2,
+   "summary": [
+    "Ran a different autonomous in each of the 2 matches seen. In one it works around its own bottom Alliance Goal.",
+    "Splits its time between its own Alliance Goals and the neutral Goals, and hardly ever goes to the Center Goal. Keeps going back to its own bottom Alliance Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Takes its time between Goals compared with most robots.",
+    "Slower than most robots we tracked.",
+    "Mostly plays its own side, crossing over now and then."
+   ],
+   "tags": [
+    "Mostly own Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.03,
+    "visits": 0.09,
+    "cycle": 0.12
+   },
+   "avg": null,
+   "resid": null,
+   "style": null,
+   "auton": [
+    {
+     "count": 1,
+     "text": "works around its own bottom Alliance Goal"
+    },
+    {
+     "count": 1,
+     "text": "starts at its own bottom Alliance Goal and ends at the bottom of its own side"
+    }
+   ]
+  },
+  "60441Z": {
+   "team": "60441Z",
+   "name": "Livewire",
+   "season": {
+    "rank": 1706,
+    "of": 3735,
+    "rating": 24.3,
+    "record": "8-2-0",
+    "matches": 10,
+    "skills": 23,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "1050X": {
+   "team": "1050X",
+   "name": "TEAM EVERYTHING IS FINE",
+   "season": null,
+   "read": 0
+  },
+  "3695D": {
+   "team": "3695D",
+   "name": "Silverhand",
+   "season": {
+    "rank": 2207,
+    "of": 3735,
+    "rating": 20.0,
+    "record": "8-8-0",
+    "matches": 16,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 7,
+   "summary": [
+    "Most-run autonomous (4 of 6 matches): stays at its own bottom Toggle.",
+    "Mostly goes to the neutral Goals. Keeps going back to the right neutral Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Takes its time between Goals compared with most robots.",
+    "Middle of the pack for speed.",
+    "Spends a lot of driver control on the other side of the field."
+   ],
+   "tags": [
+    "Mostly neutral Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.28,
+    "visits": 0.37,
+    "cycle": 0.08
+   },
+   "avg": {
+    "other_side": 5.34,
+    "press": 0.66,
+    "g_own": 0.64,
+    "g_neutral": 2.37,
+    "g_center": 0.56,
+    "g_opp": 0.25,
+    "flips": 0.0,
+    "ft": 6.88,
+    "visits": 8.33,
+    "mid_end": 0.17
+   },
+   "resid": 27.4,
+   "style": 0,
+   "auton": [
+    {
+     "count": 4,
+     "text": "stays at its own bottom Toggle"
+    },
+    {
+     "count": 2,
+     "text": "works around its own left Alliance Goal"
+    }
+   ]
+  },
+  "60156C": {
+   "team": "60156C",
+   "name": "60156C",
+   "season": null,
+   "read": 0
+  },
+  "355B": {
+   "team": "355B",
+   "name": "Bob Da Builders",
+   "season": {
+    "rank": 1181,
+    "of": 3735,
+    "rating": 30.7,
+    "record": "14-19-0",
+    "matches": 33,
+    "skills": 96,
+    "region": "Illinois"
+   },
+   "read": 5,
+   "summary": [
+    "Most-run autonomous (2 of 2 matches): starts at its own left Toggle and ends at its own left Alliance Goal.",
+    "Splits its time between the neutral Goals and its own Alliance Goals, and hardly ever goes to the Center Goal or the other alliance's Goals. Keeps going back to its own left Alliance Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Middle of the pack for speed.",
+    "Mostly plays its own side, crossing over now and then."
+   ],
+   "tags": [
+    "Mostly neutral Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.29,
+    "visits": 0.26,
+    "cycle": 0.36
+   },
+   "avg": {
+    "other_side": 3.68,
+    "press": 1.19,
+    "g_own": 1.19,
+    "g_neutral": 1.43,
+    "g_center": 0.06,
+    "g_opp": 0.12,
+    "flips": 0.0,
+    "ft": 6.38,
+    "visits": 8.25,
+    "mid_end": 0.25
+   },
+   "resid": -37.4,
+   "style": null,
+   "auton": [
+    {
+     "count": 2,
+     "text": "starts at its own left Toggle and ends at its own left Alliance Goal"
+    }
+   ]
+  },
+  "1050M": {
+   "team": "1050M",
+   "name": "LMS001",
+   "season": null,
+   "read": 0
+  },
+  "2827Y": {
+   "team": "2827Y",
+   "name": "The Wind",
+   "season": {
+    "rank": 1192,
+    "of": 3735,
+    "rating": 30.6,
+    "record": "4-5-0",
+    "matches": 9,
+    "skills": 128,
+    "region": "Illinois"
+   },
+   "read": 6,
+   "summary": [
+    "Most-run autonomous (4 of 4 matches): starts at its own left Toggle, stops at its own left Alliance Goal (3 s) and ends at the left of its own side.",
+    "Splits its time between its own Alliance Goals and the neutral Goals. Keeps going back to its own left Alliance Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Quicker than most robots we tracked.",
+    "Mostly plays its own side, crossing over now and then.",
+    "Plays the same way in eliminations as in qualifications."
+   ],
+   "tags": [
+    "Mostly own Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.61,
+    "visits": 0.13,
+    "cycle": 0.63
+   },
+   "avg": {
+    "other_side": 3.05,
+    "press": 1.51,
+    "g_own": 0.64,
+    "g_neutral": 0.95,
+    "g_center": 0.22,
+    "g_opp": 0.27,
+    "flips": 0.0,
+    "ft": 7.9,
+    "visits": 7.17,
+    "mid_end": 0.17
+   },
+   "resid": 5.7,
+   "style": 3,
+   "auton": [
+    {
+     "count": 4,
+     "text": "starts at its own left Toggle, stops at its own left Alliance Goal (3 s) and ends at the left of its own side"
+    }
+   ]
+  },
+  "13859G": {
+   "team": "13859G",
+   "name": "PythonX",
+   "season": null,
+   "read": 0
+  },
+  "2747A": {
+   "team": "2747A",
+   "name": "MechaHawks",
+   "season": null,
+   "read": 0
+  },
+  "333C": {
+   "team": "333C",
+   "name": "7 Bit",
+   "season": {
+    "rank": 3189,
+    "of": 3735,
+    "rating": 11.8,
+    "record": "2-6-0",
+    "matches": 8,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 1,
+   "summary": [
+    "Autonomous (seen once): starts at its own left Toggle and ends at its own left Alliance Goal.",
+    "Splits its time between its own Alliance Goals and the neutral Goals, and hardly ever goes to the Center Goal. Keeps going back to its own left Alliance Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Takes its time between Goals compared with most robots.",
+    "Slower than most robots we tracked.",
+    "Stays home: hardly ever crosses to the other side."
+   ],
+   "tags": [
+    "Stays home",
+    "Mostly own Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.0,
+    "visits": 0.01,
+    "cycle": 0.05
+   },
+   "avg": {
+    "other_side": 0.22,
+    "press": 0.22,
+    "g_own": 1.24,
+    "g_neutral": 0.1,
+    "g_center": 0.0,
+    "g_opp": 0.19,
+    "flips": 0.0,
+    "ft": 4.9,
+    "visits": 4.0,
+    "mid_end": 0.0
+   },
+   "resid": -47.2,
+   "style": null,
+   "auton": [
+    {
+     "count": 1,
+     "text": "starts at its own left Toggle and ends at its own left Alliance Goal"
+    }
+   ]
+  },
+  "355J": {
+   "team": "355J",
+   "name": "Jolly Rogers",
+   "season": {
+    "rank": 1237,
+    "of": 3735,
+    "rating": 29.9,
+    "record": "5-3-0",
+    "matches": 8,
+    "skills": 8,
+    "region": "Illinois"
+   },
+   "read": 6,
+   "summary": [
+    "Most-run autonomous (3 of 6 matches): works around the left neutral Goal.",
+    "Splits its time between the other alliance's Goals and the neutral Goals, and hardly ever goes to its own Alliance Goals. Keeps going back to the other alliance's right Goal.",
+    "Mostly handles the other alliance's colour, then its own colour (a rough read from the colour on the robot).",
+    "Middle of the pack for speed.",
+    "Spends a lot of driver control on the other side of the field.",
+    "Keeps flipping Toggles: seen doing it in 3 of 6 matches, including the other alliance's.",
+    "In eliminations it plays differently: goes to Goals more often."
+   ],
+   "tags": [
+    "Toggle runner",
+    "Mostly their Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.21,
+    "visits": 0.41,
+    "cycle": 0.49
+   },
+   "avg": {
+    "other_side": 6.08,
+    "press": 1.52,
+    "g_own": 0.02,
+    "g_neutral": 1.32,
+    "g_center": 0.08,
+    "g_opp": 2.24,
+    "flips": 0.33,
+    "ft": 4.2,
+    "visits": 7.33,
+    "mid_end": 0.0
+   },
+   "resid": -14.8,
+   "style": null,
+   "auton": [
+    {
+     "count": 3,
+     "text": "works around the left neutral Goal"
+    },
+    {
+     "count": 2,
+     "text": "starts at the other alliance's top Toggle and ends at the other alliance's top Goal, crossing the Autonomous Line"
+    }
+   ]
+  },
+  "2827D": {
+   "team": "2827D",
+   "name": "2827D",
+   "season": null,
+   "read": 0
+  },
+  "333Z": {
+   "team": "333Z",
+   "name": "Can't we just be 333Z?",
+   "season": {
+    "rank": 272,
+    "of": 3735,
+    "rating": 50.4,
+    "record": "16-4-0",
+    "matches": 20,
+    "skills": 38,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "2360S": {
+   "team": "2360S",
+   "name": "Singularity",
+   "season": {
+    "rank": 217,
+    "of": 3735,
+    "rating": 53.3,
+    "record": "24-3-0",
+    "matches": 27,
+    "skills": 86,
+    "region": "Illinois"
+   },
+   "read": 11,
+   "summary": [
+    "Most-run autonomous (4 of 11 matches): starts at its own left Alliance Goal, stops at the left of its own side (6 s), stops at its own left Toggle (12 s) and ends at its own left Alliance Goal.",
+    "Splits its time between its own Alliance Goals and the neutral Goals. Keeps going back to its own bottom Alliance Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "One of the fastest robots we tracked.",
+    "Mostly plays its own side, crossing over now and then.",
+    "Seen flipping a Toggle in 1 of 11 matches, including the other alliance's.",
+    "In eliminations it plays differently: more time on the other side, goes to Goals less often."
+   ],
+   "tags": [
+    "Mostly own Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.8,
+    "visits": 0.47,
+    "cycle": 0.54
+   },
+   "avg": {
+    "other_side": 4.37,
+    "press": 0.94,
+    "g_own": 0.82,
+    "g_neutral": 1.11,
+    "g_center": 1.4,
+    "g_opp": 0.36,
+    "flips": 0.0,
+    "ft": 7.77,
+    "visits": 8.44,
+    "mid_end": 0.22
+   },
+   "resid": 1.5,
+   "style": 0,
+   "auton": [
+    {
+     "count": 4,
+     "text": "starts at its own left Alliance Goal, stops at the left of its own side (6 s), stops at its own left Toggle (12 s) and ends at its own left Alliance Goal"
+    },
+    {
+     "count": 1,
+     "text": "starts at its own left Toggle, stops at its own left Alliance Goal (4 s) and ends at its own bottom Alliance Goal"
+    }
+   ]
+  },
+  "31777A": {
+   "team": "31777A",
+   "name": "The Awesome Possums",
+   "season": null,
+   "read": 0
+  },
+  "93086Z": {
+   "team": "93086Z",
+   "name": "Ravens",
+   "season": null,
+   "read": 0
+  },
+  "60156D": {
+   "team": "60156D",
+   "name": "60156D",
+   "season": null,
+   "read": 0
+  },
+  "8780E": {
+   "team": "8780E",
+   "name": "Epic Gamer Gang",
+   "season": {
+    "rank": 2999,
+    "of": 3735,
+    "rating": 13.6,
+    "record": "6-10-0",
+    "matches": 16,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 3,
+   "summary": [
+    "Most-run autonomous (3 of 3 matches): stays at its own bottom Toggle.",
+    "Mostly goes to the neutral Goals, with the other alliance's Goals now and then, and hardly ever goes to its own Alliance Goals. Keeps going back to the right neutral Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Middle of the pack for speed.",
+    "Spends a lot of driver control on the other side of the field.",
+    "In eliminations it plays differently: more time on the other side, goes to Goals more often."
+   ],
+   "tags": [
+    "Mostly neutral Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.23,
+    "visits": 0.28,
+    "cycle": 0.48
+   },
+   "avg": {
+    "other_side": 2.68,
+    "press": 0.17,
+    "g_own": 0.01,
+    "g_neutral": 5.5,
+    "g_center": 0.08,
+    "g_opp": 0.04,
+    "flips": 0.0,
+    "ft": 3.9,
+    "visits": 7.0,
+    "mid_end": 0.0
+   },
+   "resid": -15.3,
+   "style": null,
+   "auton": [
+    {
+     "count": 3,
+     "text": "stays at its own bottom Toggle"
+    }
+   ]
+  },
+  "355T": {
+   "team": "355T",
+   "name": "Thunderbirds",
+   "season": {
+    "rank": 398,
+    "of": 3735,
+    "rating": 46.2,
+    "record": "24-20-0",
+    "matches": 44,
+    "skills": 86,
+    "region": "Illinois"
+   },
+   "read": 17,
+   "summary": [
+    "Most-run autonomous (5 of 10 matches): starts at its own left Toggle and ends at its own left Alliance Goal.",
+    "Splits its time between the neutral Goals and its own Alliance Goals. Keeps going back to the left neutral Goal.",
+    "Mostly handles its own colour, then yellows (a rough read from the colour on the robot).",
+    "Takes its time between Goals compared with most robots.",
+    "Slower than most robots we tracked.",
+    "Mostly plays its own side, crossing over now and then.",
+    "Seen flipping a Toggle in 1 of 17 matches.",
+    "In eliminations it plays differently: less time on the other side."
+   ],
+   "tags": [
+    "Mostly neutral Goals"
+   ],
+   "ranks": {
+    "top_fps": 0.2,
+    "visits": 0.22,
+    "cycle": 0.18
+   },
+   "avg": {
+    "other_side": 2.38,
+    "press": 0.53,
+    "g_own": 1.02,
+    "g_neutral": 1.18,
+    "g_center": 0.23,
+    "g_opp": 0.32,
+    "flips": 0.14,
+    "ft": 6.24,
+    "visits": 8.0,
+    "mid_end": 0.0
+   },
+   "resid": 2.2,
+   "style": 3,
+   "auton": [
+    {
+     "count": 5,
+     "text": "starts at its own left Toggle and ends at its own left Alliance Goal"
+    },
+    {
+     "count": 3,
+     "text": "stays at its own bottom Alliance Goal"
+    }
+   ]
+  },
+  "8995R": {
+   "team": "8995R",
+   "name": "Riptide",
+   "season": {
+    "rank": 2768,
+    "of": 3735,
+    "rating": 15.6,
+    "record": "5-3-0",
+    "matches": 8,
+    "skills": null,
+    "region": "Illinois"
+   },
+   "read": 0
+  },
+  "60156B": {
+   "team": "60156B",
+   "name": "60156B",
+   "season": null,
+   "read": 4,
+   "summary": [
+    "Most-run autonomous (2 of 4 matches): stays at its own bottom Alliance Goal.",
+    "Splits its time between the neutral Goals and its own Alliance Goals. Keeps going back to its own bottom Alliance Goal.",
+    "Mostly handles the other alliance's colour, then its own colour (a rough read from the colour on the robot).",
+    "Takes its time between Goals compared with most robots.",
+    "Slower than most robots we tracked.",
+    "Mostly plays its own side, crossing over now and then.",
+    "Ends in the Midfield in 2 of 4 matches.",
+    "In eliminations it plays differently: goes to Goals more often."
+   ],
+   "tags": [
+    "Mostly neutral Goals",
+    "Ends in Midfield"
+   ],
+   "ranks": {
+    "top_fps": 0.04,
+    "visits": 0.06,
+    "cycle": 0.14
+   },
+   "avg": null,
+   "resid": null,
+   "style": null,
+   "auton": [
+    {
+     "count": 2,
+     "text": "stays at its own bottom Alliance Goal"
+    },
+    {
+     "count": 1,
+     "text": "stays at the left of its own side"
+    }
+   ]
+  }
+ },
+ "us_matches": [
+  {
+   "team": "2360A",
+   "id": "cc-early-3210",
+   "elim": false,
+   "margin": 98,
+   "diff": 39.9,
+   "resid": 45.01,
+   "win": 1.0,
+   "exp": 0.83,
+   "other_side": 0.23,
+   "press": 0.0,
+   "g_own": 1.59,
+   "g_neutral": 1.04,
+   "g_center": 0.0,
+   "g_opp": 0.0,
+   "flips": 0,
+   "flips_opp": 0,
+   "mid_end": 0.0,
+   "ft": 8.6,
+   "visits": 8.0,
+   "yellow": 4.01
+  },
+  {
+   "team": "2360A",
+   "id": "cc-early-5610",
+   "elim": false,
+   "margin": 40,
+   "diff": 4.1,
+   "resid": 34.56,
+   "win": 1.0,
+   "exp": 0.54,
+   "other_side": 0.0,
+   "press": 0.0,
+   "g_own": 1.52,
+   "g_neutral": 0.32,
+   "g_center": 0.0,
+   "g_opp": 0.0,
+   "flips": 0,
+   "flips_opp": 0,
+   "mid_end": 0.0,
+   "ft": 8.1,
+   "visits": 5.0,
+   "yellow": 4.48
+  },
+  {
+   "team": "2360A",
+   "id": "cc-qf3-1",
+   "elim": true,
+   "margin": 95,
+   "diff": 44.2,
+   "resid": 36.3,
+   "win": 1.0,
+   "exp": 0.86,
+   "other_side": 6.73,
+   "press": 5.3,
+   "g_own": 0.0,
+   "g_neutral": 2.92,
+   "g_center": 0.0,
+   "g_opp": 0.28,
+   "flips": 0,
+   "flips_opp": 0,
+   "mid_end": 0.0,
+   "ft": 9.6,
+   "visits": 8.0,
+   "yellow": 2.84
+  },
+  {
+   "team": "2360A",
+   "id": "cc-qual13",
+   "elim": false,
+   "margin": -43,
+   "diff": 2.5,
+   "resid": -46.32,
+   "win": 0.0,
+   "exp": 0.53,
+   "other_side": 4.23,
+   "press": 2.71,
+   "g_own": 0.03,
+   "g_neutral": 1.61,
+   "g_center": 0.06,
+   "g_opp": 0.42,
+   "flips": 0,
+   "flips_opp": 0,
+   "mid_end": 0.0,
+   "ft": 11.4,
+   "visits": 9.0,
+   "yellow": 2.84
+  },
+  {
+   "team": "2360A",
+   "id": "cc-qual34",
+   "elim": false,
+   "margin": 60,
+   "diff": 0.9,
+   "resid": 58.8,
+   "win": 1.0,
+   "exp": 0.51,
+   "other_side": 2.07,
+   "press": 0.71,
+   "g_own": 1.16,
+   "g_neutral": 0.87,
+   "g_center": 0.0,
+   "g_opp": 0.13,
+   "flips": 0,
+   "flips_opp": 0,
+   "mid_end": 0.0,
+   "ft": 7.1,
+   "visits": 9.0,
+   "yellow": 5.24
+  },
+  {
+   "team": "2360A",
+   "id": "cc-qual40",
+   "elim": false,
+   "margin": 51,
+   "diff": 66.1,
+   "resid": -36.78,
+   "win": 1.0,
+   "exp": 0.94,
+   "other_side": 2.09,
+   "press": 0.51,
+   "g_own": 2.34,
+   "g_neutral": 1.08,
+   "g_center": 0.0,
+   "g_opp": 0.41,
+   "flips": 0,
+   "flips_opp": 0,
+   "mid_end": 0.0,
+   "ft": 11.5,
+   "visits": 12.0,
+   "yellow": 4.93
+  },
+  {
+   "team": "2360A",
+   "id": "cc-sf2-1",
+   "elim": true,
+   "margin": -48,
+   "diff": 39.8,
+   "resid": -100.85,
+   "win": 0.0,
+   "exp": 0.83,
+   "other_side": 1.61,
+   "press": 0.22,
+   "g_own": 0.73,
+   "g_neutral": 2.72,
+   "g_center": 0.22,
+   "g_opp": 0.0,
+   "flips": 0,
+   "flips_opp": 0,
+   "mid_end": 0.0,
+   "ft": 8.4,
+   "visits": 11.0,
+   "yellow": 3.4
+  },
+  {
+   "team": "2360A",
+   "id": "gl-qf3-1",
+   "elim": true,
+   "margin": 92,
+   "diff": 62.1,
+   "resid": 9.53,
+   "win": 1.0,
+   "exp": 0.92,
+   "other_side": 0.0,
+   "press": 0.0,
+   "g_own": 3.29,
+   "g_neutral": 1.14,
+   "g_center": 0.0,
+   "g_opp": 0.0,
+   "flips": 0,
+   "flips_opp": 0,
+   "mid_end": 0.0,
+   "ft": 3.7,
+   "visits": 10.0,
+   "yellow": 0.4
+  },
+  {
+   "team": "2360A",
+   "id": "gl-qual31",
+   "elim": false,
+   "margin": 105,
+   "diff": 70.8,
+   "resid": 10.98,
+   "win": 1.0,
+   "exp": 0.95,
+   "other_side": 1.61,
+   "press": 0.54,
+   "g_own": 2.63,
+   "g_neutral": 0.6,
+   "g_center": 0.38,
+   "g_opp": 0.06,
+   "flips": 0,
+   "flips_opp": 0,
+   "mid_end": 0.0,
+   "ft": 9.5,
+   "visits": 12.0,
+   "yellow": 0.59
+  },
+  {
+   "team": "2360A",
+   "id": "gl-sf2-1",
+   "elim": true,
+   "margin": -38,
+   "diff": 40.7,
+   "resid": -92.05,
+   "win": 0.0,
+   "exp": 0.84,
+   "other_side": 0.0,
+   "press": 0.0,
+   "g_own": 2.69,
+   "g_neutral": 0.0,
+   "g_center": 0.0,
+   "g_opp": 0.0,
+   "flips": 0,
+   "flips_opp": 0,
+   "mid_end": 0.0,
+   "ft": 1.6,
+   "visits": 3.0,
+   "yellow": 1.12
+  }
+ ]
+}
