@@ -217,7 +217,18 @@ def match_features(r, rb, meta):
             took = [tt for (tt, col), (_, prev) in zip(ser[1:], ser[:-1]) if col == al and prev != al and c0 - 1 <= tt <= c1 + 6]
             held = bool(took) and ser[-1][1] == al and max(tt for tt, col in ser if col == al) <= max(took) + 0.01
             steals.append([c0, w, bool(took), held])
+        # its own Toggles: each time the other alliance took one during driver control, and when (if) it came back
+        lost = []
+        for w, ser in tstate["series"].items():
+            if not w.startswith("own"):
+                continue
+            for k in range(1, len(ser)):
+                tt, col = ser[k]
+                if col not in (al, "yellow", "split", None) and ser[k - 1][1] != col and tt > AUTON:
+                    back = next((t2 for t2, c2 in ser[k + 1:] if c2 == al), None)
+                    lost.append([round(tt, 1), None if back is None else round(back, 1)])
         tstate = {k: v for k, v in tstate.items() if k != "series"}
+        tstate["lost"] = lost
     if last2.any():
         lx, ly = np.mean(ox[last2]), np.mean(oy[last2])
         near_w = [w for w, (tx, ty) in TOG_OWN.items() if np.hypot(lx - tx, ly - ty) < TOG_NEAR]
@@ -442,6 +453,9 @@ def summarise(team, ms):
                     "target": {"far_top": sum(1 for r in raids if r[1] == "far_top"), "far_right": sum(1 for r in raids if r[1] == "far_right")},
                     "ends": ends, "auton": aut, "own_end": own_end, "far_end": far_end,
                     "readable_trips": sum(len(m.get("steals") or []) for m in ms),
+                    "lost_during": sum(len((m.get("tog_state") or {}).get("lost") or []) for m in ms),
+                    "retook": sum(1 for m in ms for x in ((m.get("tog_state") or {}).get("lost") or []) if x[1] is not None),
+                    "retake_s": (lambda v: round(float(np.median(v)), 1) if v else None)([x[1] - x[0] for m in ms for x in ((m.get("tog_state") or {}).get("lost") or []) if x[1] is not None]),
                     "took": sum(x[2] for m in ms for x in (m.get("steals") or [])),
                     "held": sum(x[3] for m in ms for x in (m.get("steals") or [])),
                     "guard_share": round(float(np.mean([m["tog"]["own_bottom"] + m["tog"]["own_left"] for m in ms])), 3),

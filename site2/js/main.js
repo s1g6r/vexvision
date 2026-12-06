@@ -790,6 +790,8 @@ function fightTips(S) {
   if (ownN >= 3 && own.theirs * 3 >= ownN) out.push(`Loses its own Toggles at the buzzer (${own.theirs} of ${ownN} we could read). A late raid has a real chance.`);
   if ((F.roles?.guard || 0) * 2 >= n && n >= 2) out.push("Usually guards its own Toggles. That robot isn't scoring, so outscore it and take the Toggle it isn't sitting on.");
   else if (F.trips < 0.8 && F.guard_share < 0.15) out.push("Rarely touches Toggles. Take one of its Toggles late; it may not come back for it.");
+  if (F.lost_during >= 3 && F.retook * 3 >= F.lost_during * 2) out.push(`Takes its Toggles back (${F.retook} of ${F.lost_during}${F.retake_s != null ? `, usually within ${Math.round(F.retake_s)} s` : ""}). Steal late enough that it can't answer.`);
+  else if (F.lost_during >= 3 && F.retook * 3 <= F.lost_during) out.push(`Rarely takes a lost Toggle back (${F.retook} of ${F.lost_during}), so an earlier steal can stick.`);
   if ((F.ends?.mid || 0) * 2 >= n && n >= 2) out.push("Parks in the Midfield at the end, which leaves its Toggles open in the last seconds.");
   const b = busiestToggle(S);
   if (b) out.push(`Its busiest Goal is ${b.goal}. Take its ${b.theirs} Toggle (your ${b.yours} one) and its yellows there are yours.`);
@@ -856,6 +858,7 @@ function fightPart(id, S, n) {
         ${aN ? `<div><dt>Its own Toggles in autonomous</dt><dd>set in its colour ${a.set || 0} of ${aN}</dd></div>` : ""}
         ${ownN ? `<div><dt>Its own Toggles at the buzzer</dt><dd>kept ${own.ours || 0}, lost ${own.theirs || 0}${own.neutral ? `, neutral ${own.neutral}` : ""}</dd></div>` : ""}
         ${F.readable_trips >= 3 ? `<div><dt>Trips that took the Toggle</dt><dd>${F.took} of ${F.readable_trips}${F.took ? `, ${F.held} still its colour at the buzzer` : ""} <span class="role">(league: about 1 in 5, and half of those hold)</span></dd></div>` : ""}
+        ${F.lost_during >= 2 ? `<div><dt>When one of its Toggles was taken</dt><dd>its alliance took it back ${F.retook} of ${F.lost_during} times${F.retake_s != null ? `, usually within ${Math.round(F.retake_s)} s` : ""} <span class="role">(league: about half)</span></dd></div>` : ""}
         ${farN ? `<div><dt>The other alliance's Toggles at the buzzer</dt><dd>taken ${far.ours || 0} of ${farN}</dd></div>` : ""}
       </dl>
       ${ownN + farN ? `<p class="cap">Toggle colours come from the walls the camera reads reliably, so some matches have none.</p>` : ""}</div>
