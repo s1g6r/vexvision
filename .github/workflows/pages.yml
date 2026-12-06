@@ -1,6 +1,6 @@
 # Publishes the scouting site (site2/) to GitHub Pages.
 # - Every push that touches the site: check it, then publish.
-# - Every 20 minutes: refresh the official results from stats.2360arachnid.com when a refresh is due
+# - Every 20 minutes (GitHub's timer, which often runs late, plus a nudge from the Mac's queue service): refresh the official results from stats.2360arachnid.com when a refresh is due
 #   (every run around a tracked event, otherwise four times a day; see tools/refresh_due.py),
 #   commit them if any result, schedule or rating changed, then check and publish.
 # Nothing is published unless tests/site_check.py passes on phone and laptop sizes.
@@ -12,6 +12,11 @@ on:
   schedule:
     - cron: "7,27,47 * * * *"
   workflow_dispatch:
+    inputs:
+      source:
+        description: "mac = the Mac's 20-minute nudge (refresh only if due, publish only if results changed)"
+        default: manual
+        type: string
 permissions:
   contents: write
   pages: write
@@ -26,6 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: when
+        env: { SOURCE: "${{ inputs.source }}" }
         run: python3 tools/refresh_due.py
       - name: Refresh official results
         if: steps.when.outputs.due == 'true'
@@ -48,7 +54,7 @@ jobs:
           fi
   build:
     needs: refresh
-    if: ${{ always() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || needs.refresh.outputs.changed == 'true') }}
+    if: ${{ always() && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.source != 'mac') || needs.refresh.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
