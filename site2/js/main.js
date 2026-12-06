@@ -58,6 +58,8 @@ const IDX = await fetch("data/replays/index.json").then((r) => (r.ok ? r.json() 
 const NOREP = new Set(IDX.filter((x) => x.replay === false).map((x) => x.id));
 const REP = await fetch("data/reports.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 const STRAT = await fetch("data/strategy.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+const LG = (() => { const T = STRAT.trip_success; const tripIn = T && T.took ? Math.round(T.trips / T.took) : null, h = T && T.took ? T.held / T.took : 0.5;
+  return { tripIn, holdWord: h >= 0.6 ? "most" : h >= 0.4 ? "about half" : "fewer than half" }; })();
 
 /* ---------- a field view with an orbit you can drag ---------- */
 function stageField(canvas, marks, frame, opts = {}) {
@@ -883,7 +885,7 @@ function fightPart(id, S, n) {
         <div><dt>Where it ends the match</dt><dd>${ends.map(([k, v]) => `${END_N[k]} ${v}`).join(" · ") || "not seen"}</dd></div>
         ${aN ? `<div><dt>Its own Toggles in autonomous</dt><dd>set in its colour ${a.set || 0} of ${aN}</dd></div>` : ""}
         ${ownN ? `<div><dt>Its own Toggles at the buzzer</dt><dd>kept ${own.ours || 0}, lost ${own.theirs || 0}${own.neutral ? `, neutral ${own.neutral}` : ""}</dd></div>` : ""}
-        ${F.readable_trips >= 3 ? `<div><dt>Trips that took the Toggle</dt><dd>${F.took} of ${F.readable_trips}${F.took ? `, ${F.held} still its colour at the buzzer` : ""} <span class="role">(league: about 1 in 5, and half of those hold)</span></dd></div>` : ""}
+        ${F.readable_trips >= 3 ? `<div><dt>Trips that took the Toggle</dt><dd>${F.took} of ${F.readable_trips}${F.took ? `, ${F.held} still its colour at the buzzer` : ""} <span class="role">(league: about ${LG.tripIn ? `1 in ${LG.tripIn}` : "1 in 4"}, and ${LG.holdWord} of those hold)</span></dd></div>` : ""}
         ${F.lost_during >= 2 ? `<div><dt>When one of its Toggles was taken</dt><dd>its alliance took it back ${F.retook} of ${F.lost_during} times${F.retake_s != null ? `, usually within ${Math.round(F.retake_s)} s` : ""} <span class="role">(league: about half)</span></dd></div>` : ""}
         ${farN ? `<div><dt>The other alliance's Toggles at the buzzer</dt><dd>taken ${far.ours || 0} of ${farN}</dd></div>` : ""}
       </dl>
