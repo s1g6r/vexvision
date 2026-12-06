@@ -178,9 +178,24 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
       const a = Math.max(tt, t0), b = Math.min(i + 1 < ser.length ? ser[i + 1][0] : t1, t1);
       return b > a ? `<i class="rt-${c}" style="left:${((a - t0) / span) * 100}%;width:${((b - a) / span) * 100}%"></i>` : "";
     }).join("");
-    const steals = (q, ser) => ser.filter(([tt, c], i) => i && c !== WALL[q][0] && (c === "red" || c === "blue") && tt > AUTON).map(([tt]) => `<b class="rt-steal" style="left:${((tt - t0) / span) * 100}%" title="Taken"></b>`).join("");
+    const clockOf = (tt) => tt <= AUTON ? tt : AUTON + (tt - DRV);
+    const mmss2 = (c) => { const k = Math.max(0, Math.round(c)); return `${Math.floor(k / 60)}:${String(k % 60).padStart(2, "0")}`; };
+    const TOGM = { N: [0, 1.78], S: [0, -1.78], E: [1.78, 0], W: [-1.78, 0] };
+    const nearest = (q, tt, side) => {   // the robot of the stealing alliance closest to that Toggle just before the change
+      let best = null;
+      robots.forEach((r) => { if (r.side !== side) return; for (let a = tt - 3; a <= tt + 0.5; a += 0.5) { const p = sample(r.path, a); const d = Math.hypot(p[1] - TOGM[q][0], p[2] - TOGM[q][1]); if (d < 1.0 && (!best || d < best.d)) best = { d, r }; } });
+      return best ? best.r.label : null;
+    };
+    const whoAt = (q, tt, side) => { const e = R.events.find((x) => (x.type === "flip" || x.type === "half") && x.q === q && Math.abs(x.t - tt) < 5); return e?.team || nearest(q, tt, side); };
+    const stealList = [];
+    const steals = (q, ser) => ser.filter(([tt, c], i) => i && c !== WALL[q][0] && (c === "red" || c === "blue") && tt > AUTON).map(([tt, c]) => {
+      const who = whoAt(q, tt, c); stealList.push({ tt, q, who });
+      return `<b class="rt-steal" style="left:${((tt - t0) / span) * 100}%" title="${who ? esc(who) + " took it" : "Taken"} at ${mmss2(clockOf(tt))} into the match"></b>`; }).join("");
     togEl.hidden = !togRows.length;
     togEl.innerHTML = togRows.length ? `<div class="rt-head"><b>Toggles</b><span>Whose colour each Toggle showed. A notch marks a steal. Only walls the camera reads reliably are shown.</span></div>` + togRows.map(([q, ser]) => `<div class="rt-row"><span class="rt-k"><i class="${WALL[q][0]}"></i>${WALL[q][0] === "red" ? "Red's" : "Blue's"} ${WALL[q][1]} Toggle</span><div class="rt-bar" data-q="${q}">${seg(ser)}${steals(q, ser)}<span class="rt-play"></span></div></div>`).join("") : "";
+    stealList.sort((a, b) => a.tt - b.tt);
+    if (stealList.length) togEl.insertAdjacentHTML("beforeend", `<div class="rt-steals">${stealList.map(({ tt, q, who }) => `<button type="button" class="rt-jump" data-t="${tt}"><b>${mmss2(clockOf(tt))}</b> ${who ? esc(who) : `${q === "N" || q === "E" ? "Red" : "Blue"}`} took ${WALL[q][0] === "red" ? "Red's" : "Blue's"} ${WALL[q][1]} Toggle</button>`).join("")}</div>`);
+    togEl.querySelectorAll(".rt-jump").forEach((b) => b.addEventListener("click", () => { t = Math.max(t0, +b.dataset.t - 4); setPlaying(true); }));
     togEl.querySelectorAll(".rt-bar").forEach((b) => b.addEventListener("click", (ev) => { const r = b.getBoundingClientRect(); t = t0 + ((ev.clientX - r.left) / r.width) * span; }));
   }
   const togPlays = togEl ? [...togEl.querySelectorAll(".rt-play")] : [];

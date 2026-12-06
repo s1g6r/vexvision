@@ -561,6 +561,11 @@ function togglePlan(me, partner, op) {
   const runner = us.map((n) => [n, S(n).fight?.trips ?? -1]).sort((a, b) => b[1] - a[1])[0];
   const go = runner && runner[1] >= 1.2 ? runner[0] : partner || me;
   const mine = S(me).fight, a = mine?.auton || {};
+  // when their trips usually start, as time left on the driver-control clock
+  const times = op.flatMap((n) => (REP[n]?.matches || []).flatMap((x) => (x.raids || []).map((r) => r[0]))).sort((x, y) => x - y);
+  const when = times.length >= 4 ? (() => { const q1 = times[Math.floor(times.length / 4)], q3 = times[Math.floor(times.length * 3 / 4)];
+    const left = (c) => { const k = Math.max(0, Math.round(120 - c)); return `${Math.floor(k / 60)}:${String(k % 60).padStart(2, "0")}`; };
+    return ` Most of their trips come between ${left(q1)} and ${left(q3)} left on the clock.`; })() : "";
   const totalThreat = threat.bottom + threat.left;
   if (!opF.length && !target) return "";
   const m = 30, s = 180, W = s + 2 * m, c = m + s / 2;
@@ -579,7 +584,7 @@ function togglePlan(me, partner, op) {
   const steps = [
     `<li><b>Autonomous:</b> set both of your Toggles.${mine && (a.set || a.neutral) ? ` ${esc(me)} has set its own ${a.set || 0} of ${(a.set || 0) + (a.neutral || 0) + (a.wrong || 0)} times we could read.` : ""}</li>`,
     target ? `<li><b>About 0:30 left:</b> ${esc(go)} goes for their ${target === "right" ? "left" : "bottom"} Toggle (your ${target} one). ${esc(targetWhy)}, so it decides their yellows.</li>` : "",
-    totalThreat >= 0.6 ? `<li><b>Watch your ${threat.left >= threat.bottom ? "left" : "bottom"} Toggle:</b> ${esc((threat.left >= threat.bottom ? who.left : who.bottom).join(" and ") || op.join(" and "))} come${(threat.left >= threat.bottom ? who.left : who.bottom).length === 1 ? "s" : ""} for it about ${Math.max(threat.left, threat.bottom).toFixed(1)} times a match. Retake it after their last visit, not during it.</li>`
+    totalThreat >= 0.6 ? `<li><b>Watch your ${threat.left >= threat.bottom ? "left" : "bottom"} Toggle:</b> ${esc((threat.left >= threat.bottom ? who.left : who.bottom).join(" and ") || op.join(" and "))} come${(threat.left >= threat.bottom ? who.left : who.bottom).length === 1 ? "s" : ""} for it about ${Math.max(threat.left, threat.bottom).toFixed(1)} times a match.${when} Retake it after their last visit, not during it.</li>`
       : `<li><b>Your Toggles:</b> these opponents rarely come for them (${totalThreat.toFixed(1)} trips a match between them), so keep both robots scoring until the raid.</li>`,
     `<li><b>Last 3 seconds:</b> everyone off the Toggles. A Toggle a robot is touching at the buzzer counts for nobody.</li>`,
   ].filter(Boolean);
@@ -589,7 +594,8 @@ function togglePlan(me, partner, op) {
     <p class="role">From these teams' tracked matches: trips are visits to the other alliance's Toggles. Your side is bottom left.</p></div></div>`;
 }
 /* ---------- pick list ---------- */
-const PICK_SORTS = [["rating", "Rating"], ["avg", "Points"], ["skills", "Skills"], ["video", "Most on video"], ["fit", "Fits with you"], ["mix", "Your mix"]];
+const PICK_SORTS = [["rating", "Rating"], ["avg", "Points"], ["skills", "Skills"], ["video", "Most on video"], ["tog", "Toggle trips"], ["fit", "Fits with you"], ["mix", "Your mix"]];
+const togTrips = (n) => { const F = REP[n]?.sections?.fight; return F && F.n >= 2 ? F.trips : null; };
 /* your own mix: each slider weighs one thing, compared only with the other teams at this event */
 const MIX_KEYS = [["rating", "Rating", (t) => t.rating], ["avg", "Points a match", (t) => t.avg], ["skills", "Skills", (t) => t.skills],
   ["speed", "Speed on video", (t) => REP[t.n]?.sections?.robot?.top_fps], ["goals", "Busy at the Goals", (t) => REP[t.n]?.sections?.scoring?.visits_per_match],
@@ -629,13 +635,13 @@ function pickTable(ev, me, key) {
   const tk = new Set(TAKEN[evId(ev)] || []);
   const val = { rating: (t) => t.rating ?? -1, avg: (t) => t.avg ?? -1, skills: (t) => t.skills ?? -1, video: (t) => REP[t.n] ? (REP[t.n].n ?? 0) : -1,
     fit: (t) => { if (t.n === me) return -1e9; const f = pickFit(me, t.n); return (f ? (f.ok ? 2 : 0.5) : REP[t.n] ? 1 : 0) * 1000 + (t.rating ?? 0); },
-    mix: (t) => MS[t.n].score }[key];
+    tog: (t) => togTrips(t.n) ?? -1, mix: (t) => MS[t.n].score }[key];
   const MS = key === "mix" ? mixScores(ev) : null;
   const list = [...ev.teams].sort((a, b) => tk.has(a.n) - tk.has(b.n) || val(b) - val(a));
   let rank = 0;
   return `<table class="pick"><thead><tr><th class="n">#</th><th>Team</th><th class="n">Rating</th><th class="n">Record</th><th class="n">Points</th><th class="n">Skills</th>${MS ? '<th class="n">Mix</th>' : ""}<th>How it plays</th>${me && REP[me] ? "<th>With you</th>" : ""}<th><span class="sr">Picked</span></th></tr></thead><tbody>
     ${list.map((t) => { const f = pickFit(me, t.n), gone = tk.has(t.n); return `<tr data-pick-n="${esc(t.n)}" class="${t.n === me ? "me" : ""}${gone ? " taken" : ""}"><td class="n">${gone ? "–" : ++rank}</td><td><b><a href="#team-${esc(t.n)}">${esc(t.n)}</a></b><small style="display:block;color:var(--mute)">${esc(t.name || "")}</small></td><td class="n">${t.rating != null ? Math.round(t.rating) : "–"}</td><td class="n">${esc(t.record || "–")}</td><td class="n">${t.avg != null ? Math.round(t.avg) : "–"}</td><td class="n">${t.skills ?? "–"}</td>${MS ? `<td class="n">${MS[t.n].score >= 0 ? Math.round(MS[t.n].score * 100) + (MS[t.n].part ? "<small>*</small>" : "") : "–"}</td>` : ""}
-      <td>${REP[t.n] ? `<div class="tags">${(REP[t.n].tags.length ? REP[t.n].tags : ["Scouted"]).map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : `<span class="role" style="color:var(--mute);font-size:13px">Not on video yet</span>`}</td>${me && REP[me] ? `<td>${f ? `<span class="fit ${f.ok ? "ok" : "no"}">${f.text}</span>` : `<span class="role" style="color:var(--mute);font-size:13px">–</span>`}</td>` : ""}<td>${t.n === me ? "" : `<button type="button" class="take" data-n="${esc(t.n)}" aria-pressed="${gone}">${gone ? "Picked" : "Mark picked"}</button>`}</td></tr>`; }).join("")}
+      <td>${REP[t.n] ? `<div class="tags">${(REP[t.n].tags.length ? REP[t.n].tags : ["Scouted"]).map((x) => `<span class="tag">${esc(x)}</span>`).join("")}${togTrips(t.n) != null ? `<span class="tag tog">${togTrips(t.n).toFixed(1)} Toggle trips a match</span>` : ""}</div>` : `<span class="role" style="color:var(--mute);font-size:13px">Not on video yet</span>`}</td>${me && REP[me] ? `<td>${f ? `<span class="fit ${f.ok ? "ok" : "no"}">${f.text}</span>` : `<span class="role" style="color:var(--mute);font-size:13px">–</span>`}</td>` : ""}<td>${t.n === me ? "" : `<button type="button" class="take" data-n="${esc(t.n)}" aria-pressed="${gone}">${gone ? "Picked" : "Mark picked"}</button>`}</td></tr>`; }).join("")}
     </tbody></table>`;
 }
 document.addEventListener("click", (e) => {
@@ -810,6 +816,23 @@ function fightField(F) {
     <text x="${m + 14}" y="${m + s - 14}" class="ff-t mute" text-anchor="start">home</text>
   </svg>`;
 }
+/* when in the match it goes for the other alliance's Toggles: one row per match, a dot per trip */
+function raidTimeline(ms) {
+  const rows = ms.filter((m) => m.raids);
+  if (!rows.length || !rows.some((m) => m.raids.length)) return "";
+  const W = 560, L = 16, R = 14, top = 22, rh = 9, H = top + rows.length * rh + 26, x = (t) => L + (t / 120) * (W - L - R);
+  const med = (() => { const v = rows.flatMap((m) => m.raids.map((r) => r[0])).sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; })();
+  const mm = (t) => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, "0")}`;
+  return `<figure class="raid-tl"><figcaption>When it goes for their Toggles <span>Each row is a match. Half its trips start before ${mm(med)} into the match.</span></figcaption>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Trips to the other alliance's Toggles by time in the match; half start before ${mm(med)}">
+    <rect x="${x(0)}" y="${top - 6}" width="${x(15) - x(0)}" height="${rows.length * rh + 6}" class="rt-auto"/>
+    <rect x="${x(95)}" y="${top - 6}" width="${x(120) - x(95)}" height="${rows.length * rh + 6}" class="rt-late"/>
+    <text x="${x(7.5)}" y="${top - 10}" class="rt-lab">auton</text><text x="${x(107.5)}" y="${top - 10}" class="rt-lab">last 25 s</text>
+    ${rows.map((m, i) => `<line x1="${x(15)}" x2="${x(120)}" y1="${top + i * rh + 3}" y2="${top + i * rh + 3}" class="rt-row"/>${m.raids.map(([t, w]) => `<circle cx="${x(t).toFixed(1)}" cy="${top + i * rh + 3}" r="3.6" class="rt-dot ${w === "far_top" ? "top" : "right"}"><title>${esc(m.match)}: ${mm(t)} into the match, their ${w === "far_top" ? "top" : "right"} Toggle</title></circle>`).join("")}`).join("")}
+    <line x1="${x(med)}" x2="${x(med)}" y1="${top - 4}" y2="${top + rows.length * rh}" class="rt-med"/>
+    ${[0, 30, 60, 90, 120].map((t) => `<text x="${x(t)}" y="${H - 6}" class="rt-ax" text-anchor="${t === 0 ? "start" : t === 120 ? "end" : "middle"}">${mm(t)}</text>`).join("")}
+    </svg><div class="rt-key"><span><i class="top"></i>their top Toggle</span><span><i class="right"></i>their right Toggle</span></div></figure>`;
+}
 function fightPart(id, S, n) {
   const F = S.fight; if (!F || !F.n) return "";
   const R = F.roles || {}, roles = Object.keys(ROLE_N).filter((k) => R[k]);
@@ -836,6 +859,7 @@ function fightPart(id, S, n) {
       </dl>
       ${ownN + farN ? `<p class="cap">Toggle colours come from the walls the camera reads reliably, so some matches have none.</p>` : ""}</div>
     <div>${fightField(F)}<p class="cap">Seen from its own side, bottom left. Gold bars are the other alliance's Toggles; the thicker the path, the more often it goes for that one.</p>
+      ${raidTimeline(REP[id].matches)}
       ${tips.length ? `<h5 class="vs-h">Playing against it</h5><ul class="vs-list">${tips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>
   </section>`;
 }
