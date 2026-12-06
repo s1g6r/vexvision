@@ -640,7 +640,10 @@ function pickFit(me, n) {
   if (a.moved >= 0.6 && b.moved >= 0.6 && [...a.goals].some((g) => b.goals.has(g))) return { ok: false, text: "Same auton Goals" };
   const tm = togTrips(me), tn = togTrips(n);
   const tog = tm != null && tn != null ? (tn >= 2 && tm < 1.8 ? " · goes for Toggles while you score" : tn < 1 && tm < 1 ? " · neither of you goes for Toggles" : "") : "";
-  return { ok: true, text: "Autons fit" + tog };
+  const parkRate = (x) => { const F = REP[x]?.sections?.fight; return F && F.n >= 4 ? (F.ends?.mid || 0) / F.n : null; };
+  const pm = parkRate(me), pn = parkRate(n);
+  const park = pm != null && pn != null && !tog ? (pn >= 0.4 && pm < 0.25 ? " · parks at the end, which you rarely do" : pn < 0.15 && pm < 0.15 ? " · neither of you parks" : "") : "";
+  return { ok: true, text: "Autons fit" + tog + park };
 }
 /* teams already picked during alliance selection, per event, on this device */
 const TAKEN = (() => { try { return JSON.parse(localStorage.getItem("vv-taken") || "{}"); } catch { return {}; } })();
