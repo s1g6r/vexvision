@@ -122,6 +122,15 @@ const events = EV.length ? `<figure class="sw-chart wide">
     <span role="cell" class="evt-trips"><span class="evt-bar"><i style="width:${(e.trips / evMax) * 100}%"></i></span><b>${e.trips.toFixed(1)}</b></span><span role="cell">${pct(e.lockers)}</span><span role="cell">${pct(e.park)}</span><span role="cell">${e.stolen != null ? pct(e.stolen) : "–"}</span></div>`).join("")}</div>
 </figure>` : "";
 
+const PL = S.plays || [];
+const mm = (c) => { const k = Math.max(0, Math.round(c)); return `${Math.floor(k / 60)}:${String(k % 60).padStart(2, "0")}`; };
+const QN = { S: "Red's bottom", W: "Red's left", N: "Blue's bottom", E: "Blue's left" };
+const strip = (p) => Object.entries(p.toggles).sort(([a], [b]) => "SWNE".indexOf(a) - "SWNE".indexOf(b)).map(([q, ser]) => `<span class="pl-k">${QN[q]}</span><div class="pl-bar">${ser.map(([t, c], i) => { const a = Math.max(0, t), b = Math.min(120, i + 1 < ser.length ? ser[i + 1][0] : 120); return b > a ? `<i class="rt-${c}" style="left:${(a / 120) * 100}%;width:${((b - a) / 120) * 100}%"></i>` : ""; }).join("")}</div>`).join("");
+const plays = PL.length ? `<div class="pl-wrap"><h3 class="disp pl-h">Watch Toggles change hands</h3><p class="scout-note">Elimination matches where the camera could read the Toggles: each bar is one Toggle through the match, and each button jumps the replay to just before a steal.</p>
+  <div class="pl">${PL.map((p) => `<article class="pl-c"><div class="pl-top"><b>${esc(V.shortEv(p.event))} · ${esc(p.match)}</b><span><i class="r">${esc(p.red.join(" "))} ${p.rs}</i> – <i class="b">${p.bs} ${esc(p.blue.join(" "))}</i></span></div>
+    <div class="pl-strip">${strip(p)}</div>
+    <div class="pl-steals">${p.steals.map((x) => `<button type="button" class="rt-jump" data-replay="${esc(p.id)}" data-t="${(x.t - 4).toFixed(1)}"><b>${mm(x.clock)}</b> ${x.who ? esc(x.who) : x.by === "red" ? "Red" : "Blue"} took ${esc(x.wall)} Toggle${x.held ? ", held it" : ""}</button>`).join("")}</div></article>`).join("")}</div></div>` : "";
+
 /* ---------- 3. for one team: its habits next to what pays ---------- */
 const mine = `<div class="sw-team"><form class="find sw-find" autocomplete="off"><label for="sw-q" hidden>Team</label><input id="sw-q" placeholder="Your team, like 2360A" spellcheck="false"><button class="btn solid" type="submit">Compare</button></form><div class="sw-me"></div></div>`;
 function compare(id) {
@@ -145,7 +154,7 @@ function compare(id) {
     <a class="btn ghost" href="#report-${esc(id)}">${esc(id)}'s full Toggle fight</a>`;
 }
 
-root.querySelector(".won-body").innerHTML = intro + `<div class="sw-grid">${timing}${buzzer}</div><div class="sw-grid">${riskFig}${tripWin.replace('class="sw-chart"', 'class="sw-chart tw-fig"')}</div>${habits}<div class="sw-grid">${uneven}${events.replace('class="sw-chart wide"', 'class="sw-chart"')}</div><div class="sw-grid">${setups}${mine}</div>`;
+root.querySelector(".won-body").innerHTML = intro + `<div class="sw-grid">${timing}${buzzer}</div><div class="sw-grid">${riskFig}${tripWin.replace('class="sw-chart"', 'class="sw-chart tw-fig"')}</div>${habits}<div class="sw-grid">${uneven}${events.replace('class="sw-chart wide"', 'class="sw-chart"')}</div>${plays}<div class="sw-grid">${setups}${mine}</div>`;
 root.querySelector(".sw-find").addEventListener("submit", (e) => { e.preventDefault(); const id = root.querySelector("#sw-q").value.trim().toUpperCase(); if (id) compare(id); });
 const me = localStorage.getItem("vv-me") || "2360A";
 root.querySelector("#sw-q").value = me; compare(me);

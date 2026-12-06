@@ -8,7 +8,7 @@ Everything is judged against team strength: each match's margin minus what the s
 
 Usage: python -m tools.strategy_site
 """
-import glob, json, os
+import glob, json, os, re
 import numpy as np
 
 OUT = "site2/data/strategy.json"
@@ -205,7 +205,57 @@ def main():
         key = f"{'travels' if trav(a_) else 'home'}|{'travels' if trav(b_) else 'home'}"
         uneven.setdefault(key, []).append(ctx(mid, al))
     uneven_out = [{"strong": k.split("|")[0], "weak": k.split("|")[1], **grp(v)} for k, v in uneven.items() if len(v) >= 30]
-    out = {"uneven": uneven_out, "risk": risk, "events": events, "trip_success": {"trips": rt, "took": tk, "held": hd, "by_time": win},
+    # ---- plays to watch: elimination matches between strong alliances where a Toggle changed hands
+    TOGM = {"N": (0, 1.78), "S": (0, -1.78), "E": (1.78, 0), "W": (-1.78, 0)}
+    WALLN = {"S": ("red", "bottom"), "W": ("red", "left"), "N": ("blue", "bottom"), "E": ("blue", "left")}
+    def pos(path, t):
+        ts = [p[0] for p in path]
+        if not path or t < ts[0] or t > ts[-1]:
+            return None
+        i = max(1, min(len(ts) - 1, int(np.searchsorted(ts, t))))
+        (ta, xa, ya), (tb, xb, yb) = path[i - 1][:3], path[i][:3]
+        f = 0 if tb == ta else (t - ta) / (tb - ta)
+        return xa + (xb - xa) * f, ya + (yb - ya) * f
+    plays = []
+    for f in glob.glob("site2/data/replays/*.json"):
+        R = json.load(open(f))
+        if not isinstance(R, dict) or not R.get("toggles") or not re.match(r"(QF|SF|Final|R16)", R.get("match") or ""):
+            continue
+        o = off["matches"].get(R["id"])
+        if not o or o.get("rs") is None:
+            continue
+        rr = [rate.get(t) for t in o["red"] + o["blue"]]
+        if None in rr:
+            continue
+        drv = R.get("driver") or 15.0
+        clk = lambda t: t if t <= 15 else 15 + (t - drv)
+        steals = []
+        for q, ser in R["toggles"].items():
+            ss = [(t, c) for t, c in ser if t <= drv + 105]
+            for k in range(1, len(ss)):
+                t, c = ss[k]
+                if c in ("red", "blue") and c != WALLN[q][0] and ss[k - 1][1] != c and t >= drv:
+                    who, best = None, 9e9
+                    for rb in R["robots"]:
+                        if rb["alliance"] != c:
+                            continue
+                        for a in np.arange(t - 3, t + 0.6, 0.5):
+                            p = pos(rb["path"], a)
+                            if p:
+                                dist = np.hypot(p[0] - TOGM[q][0], p[1] - TOGM[q][1])
+                                if dist < 1.0 and dist < best:
+                                    best, who = dist, (rb["team"] if rb.get("named") else None)
+                    held = ss[-1][1] == c and all(cc == c for _, cc in ss[k:])
+                    steals.append({"t": round(t, 1), "clock": round(clk(t), 1), "wall": f"{WALLN[q][0]}'s {WALLN[q][1]}", "by": c, "who": who, "held": held})
+        if not steals:
+            continue
+        steals.sort(key=lambda x: x["t"])
+        plays.append({"id": R["id"], "event": R.get("event"), "match": R.get("match"), "red": o["red"], "blue": o["blue"], "rs": o["rs"], "bs": o["bs"],
+                      "strength": round(sum(rr), 1), "steals": steals[:6], "toggles": {q: [[round(clk(t), 1), c] for t, c in ser if t <= drv + 105] for q, ser in R["toggles"].items()}})
+    plays.sort(key=lambda x: (-("Final" in (x["match"] or "")), -x["strength"]))
+    sig = [p_ for p_ in plays if "Signature" in (p_["event"] or "") or "Spotlight" in (p_["event"] or "")][:6]
+    loc = [p_ for p_ in plays if "Cornfield" in (p_["event"] or "") or "Great Lakes" in (p_["event"] or "")][:3]
+    out = {"plays": sig + loc, "uneven": uneven_out, "risk": risk, "events": events, "trip_success": {"trips": rt, "took": tk, "held": hd, "by_time": win},
            "points_per_rating": round(K, 2), "favourite_wins": round(fav, 3), "official_matches": int(len(d)),
            "toggles": {"kept": grp(kept), "stolen": grp(stolen), "neutral": grp(neutral)},
            "steal_timing": [int(v) for v in h], "steals_last20": round(float(np.mean(np.array(steal_t) >= 100)), 3) if steal_t else None,

@@ -1,4 +1,390 @@
 {
+ "plays": [
+  {
+   "id": "e64557-2-sf2-1",
+   "event": "One World Signature",
+   "match": "SF 2-1",
+   "red": [
+    "90696C",
+    "1862A"
+   ],
+   "blue": [
+    "1698V",
+    "1698Z"
+   ],
+   "rs": 109,
+   "bs": 131,
+   "strength": 268.1,
+   "steals": [
+    {
+     "t": 65.7,
+     "clock": 23.7,
+     "wall": "red's bottom",
+     "by": "blue",
+     "who": null,
+     "held": false
+    }
+   ],
+   "toggles": {
+    "S": [
+     [
+      13.7,
+      "red"
+     ],
+     [
+      23.7,
+      "blue"
+     ],
+     [
+      60.0,
+      "red"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "e64246-2-r164-1",
+   "event": "Highlander Summit Signature",
+   "match": "R16 4-1",
+   "red": [
+    "12125A",
+    "96Z"
+   ],
+   "blue": [
+    "20850X",
+    "2899A"
+   ],
+   "rs": 107,
+   "bs": 28,
+   "strength": 254.6,
+   "steals": [
+    {
+     "t": 121.3,
+     "clock": 110.0,
+     "wall": "blue's bottom",
+     "by": "red",
+     "who": null,
+     "held": true
+    }
+   ],
+   "toggles": {
+    "N": [
+     [
+      18.0,
+      "blue"
+     ],
+     [
+      110.0,
+      "red"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "e64557-2-r162-1",
+   "event": "One World Signature",
+   "match": "R16 2-1",
+   "red": [
+    "295Y",
+    "3946E"
+   ],
+   "blue": [
+    "29712C",
+    "95071V"
+   ],
+   "rs": 123,
+   "bs": 113,
+   "strength": 228.4,
+   "steals": [
+    {
+     "t": 84.0,
+     "clock": 72.0,
+     "wall": "red's bottom",
+     "by": "blue",
+     "who": null,
+     "held": true
+    },
+    {
+     "t": 122.0,
+     "clock": 110.0,
+     "wall": "red's left",
+     "by": "blue",
+     "who": null,
+     "held": true
+    }
+   ],
+   "toggles": {
+    "S": [
+     [
+      7.7,
+      "red"
+     ],
+     [
+      72.0,
+      "blue"
+     ]
+    ],
+    "W": [
+     [
+      9.7,
+      "red"
+     ],
+     [
+      110.0,
+      "blue"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "nQC49ljs6Xk",
+   "event": "Harbor Havoc Signature",
+   "match": "QF 3-1",
+   "red": [
+    "2142X",
+    "1764X"
+   ],
+   "blue": [
+    "56S",
+    "7701S"
+   ],
+   "rs": 81,
+   "bs": 103,
+   "strength": 190.8,
+   "steals": [
+    {
+     "t": 59.0,
+     "clock": 43.0,
+     "wall": "blue's left",
+     "by": "red",
+     "who": null,
+     "held": false
+    },
+    {
+     "t": 97.7,
+     "clock": 81.7,
+     "wall": "blue's left",
+     "by": "red",
+     "who": null,
+     "held": true
+    }
+   ],
+   "toggles": {
+    "E": [
+     [
+      9.0,
+      "red"
+     ],
+     [
+      37.0,
+      "blue"
+     ],
+     [
+      43.0,
+      "red"
+     ],
+     [
+      67.7,
+      "blue"
+     ],
+     [
+      81.7,
+      "red"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "cc-final1-1",
+   "event": "Illini Cornfield Clash Jr. (Fall 2026)",
+   "match": "Final 1-1",
+   "red": [
+    "2360C",
+    "355P"
+   ],
+   "blue": [
+    "2827S",
+    "2827A"
+   ],
+   "rs": 78,
+   "bs": 93,
+   "strength": 155.6,
+   "steals": [
+    {
+     "t": 73.5,
+     "clock": 59.5,
+     "wall": "blue's left",
+     "by": "red",
+     "who": "2360C",
+     "held": false
+    },
+    {
+     "t": 115.5,
+     "clock": 101.5,
+     "wall": "blue's left",
+     "by": "red",
+     "who": "2360C",
+     "held": true
+    },
+    {
+     "t": 131.5,
+     "clock": 117.5,
+     "wall": "red's left",
+     "by": "blue",
+     "who": null,
+     "held": true
+    }
+   ],
+   "toggles": {
+    "E": [
+     [
+      18.5,
+      "blue"
+     ],
+     [
+      59.5,
+      "red"
+     ],
+     [
+      79.5,
+      "blue"
+     ],
+     [
+      101.5,
+      "red"
+     ]
+    ],
+    "W": [
+     [
+      3.5,
+      "red"
+     ],
+     [
+      117.5,
+      "blue"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "cc-sf2-1",
+   "event": "Illini Cornfield Clash Jr. (Fall 2026)",
+   "match": "SF 2-1",
+   "red": [
+    "8995H",
+    "2360A"
+   ],
+   "blue": [
+    "2827S",
+    "2827A"
+   ],
+   "rs": 52,
+   "bs": 100,
+   "strength": 174.3,
+   "steals": [
+    {
+     "t": 97.5,
+     "clock": 78.5,
+     "wall": "red's left",
+     "by": "blue",
+     "who": "2827S",
+     "held": true
+    },
+    {
+     "t": 116.5,
+     "clock": 97.5,
+     "wall": "blue's left",
+     "by": "red",
+     "who": "8995H",
+     "held": false
+    }
+   ],
+   "toggles": {
+    "E": [
+     [
+      17.5,
+      "blue"
+     ],
+     [
+      97.5,
+      "red"
+     ],
+     [
+      112.5,
+      "blue"
+     ]
+    ],
+    "S": [
+     [
+      3.5,
+      "red"
+     ]
+    ],
+    "W": [
+     [
+      6.5,
+      "red"
+     ],
+     [
+      78.5,
+      "blue"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "gl-qf1-1",
+   "event": "Great Lakes #1",
+   "match": "QF 1-1",
+   "red": [
+    "99371V",
+    "355Z"
+   ],
+   "blue": [
+    "355V",
+    "8995E"
+   ],
+   "rs": 0,
+   "bs": 17,
+   "strength": 173.6,
+   "steals": [
+    {
+     "t": 80.5,
+     "clock": 61.5,
+     "wall": "red's left",
+     "by": "blue",
+     "who": null,
+     "held": false
+    }
+   ],
+   "toggles": {
+    "S": [
+     [
+      7.0,
+      "blue"
+     ],
+     [
+      15.0,
+      "red"
+     ]
+    ],
+    "W": [
+     [
+      2.5,
+      "red"
+     ],
+     [
+      61.5,
+      "blue"
+     ],
+     [
+      82.5,
+      "red"
+     ]
+    ]
+   }
+  }
+ ],
  "uneven": [
   {
    "strong": "home",
@@ -173,19 +559,19 @@
   "kept": {
    "n": 289,
    "won": 0.578,
-   "expected": 0.553,
+   "expected": 0.599,
    "vs_rating": 8.3
   },
   "stolen": {
    "n": 146,
    "won": 0.308,
-   "expected": 0.428,
+   "expected": 0.396,
    "vs_rating": -20.1
   },
   "neutral": {
    "n": 59,
    "won": 0.407,
-   "expected": 0.491,
+   "expected": 0.457,
    "vs_rating": -5.1
   }
  },
