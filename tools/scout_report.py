@@ -489,8 +489,11 @@ def tags(sec, n=1):
         t.append("Plays defence")
     elif d.get("other_side", 1) <= 0.15:
         t.append("Stays home")
-    if n >= 3 and tg.get("flips", 0) >= 3 and (tg.get("matches", 0) >= 3 or tg.get("matches", 0) * 2 >= n):
-        t.append("Toggle runner")             # seen flipping Toggles in 3+ different matches, or in half of them
+    fi = sec.get("fight") or {}
+    if n >= 3 and (fi.get("trips", 0) >= 2.2 or fi.get("lock_share", 0) >= 0.25):
+        t.append("Toggle runner")             # goes for the other alliance's Toggles more than about three robots in four
+    elif n >= 3 and (fi.get("roles", {}).get("guard", 0) * 2 >= n):
+        t.append("Guards its Toggles")        # sits on its own Toggles in half its matches
     if g:
         k = max(g, key=g.get)
         if g[k] >= 1:

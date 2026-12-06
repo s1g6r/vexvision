@@ -467,7 +467,7 @@ function watchouts(R) {
   else if (d.other_side <= 0.15) out.push("Hardly ever crosses to your side");
   const F = S.fight, tg = S.toggles || {};
   if (F && (F.trips >= 2 || F.lock_share >= 0.2)) out.unshift(`Comes for your Toggles, ${F.trips.toFixed(1)} trips a match${F.late >= 0.5 ? ", often late" : ""}`);
-  else if ((tg.opp_flips || 0) >= 2) out.push("Comes for your Toggles");
+  else if (!F && (tg.opp_flips || 0) >= 2) out.push("Comes for your Toggles");
   else if (F && F.late >= 0.5) out.push("Goes for a Toggle late in the match");
   if (S.endgame?.midfield >= 0.5) out.push("Ends in the Midfield");
   else if (S.scoring?.carry?.yellow >= 0.4) out.push("Goes for yellows");
