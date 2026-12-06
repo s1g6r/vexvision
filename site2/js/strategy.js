@@ -270,11 +270,13 @@ const endgame = `<figure class="sw-chart wide eg" id="eg">
       <p class="eg-sr" aria-live="polite"></p><div class="eg-out"></div>
     </div>
   </div>
-  <div class="eg-rules"><b>Rules of thumb</b><span>From running the planner over a few hundred setups with 0:30 and 0:15 left.</span><ol>
+  <div class="eg-rules"><div class="eg-rh"><b>Rules of thumb</b><button type="button" class="chipbtn eg-print">Print for the drive team</button></div><span>The first four come from running the planner over a few hundred setups with 0:30 and 0:15 left; the last two from what tracked matches show about steals.</span><ol>
     <li><b>Last 15 seconds, park.</b> A robot without a Toggle job is worth 8 points parked, about twice what a typical robot scores in that time. In tracked matches parking netted less, about ${PARK ? sgn(PARK.points) : "+2"} a match, about the same as a late trip to their Toggle, but it's a near-sure gain where the trip is a long shot.</li>
     <li><b>Down 20 or more, go for Toggles.</b> Parking won't close that gap. Send robots at their most loaded quadrants, knowing a late trip takes the Toggle only about 1 time in ${TB[2] && TB[2].took ? Math.round(TB[2].trips / TB[2].took) : 8}.</li>
     <li><b>Ahead, don't gamble.</b> Park and keep scoring. A flip attempt pulls a robot away for a small chance at points you don't need.</li>
     <li><b>Count the Midfield before the buzzer.</b> Two of theirs against one of yours hands them the Center Goal's yellows. A tie gives them to nobody.</li>
+    <li><b>Watch your Toggles from 0:25.</b> A Toggle stolen in the last 20 seconds came back only ${RT[2] && RT[2].back != null ? pct(RT[2].back) : "10%"} of the time, against ${RT[0] && RT[0].back != null ? pct(RT[0].back) : "62%"} earlier. A robot scoring near them makes a late steal harder, and once one is taken there's rarely time to win it back.</li>
+    <li><b>Last 3 seconds, hands off.</b> A Toggle a robot is touching at the buzzer counts for nobody, yours included.</li>
   </ol></div>
   <p class="cap">Success rates come from every tracked trip at this point in a match, good robots and bad, so treat them as a floor for a robot built to flip. Parking assumes the robot gets in. Every robot not on a job is assumed to keep scoring, on both sides, and the chances allow for the usual swing in the time left. The planner can't see defense or Pins, so it's a guide to what's at stake, not a promise.</p>
 </figure>`;
@@ -408,6 +410,11 @@ draw(reduced ? 7.5 : 0);
     f.querySelectorAll(".eg-step").forEach((sp) => { const k = sp.dataset.k; sp.querySelector("output").textContent = k.startsWith("q.") ? eg.q[k.slice(2)][1] : eg[k]; });
     egRender();
   }));
+  f.querySelector(".eg-print").addEventListener("click", () => {
+    const was = document.body.dataset.print || ""; document.body.dataset.print = "rules";
+    const back = () => { document.body.dataset.print = was; window.removeEventListener("afterprint", back); };
+    window.addEventListener("afterprint", back); window.print();
+  });
   f.querySelector(".eg-mrg input").addEventListener("input", (e) => { eg.margin = +e.target.value; egRender(); });
   egRender();
 }
