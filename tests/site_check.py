@@ -67,9 +67,9 @@ async def main():
                         problems.append(f"{screen} home: How it's won didn't load")
                     # the last-seconds planner answers when the field changes
                     try:
-                        before = await pg.evaluate("document.querySelector('#eg .eg-head')?.textContent")
+                        before = await pg.evaluate("document.querySelector('#eg .eg-out')?.textContent")
                         await pg.click("#eg .eg-ans button[data-a=\"1\"]")
-                        after = await pg.evaluate("document.querySelector('#eg .eg-head')?.textContent")
+                        after = await pg.evaluate("document.querySelector('#eg .eg-out')?.textContent")
                         if not before or before == after or await pg.evaluate("document.querySelectorAll('#eg .eg-plans li').length") < 2:
                             problems.append(f"{screen} home: the last-seconds planner didn't respond")
                     except Exception as e:

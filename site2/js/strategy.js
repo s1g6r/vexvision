@@ -220,31 +220,41 @@ function egMoves(s, side) {
     const [c, y] = s.q[k], home = side === "us" ? own : !own;
     if (home && c === mine && y) out.push({ k, name: `Guard ${NM[k]}`, p: 1, apply: () => {}, guard: true });
   }
-  out.push({ k: "park", name: "Park in the Midfield", p: eg.park, apply: side === "us" ? (t) => { t.me += 1; } : (t) => { t.them += 1; }, park: true });
   return out;
 }
-function egCombos(mv, free) {
+// parking is the last move of the match: any robot that isn't guarding can drive into the Midfield in the last seconds
+const parkMove = (side) => ({ k: "park", name: "Park in the Midfield", p: eg.park, apply: side === "us" ? (t) => { t.me += 1; } : (t) => { t.them += 1; }, park: true });
+function withParks(jobs, free, side) {
+  const can = free - jobs.filter((m) => m.guard).length, out = [];
+  for (let n = 0; n <= can; n++) out.push([...jobs, ...Array.from({ length: n }, () => parkMove(side))]);
+  return out;
+}
+function egCombos(mv, free) {   // every way to give up to \`free\` robots a job, at most one robot per job
   const plans = [];
   const pick = (start, left, chosen) => {
     plans.push(chosen.slice());
     if (!left) return;
-    for (let i = start; i < mv.length; i++) {
-      if (!mv[i].park && chosen.includes(mv[i])) continue;
-      if (mv[i].park && chosen.filter((m) => m.park).length >= free) continue;
-      chosen.push(mv[i]); pick(mv[i].park ? i : i + 1, left - 1, chosen); chosen.pop();
-    }
+    for (let i = start; i < mv.length; i++) { chosen.push(mv[i]); pick(i + 1, left - 1, chosen); chosen.pop(); }
   };
   pick(0, free, []);
   return plans;
 }
 const Phi = (z) => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
 // your chance to be ahead when you run plan P and they run plan Q (theirs land after yours, so a retake beats a steal)
+const PARK_S = 5;   // seconds before the buzzer a robot needs to get into the Midfield
 const GD = S.guard || {}, GF = GD.guarded_threat && GD.open_threat && GD.open_threat.lost ? GD.guarded_threat.lost / GD.open_threat.lost : 0.55;
 const guarded = (A, B) => { const g = new Set(A.filter((m) => m.guard).map((m) => m.k)); return B.map((m) => (!m.guard && !m.park && g.has(m.k) ? { ...m, p: m.p * GF } : m)); };
 function egEval(s, P0, Q0) {
   const P = guarded(Q0, P0), Q = guarded(P0, Q0);
   const base = egVal(s), sd = 6 + 0.3 * s.left, fu = Math.max(0, 2 - s.me), ft = Math.max(0, 2 - s.them), all = [...P, ...Q];
-  const end = (t) => s.margin + egVal(t) - base + (fu - P.length) * s.score - (ft - Q.length) * s.score;
+  // a robot that parks drives in during the last few seconds, so it only gives up that bit of scoring
+  const late = Math.max(0, 1 - PARK_S / s.left);
+  const scoring = (A, free) => {   // robots still scoring: a robot with a job scores nothing; a scorer that parks stops a few seconds early
+    const jobs = A.filter((m) => !m.park), parks = A.length - jobs.length, idle = jobs.filter((m) => !m.guard).length;
+    const parkedScorers = Math.max(0, parks - idle);
+    return free - jobs.length - parkedScorers + parkedScorers * late;
+  };
+  const end = (t) => s.margin + egVal(t) - base + scoring(P, fu) * s.score - scoring(Q, ft) * s.score;
   let win = 0, exp = 0;
   for (let m = 0; m < 1 << all.length; m++) {
     const t = { ...s, q: { ...s.q } }; let pr = 1;
@@ -255,22 +265,26 @@ function egEval(s, P0, Q0) {
   const t = { ...s, q: { ...s.q } }; P.forEach((mv) => mv.apply(t));   // yours all work, theirs all miss
   return { win, exp, best: end(t) };
 }
+// what most teams do: keep scoring, and park about as often as tracked robots do
+const PARK_USUAL = PARK?.common ?? 0.15;
+const usual = (tf) => Array.from({ length: tf }, () => ({ ...parkMove("them"), p: PARK_USUAL * eg.park }));
 function egPlans(s, answer) {
   const free = Math.max(0, 2 - s.me), tf = Math.max(0, 2 - s.them);
-  const theirs = egCombos(egMoves(s, "them"), tf);
-  return egCombos(egMoves(s, "us"), free).map((P) => {
-    const calm = egEval(s, P, []);
+  const theirs = egCombos(egMoves(s, "them"), tf).flatMap((J) => withParks(J, tf, "them"));
+  return egCombos(egMoves(s, "us"), free).flatMap((J) => withParks(J, free, "us")).map((P) => {
+    const calm = egEval(s, P, usual(tf));
     let worst = calm, reply = [];
     for (const Q of theirs) { const r = egEval(s, P, Q); if (r.win < worst.win - 1e-9) { worst = r; reply = Q; } }
     return { ch: P, free, ...(answer ? worst : calm), calm, worst, reply, tf };
   }).sort((a, b) => b.win - a.win || b.exp - a.exp);
 }
 const planName = (p) => {
-  if (!p.ch.length) return p.free ? (p.free === 2 ? "Both robots keep scoring" : "Keep scoring") : "Stay parked";
-  const parks = p.ch.filter((m) => m.park).length, rest = p.ch.filter((m) => !m.park).map((m) => m.name);
-  const bits = [...(parks === 2 ? ["park both robots in the Midfield"] : parks ? ["park one robot in the Midfield"] : []), ...rest.map((x) => x.charAt(0).toLowerCase() + x.slice(1))];
-  if (p.free - p.ch.length > 0) bits.push("the other keeps scoring");
-  const t = bits.join(", ").replace(/, ([^,]*)$/, " and $1");
+  const jobs = p.ch.filter((m) => !m.park).map((m) => m.name.charAt(0).toLowerCase() + m.name.slice(1)), parks = p.ch.length - jobs.length;
+  if (!p.free) return "Stay parked";
+  const scorers = p.free - jobs.length, bits = [...jobs];
+  if (scorers) bits.push(scorers === 2 ? "both robots keep scoring" : jobs.length ? "the other keeps scoring" : "keep scoring");
+  let t = bits.join(" and ");
+  if (parks) t += `, then ${parks === p.free ? (p.free === 2 ? "both park" : "park") : parks === 1 ? "one parks" : "both park"} in the Midfield in the last seconds`;
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
 const pw = (v) => v > 0.99 ? "99%+" : v < 0.01 ? "<1%" : pct(v);
@@ -304,22 +318,22 @@ const endgame = `<figure class="sw-chart wide eg" id="eg">
         <label class="eg-k">Score now<span class="eg-mrg"><input type="range" min="-60" max="60" step="2" value="${eg.margin}" aria-label="Your score minus theirs"><output></output></span></label>
         <div class="eg-k">Time left<div class="seg eg-time" role="group" aria-label="Time left">${[45, 30, 15].map((v) => `<button type="button" data-t="${v}" aria-pressed="${v === eg.left}">0:${v}</button>`).join("")}</div></div>
         ${S.trip_success?.by_level ? `<div class="eg-k">Rates from<div class="seg eg-lvl" role="group" aria-label="Which events the success rates come from">${[["local", "Local events"], ["signature", "Signature events"], ["all", "All"]].map(([v, l]) => `<button type="button" data-l="${v}" aria-pressed="${eg.level === v}">${l}</button>`).join("")}</div></div>` : ""}
-        <div class="eg-k">The other alliance<div class="seg eg-ans" role="group" aria-label="What the other alliance does"><button type="button" data-a="0" aria-pressed="${!eg.answer}">Keeps scoring</button><button type="button" data-a="1" aria-pressed="${eg.answer}">Answers with its best move</button></div></div>
+        <div class="eg-k">The other alliance<div class="seg eg-ans" role="group" aria-label="What the other alliance does"><button type="button" data-a="0" aria-pressed="${!eg.answer}">Plays like most teams</button><button type="button" data-a="1" aria-pressed="${eg.answer}">Answers with its best move</button></div></div>
 <div class="eg-k">Parking works<div class="seg eg-park" role="group" aria-label="How often a robot that goes to park gets in">${[[1, "Every time"], [0.8, "4 in 5"], [0.6, "3 in 5"]].map(([v, l]) => `<button type="button" data-pk="${v}" aria-pressed="${eg.park === v}">${l}</button>`).join("")}</div></div>
         <label class="eg-k">A robot that keeps scoring adds ${step("score", eg.score, 0, 40, "points")} points, theirs too<small class="eg-hint">A typical robot adds about this much in the time left: a median alliance scores 70 a match.</small></label>
       </div>
       <p class="eg-sr" aria-live="polite"></p><div class="eg-out"></div>
     </div>
   </div>
-  <div class="eg-rules"><div class="eg-rh"><b>Rules of thumb</b><button type="button" class="chipbtn eg-print">Print for the drive team</button></div><span>The first four come from running the planner over a few hundred setups with 0:30 and 0:15 left; the last two from what tracked matches show about steals.</span><ol>
-    <li><b>Last 15 seconds, park.</b> A robot without a Toggle job is worth 8 points parked, about twice what a typical robot scores in that time. In tracked matches parking netted less, about ${PARK ? sgn(PARK.points) : "+2"} a match, about the same as a late trip to their Toggle, but it's a near-sure gain where the trip is a long shot. The planner still picks parking in close matches when only 3 in 5 parking attempts get in.</li>
-    <li><b>Down 20 or more, go for Toggles.</b> Parking won't close that gap. Send robots at their most loaded quadrants, knowing a late trip takes the Toggle only about 1 time in ${TB[2] && TB[2].took ? Math.round(TB[2].trips / TB[2].took) : 8}. In Signature matches with a live score, alliances down 15 or more with a minute left that made two or more Toggle trips came back 49% of the time, against 31% for those that made one or none (118 alliances).</li>
-    <li><b>Ahead, don't gamble.</b> Park and keep scoring. A flip attempt pulls a robot away for a small chance at points you don't need. Up 20 or more against a team that will come for your Toggles, guard the one over the most yellows: a robot near its own Toggle late cut how often it was lost, when the other alliance came, from ${GD.open_threat ? pct(GD.open_threat.lost) : "22%"} to ${GD.guarded_threat ? pct(GD.guarded_threat.lost) : "12%"}.</li>
+  <div class="eg-rules"><div class="eg-rh"><b>Rules of thumb</b><button type="button" class="chipbtn eg-print">Print for the drive team</button></div><span>Drawn from the planner run over a few hundred setups with 0:30 and 0:15 left, and from what tracked matches show about steals.</span><ol>
+    <li><b>Fight for Toggles first, park in the last few seconds.</b> A Toggle decides every yellow half in its quadrant, so one over five yellow halves swings 100 points, far more than parking's 8. Parking only needs the last 5 to 2 seconds: whichever robot isn't on a Toggle (or can get clear of one) drives into the Midfield then. In tracked matches ending parked netted about ${PARK ? sgn(PARK.points) : "+2"} a match: small, but nearly free if it comes at the very end.</li>
+    <li><b>Behind against a team that fights back, go for Toggles, then park.</b> Down 10 or more against a team that will answer, the planner sends both robots at their most loaded quadrants and parks them after, knowing a late trip takes the Toggle only about 1 time in ${TB[2] && TB[2].took ? Math.round(TB[2].trips / TB[2].took) : 8}. In Signature matches with a live score, alliances down 15 or more with a minute left that made two or more Toggle trips came back 49% of the time, against 31% for those that made one or none (118 alliances).</li>
+    <li><b>Ahead, don't gamble.</b> Keep scoring, then park at the end. A flip attempt pulls a robot away for a small chance at points you don't need. Up 20 or more against a team that will come for your Toggles, guard the one over the most yellows: a robot near its own Toggle late cut how often it was lost, when the other alliance came, from ${GD.open_threat ? pct(GD.open_threat.lost) : "22%"} to ${GD.guarded_threat ? pct(GD.guarded_threat.lost) : "12%"}.</li>
     <li><b>Count the Midfield before the buzzer.</b> Two of theirs against one of yours hands them the Center Goal's yellows. A tie gives them to nobody.</li>
     <li><b>Watch your Toggles from 0:25.</b> A Toggle stolen in the last 20 seconds came back only ${RT[2] && RT[2].back != null ? pct(RT[2].back) : "10%"} of the time, against ${RT[0] && RT[0].back != null ? pct(RT[0].back) : "62%"} earlier. A robot scoring near them makes a late steal harder, and once one is taken there's rarely time to win it back.</li>
     <li><b>Last 3 seconds, hands off.</b> A Toggle a robot is touching at the buzzer counts for nobody, yours included.</li>
   </ol></div>
-  <p class="cap">Success rates come from every tracked trip at this point in a match, good robots and bad, so treat them as a floor for a robot built to flip. Parking works as often as you set it to, for both sides; pushing and crowding can keep a robot out. Every robot not on a job is assumed to keep scoring, on both sides, and the chances allow for the usual swing in the time left. The planner can't see defense or Pins, so it's a guide to what's at stake, not a promise.</p>
+  <p class="cap">Success rates come from every tracked trip at this point in a match, good robots and bad, so treat them as a floor for a robot built to flip. Parking works as often as you set it to, for both sides; pushing and crowding can keep a robot out. Every robot not on a job is assumed to keep scoring, on both sides; teams that play like most park about ${pct(PARK?.common ?? 0.15)} of the time; and the chances allow for the usual swing in the time left. The planner can't see defense or Pins, so it's a guide to what's at stake, not a promise.</p>
 </figure>`;
 function egRender() {
   const f = root.querySelector("#eg"); if (!f) return;

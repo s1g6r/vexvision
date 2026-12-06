@@ -3,6 +3,7 @@ import json, itertools, math, collections
 import pathlib, sys
 PARK_P = float(sys.argv[1]) if __name__ == '__main__' and len(sys.argv) > 1 else 1.0   # how often parking works, e.g. 0.6
 S = json.load(open(pathlib.Path(__file__).resolve().parents[2] / 'site2/data/strategy.json'))
+PARK_USUAL = next((h['common'] for h in S['habits'] if h['key']=='park'), 0.15)   # how often tracked robots end parked
 TB = S['trip_success']['by_time']; RT = S['retakes']
 def flip(left):
     b = TB[2 if left <= 25 else 1]; return (b['took']/b['trips'])*(b['held']/max(1,b['took']))
@@ -21,8 +22,10 @@ def moves(s, side):
     for k,(c,y) in s['q'].items():   # guarding a Toggle you have: a steal against it works about half as often
         home = OWN[k] if side=='us' else not OWN[k]
         if home and c==mine and y: out.append(('guard:'+k, 1.0, ('guard', k)))
-    out.append(('park', PARK_P, ('park', side)))
     return out
+def with_parks(jobs, free, side):   # parking is the last move: any robot not guarding can also park in the last seconds
+    can = free - sum(1 for m in jobs if m[2][0]=='guard')
+    return [tuple(jobs) + tuple(('park', PARK_P, ('park', side)) for _ in range(n)) for n in range(can+1)]
 G = S.get('guard') or {}
 GF = G['guarded_threat']['lost']/G['open_threat']['lost'] if G.get('guarded_threat') and G.get('open_threat') else 0.55
 def guarded(A, B):
@@ -31,10 +34,7 @@ def guarded(A, B):
 def combos(mv, free):
     res=[()]
     for n in range(1, free+1):
-        for c in itertools.combinations_with_replacement(range(len(mv)), n):
-            ms=[mv[i] for i in c]
-            if len([m for m in ms if m[0]!='park']) != len(set(m[0] for m in ms if m[0]!='park')): continue
-            res.append(tuple(ms))
+        res += list(itertools.combinations(mv, n))
     return res
 def apply(t, m):
     a=m[2]
@@ -52,19 +52,24 @@ def ev(s,P0,Q0):
             if mask>>i&1: pr*=m[1]; apply(t,m)
             else: pr*=1-m[1]
         if pr==0: continue
-        fin=s['margin']+val(t)-base+(fu-len(P))*s['score']-(ft-len(Q))*s['score']
+        late=max(0,1-5/s['left'])
+        def scoring(A, free):
+            jobs=[m for m in A if m[0]!='park']; parks=len(A)-len(jobs); idle=sum(1 for m in jobs if m[2][0]!='guard')
+            ps=max(0, parks-idle); return free-len(jobs)-ps+ps*late
+        fin=s['margin']+val(t)-base+scoring(P,fu)*s['score']-scoring(Q,ft)*s['score']
         win+=pr*Phi(fin/sd)
     return win
 def best(s, answer):
-    th=combos(moves(s,'them'), 2-s['them'])
+    th=[q for J in combos(moves(s,'them'), 2-s['them']) for q in with_parks(J, 2-s['them'], 'them')]
     out=[]
-    for P in combos(moves(s,'us'), 2-s['me']):
-        w=ev(s,P,()) if not answer else min(ev(s,P,Q) for Q in th)
+    for P in [p_ for J in combos(moves(s,'us'), 2-s['me']) for p_ in with_parks(J, 2-s['me'], 'us')]:
+        usual=tuple(('park', PARK_USUAL*PARK_P, ('park','them')) for _ in range(2-s['them']))
+        w=ev(s,P,usual) if not answer else min(min(ev(s,P,Q) for Q in th), ev(s,P,usual))
         out.append((w,P))
     out.sort(key=lambda x:-x[0]); return out[0]
 def kind(P):
-    ks=sorted(m[0].split(':')[0] for m in P)
-    return '+'.join(ks) if ks else 'score'
+    ks=sorted(m[0].split(':')[0] for m in P if m[0]!='park'); pk=sum(m[0]=='park' for m in P)
+    return ('+'.join(ks) if ks else 'score') + (f' then park x{pk}' if pk else '')
 tab=collections.defaultdict(collections.Counter)
 for left in (30,15):
   for answer in (False,True):
