@@ -382,8 +382,9 @@ function scoutBlock(id) {
   return `<div class="scout"><div class="scout-head"><b>Scouting</b><span>from ${nOn(R)} where we could tell which robot is ${esc(id)}</span></div>
     ${R.tags?.length ? `<div class="tags">${R.tags.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : ""}
     ${W.length ? `<ul class="watch-list">${W.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${fightLine(R)}
     <a class="btn solid report-btn" href="#report-${esc(id)}">Full scouting report</a>
-    <p class="scout-note small">The report has its autonomous routes, where it drives, which Goals it goes to and every match it's based on.</p></div>`;
+    <p class="scout-note small">The report has its autonomous routes, where it drives, which Goals it goes to, its Toggle fight and every match it's based on.</p></div>`;
 }
 function fieldLines(g, W) {
   g.strokeStyle = "rgba(239,233,221,.55)"; g.lineWidth = 1.5;
@@ -785,6 +786,13 @@ function busiestToggle(S) {
   if (!fav) return null;
   return /left/.test(fav[0]) ? { theirs: "left", yours: "right", goal: "its own left Alliance Goal" } : { theirs: "bottom", yours: "top", goal: "its own bottom Alliance Goal" };
 }
+/* one line for the team page: its usual Toggle role and how often it travels */
+function fightLine(R) {
+  const F = R?.sections?.fight; if (!F || F.n < 2) return "";
+  const r = F.roles || {}, top = Object.keys(ROLE_N).sort((a, b) => (r[b] || 0) - (r[a] || 0))[0];
+  const own = F.own_end || {}, ownN = (own.ours || 0) + (own.theirs || 0);
+  return `<div class="fight-line"><span><b>${ROLE_N[top]}</b> in ${r[top]} of ${F.n}</span><span><b>${F.trips.toFixed(1)}</b> trips a match to their Toggles</span>${ownN ? `<span>kept its own Toggles <b>${own.ours} of ${ownN}</b> times at the buzzer</span>` : ""}</div>`;
+}
 function fightTips(S) {
   const F = S.fight; if (!F) return [];
   const out = [], n = F.n, T = F.target || {}, tt = (T.far_top || 0) + (T.far_right || 0);
@@ -1045,7 +1053,7 @@ function route() {
   if (h.startsWith("team-")) { const id = h.slice(5).toUpperCase(); q.value = id; sugg.classList.remove("open"); showTeam(id); land($("#result")); }
 }
 {
-  window.VV = { togglePlan, UI, UI_SET, TRY, PHONE, UI_AREAS, ALT, $, esc, OFF, REP, TS, IDX, IDXM, NOREP, NOTES, TAKEN, T, frames, evList, ord, pct, bar, tlink, shortEv, evName, evDate, rank, nOn, thumb, watchSpr,
+  window.VV = { togglePlan, fightLine, UI, UI_SET, TRY, PHONE, UI_AREAS, ALT, $, esc, OFF, REP, TS, IDX, IDXM, NOREP, NOTES, TAKEN, T, frames, evList, ord, pct, bar, tlink, shortEv, evName, evDate, rank, nOn, thumb, watchSpr,
     teamRows, coverage, reportParts, matchList, sideLine, scoutBlock, officialBlock, noteBox, watchouts, teamCard, planBlock, jumpStrip, matchView, evMatches, pickTable, pickFit, mixScores, autonClash,
     showTeam, showReport, sentenceFor, lead, fromN, watchBtn, repAvg, GKEY, PICK_SORTS, fillEvents, pickMatch, where, statsLink, yt, ytAt, drawNew: () => drawNew(), loadReplay: (...a) => loadReplay(...a), rpThumb: (x) => thumb(TH?.map?.[x.id] ? x.id : x.video) };
   try { await import("./options.js"); } catch (e) { console.error(e); }

@@ -159,7 +159,7 @@ function scoutSummary(id) {
   const R = REP[id], st = TS[id];
   if (!st?.n || !R) return st ? `<p class="scout-note">We follow ${esc(id)}'s alliance in ${st.matches.length} match${st.matches.length === 1 ? "" : "es"}, but we can't yet tell which robot is ${esc(id)}.</p>` : "";
   const W = V.watchouts(R);
-  return `${R.tags?.length ? `<div class="tags">${R.tags.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : ""}${W.length ? `<ul class="watch-list">${W.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}`;
+  return `${R.tags?.length ? `<div class="tags">${R.tags.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : ""}${W.length ? `<ul class="watch-list">${W.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${V.fightLine(R)}`;
 }
 function usedList(P) { return `<details class="used"><summary>The ${P.n} match${P.n === 1 ? "" : "es"} used for scouting</summary><ul class="ml cards">${P.cards}</ul></details>`; }
 let tbState = null;
