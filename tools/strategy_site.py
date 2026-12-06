@@ -28,10 +28,10 @@ def main():
         d.append(rr[0] + rr[1] - rr[2] - rr[3]); y.append(m["rs"] - m["bs"])
     d, y = np.array(d), np.array(y)
     K = float(d @ y / (d @ d))
-    w = (y > 0) + 0.5 * (y == 0); k = 0.05
+    w = (y > 0) + 0.5 * (y == 0); kfit = 0.05
     for _ in range(60):
-        p = 1 / (1 + np.exp(-k * d)); k -= np.sum((w - p) * d) / -np.sum(p * (1 - p) * d * d)
-    exp_win = lambda dd: 1 / (1 + np.exp(-k * dd))
+        p = 1 / (1 + np.exp(-kfit * d)); kfit -= np.sum((w - p) * d) / -np.sum(p * (1 - p) * d * d)
+    exp_win = lambda dd: 1 / (1 + np.exp(-kfit * dd))
     fav = float(np.mean((np.sign(d) == np.sign(y))[d != 0]))
 
     def ctx(mid, al):
@@ -279,7 +279,26 @@ def main():
                 "secs": round(float(np.median(rb[k][2])), 1) if rb[k][2] else None} for k, _, _ in RB]
     sig = [p_ for p_ in plays if "Signature" in (p_["event"] or "") or "Spotlight" in (p_["event"] or "")][:6]
     loc = [p_ for p_ in plays if "Cornfield" in (p_["event"] or "") or "Great Lakes" in (p_["event"] or "")][:3]
-    out = {"retakes": retakes, "plays": sig + loc, "uneven": uneven_out, "risk": risk, "events": events, "trip_success": {"trips": rt, "took": tk, "held": hd, "by_time": win},
+    # ---- the Midfield count at the buzzer, from tracked robot positions (robot middles inside the taped square)
+    mids = {"more": [], "tie": [], "fewer": [], "none": []}
+    for f in glob.glob("site2/data/replays/*.json"):
+        R = json.load(open(f))
+        if not isinstance(R, dict) or not R.get("robots") or len(R["robots"]) != 4:
+            continue
+        end = (R.get("driver") or 15.0) + 105
+        cnt = {"red": 0, "blue": 0}
+        for rb in R["robots"]:
+            pts = [q for q in rb["path"] if q[0] <= end]
+            if pts and pts[-1][0] >= end - 3 and abs(pts[-1][1]) + abs(pts[-1][2]) <= 0.6096:
+                cnt[rb["alliance"]] += 1
+        for al, op in (("red", "blue"), ("blue", "red")):
+            c = ctx(R["id"], al)
+            if not c:
+                continue
+            key = "none" if cnt[al] + cnt[op] == 0 else "more" if cnt[al] > cnt[op] else "fewer" if cnt[al] < cnt[op] else "tie"
+            mids[key].append(c)
+    midfield = {k: grp(v) for k, v in mids.items()}
+    out = {"midfield": midfield, "retakes": retakes, "plays": sig + loc, "uneven": uneven_out, "risk": risk, "events": events, "trip_success": {"trips": rt, "took": tk, "held": hd, "by_time": win},
            "points_per_rating": round(K, 2), "favourite_wins": round(fav, 3), "official_matches": int(len(d)),
            "toggles": {"kept": grp(kept), "stolen": grp(stolen), "neutral": grp(neutral)},
            "steal_timing": [int(v) for v in h], "steals_last20": round(float(np.mean(np.array(steal_t) >= 100)), 3) if steal_t else None,

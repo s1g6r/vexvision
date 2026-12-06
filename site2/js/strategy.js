@@ -75,12 +75,27 @@ const buzzer = `<figure class="sw-chart">
 </figure>`;
 const tw = TS2?.by_time || [];
 const tripWin = tw.length ? `<figure class="sw-chart">
-  <figcaption><b>Most steals before 1:00 get taken back</b><span>Trips to a Toggle the camera could read, by when the trip started. Early trips take the Toggle most often, but only about a third of those steals last to the buzzer.</span></figcaption>
+  <figcaption><b>Most steals before 1:00 get taken back</b><span>Trips to a Toggle the camera could read, by when the trip started. Early trips take the Toggle most often, but only ${tw[0] && tw[0].took ? pct(tw[0].held / tw[0].took) : "about a third"} of those steals last to the buzzer.</span></figcaption>
   <div class="tw">${tw.map((x) => { const tk = x.took / Math.max(1, x.trips), hd = x.held / Math.max(1, x.trips); return `<div class="tw-col"><b class="tw-h">${esc(x.label)}</b>
     <div class="tw-big">${Math.round(hd * 100)}%<small>of trips took it and still had it at the buzzer</small></div>
     <div class="tw-bar" role="img" aria-label="${esc(x.label)}: ${Math.round(tk * 100)}% took it, ${Math.round(hd * 100)}% kept it to the buzzer"><i class="tk" style="width:${tk * 100}%"></i><i class="hd" style="width:${hd * 100}%"></i></div>
     <span class="role">${Math.round(tk * 100)}% took it · ${x.trips} trips</span></div>`; }).join("")}</div>
   <p class="cap">Light bar: took the Toggle. Gold: still had it at the buzzer. Late changes are partly hidden, because the camera only reads a Toggle after the robot moves off it.</p>
+</figure>` : "";
+const MF = S.midfield || {};
+const mrow = (k, label) => { const g = MF[k]; if (!g) return ""; return `<div class="bz-row"><span class="bz-k">${label}<small>${g.n} alliances</small></span>
+  <div class="bz-bar" role="img" aria-label="${label}: won ${pct(g.won)} when ratings expected ${pct(g.expected)}"><i style="width:${g.won * 100}%"></i><b style="left:${g.expected * 100}%"></b></div>
+  <span class="bz-n">${sgn(g.vs_rating)}<small>points vs rating</small></span></div>`; };
+const midFig = MF.more ? `<figure class="sw-chart">
+  <figcaption><b>Winning the Midfield count is worth about ${Math.round(MF.more.vs_rating)} points</b><span>Alliances by how many robots each side had in the Midfield at the buzzer, with how often they won (white mark: what ratings predicted) and their margin against what ratings predicted</span></figcaption>
+  ${mrow("more", "More than them")}${mrow("tie", "Same, at least one each")}${mrow("fewer", "Fewer than them")}
+  <p class="cap bz-foot">The rules make one extra robot worth 8 points plus the Center Goal's yellows, but tracked matches show much less. Part of the gap is the scoring a parked robot gives up; part may be counting, since this goes by robot middles and a robot on the tape can be miscounted. In ${pct((MF.none?.n || 0) / Math.max(1, (MF.none?.n || 0) + (MF.more?.n || 0) + (MF.tie?.n || 0) + (MF.fewer?.n || 0) / 1))} of alliance-matches nobody was in the Midfield at the buzzer.</p>
+</figure>` : "";
+const RT2 = (S.retakes || []).filter((b) => b.back != null);
+const retakeFig = RT2.length ? `<figure class="sw-chart">
+  <figcaption><b>Late steals stick</b><span>Once a Toggle changed hands in driver control, how often its alliance got it back before the buzzer, by time left when it was taken</span></figcaption>
+  <div class="rk">${RT2.map((b) => `<div class="rk-col"><span class="rk-v">${pct(b.back)}</span><i class="back" style="height:${b.back / Math.max(...RT2.map((x) => x.back)) * 100}%"></i><span class="rk-k">${esc(b.label)}</span><small>${b.n} steals${b.secs != null ? ` · back in ${Math.round(b.secs)} s` : ""}</small></div>`).join("")}</div>
+  <p class="cap">Back in: the median time to get it back, when it came back.</p>
 </figure>` : "";
 const H2 = S.habits.filter((h) => h.teams >= 100);
 const NOTE = { far_end: "still touching it at the buzzer makes it count for nobody", own_end: "usually means you're defending a Toggle under attack", guard: "a robot sitting there isn't scoring" };
@@ -300,7 +315,7 @@ function egRender() {
     ${!eg.answer && B.reply.length && B.worst.win < B.calm.win - 0.03 ? `<p class="eg-warn"><b>If they answer well,</b> their best reply is to ${esc(rep(B))}, which drops you to ${pw(B.worst.win)}. ${B.reply.some((x) => !x.park && !x.own) ? "That reply goes for your Toggles: a robot scoring near them makes it harder." : ""}</p>` : ""}`;
 }
 
-root.querySelector(".won-body").innerHTML = intro + endgame + `<div class="sw-grid">${timing}${buzzer}</div><div class="sw-grid">${riskFig}${tripWin.replace('class="sw-chart"', 'class="sw-chart tw-fig"')}</div>${habits}<div class="sw-grid">${setups}${uneven}</div><div class="sw-grid">${events.replace('class="sw-chart wide"', 'class="sw-chart"')}${mine}</div>${plays}`;
+root.querySelector(".won-body").innerHTML = intro + endgame + `<div class="sw-grid">${timing}${buzzer}</div><div class="sw-grid">${riskFig}${tripWin.replace('class="sw-chart"', 'class="sw-chart tw-fig"')}</div><div class="sw-grid">${retakeFig}${midFig}</div>${habits}<div class="sw-grid">${setups}${uneven}</div><div class="sw-grid">${events.replace('class="sw-chart wide"', 'class="sw-chart"')}${mine}</div>${plays}`;
 root.querySelector(".sw-find").addEventListener("submit", (e) => { e.preventDefault(); const id = root.querySelector("#sw-q").value.trim().toUpperCase(); if (id) compare(id); });
 let me = "2360A"; try { me = localStorage.getItem("vv-me") || me; } catch {}
 window.addEventListener("vv-compare", (e) => { root.querySelector("#sw-q").value = e.detail; compare(e.detail); });

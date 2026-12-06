@@ -1,4 +1,30 @@
 {
+ "midfield": {
+  "more": {
+   "n": 391,
+   "won": 0.535,
+   "expected": 0.507,
+   "vs_rating": 3.4
+  },
+  "tie": {
+   "n": 196,
+   "won": 0.495,
+   "expected": 0.5,
+   "vs_rating": -0.0
+  },
+  "fewer": {
+   "n": 391,
+   "won": 0.458,
+   "expected": 0.493,
+   "vs_rating": -3.4
+  },
+  "none": {
+   "n": 746,
+   "won": 0.493,
+   "expected": 0.5,
+   "vs_rating": -0.0
+  }
+ },
  "retakes": [
   {
    "label": "More than 0:45 left",
@@ -579,19 +605,19 @@
   "kept": {
    "n": 289,
    "won": 0.578,
-   "expected": 0.595,
+   "expected": 0.553,
    "vs_rating": 8.3
   },
   "stolen": {
    "n": 146,
    "won": 0.308,
-   "expected": 0.396,
+   "expected": 0.428,
    "vs_rating": -20.1
   },
   "neutral": {
    "n": 59,
    "won": 0.407,
-   "expected": 0.47,
+   "expected": 0.491,
    "vs_rating": -5.1
   }
  },
