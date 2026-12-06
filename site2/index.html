@@ -133,6 +133,10 @@ p{margin:0}.mute{color:var(--mute)}
 .pin.blue b{background:var(--blue);color:#fff}.pin.blue::after{background:var(--blue)}
 .rp-wrap{position:relative}.rp-top{position:absolute;z-index:2;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .rp-clock b{font-weight:600;color:var(--ink);margin-right:4px}
+.rp-mid{position:absolute;left:14px;bottom:14px;z-index:2;display:grid;grid-template-columns:auto auto;gap:2px 10px;padding:9px 12px;border-radius:14px;background:rgba(12,11,10,.72);backdrop-filter:blur(8px);border:1px solid var(--line);font-size:12.5px;max-width:min(46%,260px);transition:border-color .3s}
+.rp-mid b{grid-column:1/-1;font-weight:600;font-size:12px;color:var(--mute)}.rp-mid .r{color:#ff8a90;font-weight:600}.rp-mid .b{color:#8fb2ff;font-weight:600}.rp-mid em{grid-column:1/-1;font-style:normal;color:#c9c2b5}
+.rp-mid.end{border-color:rgba(242,194,48,.5)}.rp-mid.end.red{border-color:rgba(239,59,69,.7)}.rp-mid.end.blue{border-color:rgba(76,134,255,.75)}
+.rp-wrap.real .rp-mid{visibility:hidden}
 .rp-pip{position:absolute;right:14px;bottom:14px;width:min(30%,320px);margin:0;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 20px 40px -12px rgba(0,0,0,.8);background:#000}
 .rp-yt{position:absolute;inset:0;z-index:6;background:#000}.rp-yt iframe{display:block;width:100%;height:100%;border:0}
 .rp-wrap.real .rp-top,.rp-wrap.real .rp-pip,.rp-wrap.real .rp-labels{visibility:hidden}
@@ -587,6 +591,7 @@ a{color:#111}
       <canvas aria-label="The match replayed on a 3D field"></canvas>
       <div class="rp-labels"></div>
       <div class="rp-yt" hidden></div>
+      <div class="rp-mid" aria-hidden="true" title="Counted from the middle of each robot, so a robot sitting on the tape can be counted differently from how a referee would."></div>
       <figure class="rp-pip"><div class="rp-still" role="img" aria-label="The broadcast at this moment"></div><div class="rp-pipmarks"></div><figcaption>The broadcast</figcaption></figure>
     </div>
     </div>

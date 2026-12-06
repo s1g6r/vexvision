@@ -154,6 +154,16 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
     const changes = ser.filter(([tt, c], i) => i && (c === "red" || c === "blue") && ser[i - 1][1] !== c).map(([tt, c]) => [tt, c]);
     return { m, changes };
   });
+  // the Midfield: who has more robots in it decides the Center Goal's yellows at the buzzer
+  const MID = 0.6096, inMid = (p) => Math.abs(p[1]) + Math.abs(p[2]) <= MID;
+  const midMesh = (() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array([MID, 0.007, 0, 0, 0.007, -MID, -MID, 0.007, 0, MID, 0.007, 0, -MID, 0.007, 0, 0, 0.007, MID]), 3));
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+    m.renderOrder = 1; F.world.add(m); return m;
+  })();
+  const midEl = $(".rp-mid");
+  let midKey = "";
   const togAt = (ser, t) => { let c = null; for (const [tt, cc] of ser) { if (tt <= t) c = cc; else break; } return c; };
 
   // labels
@@ -285,6 +295,20 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
       cards[i].querySelector(".d").textContent = `${Math.round(dist[i][j] * 3.28084)} ft driven`;
     });
     drawTrails(t);
+    if (midEl) {
+      const cnt = { red: 0, blue: 0 };
+      robots.forEach((r) => { if (inMid(sample(r.path, t))) cnt[r.side]++; });
+      const lead = cnt.red > cnt.blue ? "red" : cnt.blue > cnt.red ? "blue" : null;
+      const endg = t >= DRV + 95, over = t >= DRV + 105 - 0.05;
+      midMesh.material.opacity = t >= DRV + 80 && lead ? (endg ? 0.2 : 0.1) : 0;
+      if (lead) midMesh.material.color.setHex(COLS[lead]);
+      const key = `${cnt.red}${cnt.blue}${endg}${over}`;
+      if (key !== midKey) {
+        midKey = key;
+        midEl.className = `rp-mid${endg ? " end" : ""}${lead ? " " + lead : ""}`;
+        midEl.innerHTML = `<b>${over ? "Midfield at the buzzer" : endg ? "Midfield, Endgame" : "Midfield now"}</b><span class="r">Red ${cnt.red}</span><span class="b">Blue ${cnt.blue}</span><em>${lead ? `Center Goal yellows: ${lead === "red" ? "Red" : "Blue"}` : cnt.red ? "A tie: Center Goal yellows count for nobody" : "Empty: Center Goal yellows count for nobody"}</em>`;
+      }
+    }
     heatA += ((heatOn ? 1 : 0) - heatA) * Math.min(1, dt * 6); heat.material.opacity = heatA;
     flashes.forEach(({ e, m }) => { const a = t - e.t; m.material.opacity = a >= 0 && a < 1.2 ? 1 - a / 1.2 : 0; m.scale.setScalar(1 + Math.max(0, a) * 1.6); });
     const flipping = new Set();
