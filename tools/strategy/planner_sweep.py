@@ -1,5 +1,7 @@
+"""The last-seconds planner (site2/js/strategy.js) in Python, swept over setups to find rules of thumb."""
 import json, itertools, math, collections
-S = json.load(open('/home/claude/vexvision/site2/data/strategy.json'))
+import pathlib
+S = json.load(open(pathlib.Path(__file__).resolve().parents[2] / 'site2/data/strategy.json'))
 TB = S['trip_success']['by_time']; RT = S['retakes']
 def flip(left):
     b = TB[2 if left <= 25 else 1]; return (b['took']/b['trips'])*(b['held']/max(1,b['took']))
