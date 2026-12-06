@@ -165,11 +165,16 @@ def main():
 
     fights = [r["sections"].get("fight") or {} for r in rep.values()]
     rt = sum(f.get("readable_trips", 0) for f in fights); tk = sum(f.get("took", 0) for f in fights); hd = sum(f.get("held", 0) for f in fights)
-    win = []
-    for lo, hi, label in ((15, 60, "Before 1:00"), (60, 95, "1:00 to 1:35"), (95, 121, "Last 25 seconds")):
-        xs = [x for r in rep.values() for m in r["matches"] for x in (m.get("steals") or []) if lo <= x[0] < hi]
-        took = sum(x[2] for x in xs); held = sum(x[3] for x in xs)
-        win.append({"label": label, "trips": len(xs), "took": took, "held": held})
+    LOCAL = ("Cornfield", "Great Lakes")
+    is_local = lambda ev: any(x in (ev or "") for x in LOCAL)
+    def by_time(keep):
+        out_ = []
+        for lo, hi, label in ((15, 60, "Before 1:00"), (60, 95, "1:00 to 1:35"), (95, 121, "Last 25 seconds")):
+            xs = [x for r in rep.values() for m in r["matches"] if keep(m.get("event")) for x in (m.get("steals") or []) if lo <= x[0] < hi]
+            out_.append({"label": label, "trips": len(xs), "took": sum(x[2] for x in xs), "held": sum(x[3] for x in xs)})
+        return out_
+    win = by_time(lambda ev: True)
+    win_level = {"local": by_time(is_local), "signature": by_time(lambda ev: not is_local(ev))}
     # ---- how likely you are to lose a Toggle, from how often the two opponents usually go for Toggles
     fightp = {t: r["sections"].get("fight") or {} for t, r in rep.items()}
     risk_rows, seen = [], set()
@@ -257,6 +262,7 @@ def main():
     # ---- once a Toggle changes hands, how often does it come back before the buzzer, by time left
     RB = [("More than 0:45 left", 45, 999), ("0:45 to 0:20 left", 20, 45), ("Last 20 seconds", 0, 20)]
     rb = {k: [0, 0, []] for k, _, _ in RB}
+    rbl = {lv: {k: [0, 0] for k, _, _ in RB} for lv in ("local", "signature")}
     for f in glob.glob("site2/data/replays/*.json"):
         R = json.load(open(f))
         if not isinstance(R, dict) or not R.get("toggles"):
@@ -270,11 +276,13 @@ def main():
                     continue
                 left = drv + 105 - t
                 back = next((tt for tt, cc in ss[k + 1:] if cc == pc), None)
+                lv = "local" if is_local(R.get("event")) else "signature"
                 for name, lo, hi in RB:
                     if lo <= left < hi:
-                        rb[name][0] += 1
+                        rb[name][0] += 1; rbl[lv][name][0] += 1
                         if back is not None:
-                            rb[name][1] += 1; rb[name][2].append(back - t)
+                            rb[name][1] += 1; rb[name][2].append(back - t); rbl[lv][name][1] += 1
+    retakes_level = {lv: [{"label": k, "n": v[k][0], "back": round(v[k][1] / v[k][0], 3) if v[k][0] else None} for k, _, _ in RB] for lv, v in rbl.items()}
     retakes = [{"label": k, "n": rb[k][0], "back": round(rb[k][1] / rb[k][0], 3) if rb[k][0] else None,
                 "secs": round(float(np.median(rb[k][2])), 1) if rb[k][2] else None} for k, _, _ in RB]
     sig = [p_ for p_ in plays if "Signature" in (p_["event"] or "") or "Spotlight" in (p_["event"] or "")][:6]
@@ -298,7 +306,7 @@ def main():
             key = "none" if cnt[al] + cnt[op] == 0 else "more" if cnt[al] > cnt[op] else "fewer" if cnt[al] < cnt[op] else "tie"
             mids[key].append(c)
     midfield = {k: grp(v) for k, v in mids.items()}
-    out = {"midfield": midfield, "retakes": retakes, "plays": sig + loc, "uneven": uneven_out, "risk": risk, "events": events, "trip_success": {"trips": rt, "took": tk, "held": hd, "by_time": win},
+    out = {"midfield": midfield, "retakes": retakes, "plays": sig + loc, "uneven": uneven_out, "risk": risk, "events": events, "trip_success": {"trips": rt, "took": tk, "held": hd, "by_time": win, "by_level": win_level}, "retakes_level": retakes_level,
            "points_per_rating": round(K, 2), "favourite_wins": round(fav, 3), "official_matches": int(len(d)),
            "toggles": {"kept": grp(kept), "stolen": grp(stolen), "neutral": grp(neutral)},
            "steal_timing": [int(v) for v in h], "steals_last20": round(float(np.mean(np.array(steal_t) >= 100)), 3) if steal_t else None,

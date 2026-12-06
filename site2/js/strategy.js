@@ -178,12 +178,13 @@ function compare(id) {
 const EQ = [["far", "Their bottom Toggle", "far wall", false], ["mine_l", "Your left Toggle", "left wall", true], ["far_r", "Their left Toggle", "right wall", false], ["mine_b", "Your bottom Toggle", "near wall", true]];
 const PPS = 70 / 2 / 120;   // a median alliance scores about 70 a match, two robots, 120 seconds
 const egRate = (left) => Math.round(left * PPS);
-const eg = { answer: false, margin: -6, left: 30, score: egRate(30), cy: 2, me: 0, them: 0, q: { far: ["theirs", 3], mine_l: ["yours", 2], far_r: ["theirs", 2], mine_b: ["yours", 3] } };
+const eg = { level: S.trip_success?.by_level ? "local" : "all", answer: false, margin: -6, left: 30, score: egRate(30), cy: 2, me: 0, them: 0, q: { far: ["theirs", 3], mine_l: ["yours", 2], far_r: ["theirs", 2], mine_b: ["yours", 3] } };
 const TB = S.trip_success?.by_time || [];
 const RT = S.retakes || [];
+const TBL = { all: TB, ...(S.trip_success?.by_level || {}) }, RTL = { all: RT, ...(S.retakes_level || {}) };
 const rate = {
-  flip: (left) => { const b = TB[left <= 25 ? 2 : 1]; return b && b.trips ? { p: (b.took / b.trips) * (b.held / Math.max(1, b.took)), took: b.took / b.trips, held: b.held / Math.max(1, b.took), n: b.trips } : null; },
-  back: (left) => { const b = RT[left > 45 ? 0 : left > 20 ? 1 : 2]; return b && b.back != null ? { p: b.back, n: b.n } : null; },
+  flip: (left) => { const b = (TBL[eg.level] || TB)[left <= 25 ? 2 : 1]; return b && b.trips ? { p: (b.took / b.trips) * (b.held / Math.max(1, b.took)), took: b.took / b.trips, held: b.held / Math.max(1, b.took), n: b.trips } : null; },
+  back: (left) => { const b = (RTL[eg.level] || RT)[left > 45 ? 0 : left > 20 ? 1 : 2]; return b && b.back != null ? { p: b.back, n: b.n } : null; },
 };
 const egVal = (s) => Object.values(s.q).reduce((a, [c, y]) => a + 10 * y * (c === "yours" ? 1 : c === "theirs" ? -1 : 0), 0) + 10 * s.cy * Math.sign(s.me - s.them) + 8 * (s.me - s.them);
 const PARK = (S.habits || []).find((h) => h.key === "park");
@@ -279,6 +280,7 @@ const endgame = `<figure class="sw-chart wide eg" id="eg">
       <div class="eg-knobs">
         <label class="eg-k">Score now<span class="eg-mrg"><input type="range" min="-60" max="60" step="2" value="${eg.margin}" aria-label="Your score minus theirs"><output></output></span></label>
         <div class="eg-k">Time left<div class="seg eg-time" role="group" aria-label="Time left">${[45, 30, 15].map((v) => `<button type="button" data-t="${v}" aria-pressed="${v === eg.left}">0:${v}</button>`).join("")}</div></div>
+        ${S.trip_success?.by_level ? `<div class="eg-k">Rates from<div class="seg eg-lvl" role="group" aria-label="Which events the success rates come from"><button type="button" data-l="local" aria-pressed="true">Local events</button><button type="button" data-l="signature" aria-pressed="false">Signature events</button><button type="button" data-l="all" aria-pressed="false">All</button></div></div>` : ""}
         <div class="eg-k">The other alliance<div class="seg eg-ans" role="group" aria-label="What the other alliance does"><button type="button" data-a="0" aria-pressed="true">Keeps scoring</button><button type="button" data-a="1" aria-pressed="false">Answers with its best move</button></div></div>
         <label class="eg-k">A robot that keeps scoring adds ${step("score", eg.score, 0, 40, "points")} points, theirs too<small class="eg-hint">A typical robot adds about this much in the time left: a median alliance scores 70 a match.</small></label>
       </div>
@@ -311,7 +313,7 @@ function egRender() {
   f.querySelector(".eg-sr").textContent = free ? `Best: ${planName(B)}, ahead ${pw(B.win)} of the time.` : "Both your robots are parked.";
   f.querySelector(".eg-out").innerHTML = `<p class="eg-head">${free ? `Best: <b>${esc(planName(B))}</b>` : "Both your robots are parked"}</p>
     <ol class="eg-plans">${top.map((p) => `<li class="${p === B ? "best" : ""}"><span class="eg-pn">${esc(planName(p))}</span><span class="eg-bar"><i style="width:${Math.round(p.win * 100)}%"></i></span><span class="eg-pw">${pw(p.win)}<small>ahead</small></span><span class="eg-pm">${p.ch.some((x) => x.p < 1) || (eg.answer && p.reply.length) ? `Ends about ${signed(p.best)} if it all works, ${signed(p.exp)} on average` : `Ends about ${signed(p.best)}`}${eg.answer && p.reply.length ? `. Their best reply: ${esc(rep(p))}` : ""}</span></li>`).join("")}</ol>
-    <p class="eg-note">${fr ? `At this point, a trip to the other alliance's Toggle took it ${pct(fr.took)} of the time and ${pct(fr.held)} of those held to the buzzer (${fr.n} trips). ` : ""}${bk ? `A stolen Toggle came back ${pct(bk.p)} of the time from here (${bk.n} steals).` : ""}${B.ch.some((x) => x.park) && PARK ? ` In tracked matches, ending parked was worth only about ${sgn(PARK.points)} points on average, so check the setup: parking pays most when the Center Goal holds yellows and the robot count can flip.` : ""}</p>
+    <p class="eg-note">${fr ? `At this point${eg.level === "local" ? " at local events" : eg.level === "signature" ? " at Signature events" : ""}, a trip to the other alliance's Toggle took it ${pct(fr.took)} of the time and ${pct(fr.held)} of those held to the buzzer (${fr.n} trips). ` : ""}${bk ? `A stolen Toggle came back ${pct(bk.p)} of the time from here (${bk.n} steals).` : ""}${B.ch.some((x) => x.park) && PARK ? ` In tracked matches, ending parked was worth only about ${sgn(PARK.points)} points on average, so check the setup: parking pays most when the Center Goal holds yellows and the robot count can flip.` : ""}</p>
     ${!eg.answer && B.reply.length && B.worst.win < B.calm.win - 0.03 ? `<p class="eg-warn"><b>If they answer well,</b> their best reply is to ${esc(rep(B))}, which drops you to ${pw(B.worst.win)}. ${B.reply.some((x) => !x.park && !x.own) ? "That reply goes for your Toggles: a robot scoring near them makes it harder." : ""}</p>` : ""}`;
 }
 
@@ -419,6 +421,7 @@ draw(reduced ? 7.5 : 0);
   f.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.q) { eg.q[b.dataset.q][0] = b.dataset.v; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
+    else if (b.dataset.l) { eg.level = b.dataset.l; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
     else if (b.dataset.a) { eg.answer = b.dataset.a === "1"; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
     else if (b.dataset.t) { eg.left = +b.dataset.t; eg.score = egRate(eg.left); f.querySelector('.eg-step[data-k="score"] output').textContent = eg.score; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
     else if (b.closest(".eg-step")) {
