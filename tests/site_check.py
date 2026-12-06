@@ -58,6 +58,19 @@ async def main():
                     problems.append(f"{screen} {name}: page is {st['sw']} px wide on a {st['w']} px screen")
                 if name == "home" and not (st["find"] if mobile else st["strip"] > 10):
                     problems.append(f"{screen} home: the replay picker is missing")
+                # the Toggle fight features: How it's won on the home page, a report's section, a match's Toggle plan
+                if name == "home":
+                    await pg.evaluate("document.getElementById('won')?.scrollIntoView()")
+                    try:
+                        await pg.wait_for_function("document.querySelectorAll('#won .sw-chart').length >= 5 && !!document.querySelector('#won .sw-field')", timeout=20000)
+                    except Exception:
+                        problems.append(f"{screen} home: How it's won didn't load")
+                    sw = await pg.evaluate("document.documentElement.scrollWidth")
+                    if sw > st["w"] + 1:
+                        problems.append(f"{screen} home: How it's won makes the page {sw} px wide")
+                want = {"report": ".fight-sec", "event prep": ".tp"}.get(name)
+                if want and not await pg.query_selector(want):
+                    problems.append(f"{screen} {name}: {want} (Toggle fight) is missing")
                 problems.extend(f"{screen} {name}: {e[:200]}" for e in errs)
                 print(f"  {screen} {name}: {'ok' if not errs else f'{len(errs)} errors'}")
                 await pg.close()
