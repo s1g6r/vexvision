@@ -1,0 +1,155 @@
+// "How matches are won": the Toggle swing, explained with an animated example and backed by the league numbers
+// in data/strategy.json (tools/strategy_site.py). Loaded when the section comes near the screen.
+const V = window.VV;
+const { $, esc } = V;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const S = await fetch("data/strategy.json").then((r) => r.json());
+const root = $("#won");
+const pct = (v) => `${Math.round(v * 100)}%`;
+const sgn = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}`;
+
+/* ---------- 1. the animated example: one late flip moves every yellow in a quadrant ---------- */
+// Field coordinates in mm (red's Alliance Goals bottom left), drawn 12 ft = 300 units.
+const X = (x) => 150 + x / 12.2, Y = (y) => 150 - y / 12.2;
+const PINS = [[-1200, -600], [-1200, 600]];          // red's left quadrant: its Alliance Goal and the neutral Goal next to it
+const TOG = [-1780, 0];
+const PATH = [[1100, 700], [700, 300], [150, -60], [-500, -150], [-1050, -60], [-1500, 0]];   // the blue raider's route
+const BACK = [-1180, 120];
+function along(p, k) { // point k in [0,1] along a polyline
+  const L = []; let tot = 0;
+  for (let i = 1; i < p.length; i++) { const d = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); L.push(d); tot += d; }
+  let r = k * tot;
+  for (let i = 1; i < p.length; i++) { if (r <= L[i - 1]) { const f = r / L[i - 1]; return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * f, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * f]; } r -= L[i - 1]; }
+  return p[p.length - 1];
+}
+const svg = `<svg class="sw-field" viewBox="0 0 300 300" role="img" aria-label="Example: a blue robot crosses in the last seconds and flips red's left Toggle, so every yellow half in that quadrant changes owner">
+  <defs><clipPath id="sw-clip"><rect x="0" y="0" width="300" height="300" rx="18"/></clipPath></defs>
+  <g clip-path="url(#sw-clip)">
+    <rect width="300" height="300" class="sw-floor"/>
+    <path class="sw-quad" d="M 0 0 L 150 150 L 0 300 Z"/>
+    <line x1="0" y1="0" x2="300" y2="300" class="sw-auto"/><line x1="300" y1="0" x2="0" y2="300" class="sw-diag"/>
+    <path d="M 150 100 L 200 150 L 150 200 L 100 150 Z" class="sw-mid"/>
+  </g>
+  ${PINS.map(([x, y], i) => `<g class="sw-goal" transform="translate(${X(x)} ${Y(y)})"><circle r="15" class="sw-base"/>
+    <g class="sw-stack">${[0, 1, 2].slice(0, i ? 1 : 2).map((j) => `<rect x="-8" y="${-18 - j * 12}" width="16" height="10" rx="4" class="sw-y"/>`).join("")}</g></g>`).join("")}
+  <circle cx="${X(600)}" cy="${Y(-1200)}" r="12" class="sw-base dim"/><circle cx="${X(-600)}" cy="${Y(-1200)}" r="12" class="sw-base red"/>
+  <circle cx="${X(600)}" cy="${Y(1200)}" r="12" class="sw-base blue"/><circle cx="${X(1200)}" cy="${Y(600)}" r="12" class="sw-base blue"/>
+  <rect class="sw-tog" x="${X(TOG[0]) - 3}" y="${Y(TOG[1]) - 27}" width="10" height="54" rx="5"/>
+  <rect class="sw-tog-o b" x="${X(1780) - 3}" y="${Y(0) - 27}" width="10" height="54" rx="5"/>
+  <rect class="sw-tog-o" x="${X(0) - 27}" y="${Y(-1780) - 3}" width="54" height="10" rx="5"/><rect class="sw-tog-o b" x="${X(0) - 27}" y="${Y(1780) - 7}" width="54" height="10" rx="5"/>
+  <g class="sw-bot"><rect x="-13" y="-13" width="26" height="26" rx="7"/><text y="4">B</text></g>
+  <g class="sw-ring" transform="translate(${X(TOG[0])} ${Y(TOG[1])})"><circle r="10"/></g>
+</svg>`;
+const intro = `<div class="sw">
+  <div class="sw-stage">${svg}
+    <div class="sw-hud"><span class="sw-clock">0:12</span><span class="sw-score"><b class="r">Red <i>94</i></b><b class="b">Blue <i>88</i></b></span></div>
+    <button type="button" class="chipbtn sw-play">${reduced ? "Play" : "Replay"}</button>
+  </div>
+  <div class="sw-copy">
+    <p class="sw-step" data-k="0">Red leads by 6 with twelve seconds left. Red's left Toggle shows red, so the three yellow halves in that quadrant count 10 each for red.</p>
+    <p class="sw-step" data-k="1">A blue robot that's been waiting crosses over.</p>
+    <p class="sw-step" data-k="2">It flips the Toggle. Those yellows are now blue's: 30 points leave red's score and land on blue's.</p>
+    <p class="sw-step" data-k="3">It backs off before the buzzer, because a Toggle a robot is touching counts for nobody. Blue wins by 54.</p>
+    <p class="cap">An illustration of the scoring rules, not a real match.</p>
+  </div>
+</div>`;
+
+/* ---------- 2. league numbers ---------- */
+const T = S.toggles, H = S.steal_timing, peak = Math.max(...H);
+const timing = `<figure class="sw-chart">
+  <figcaption><b>${pct(S.steals_last20)} of the steals that stuck came in the last 20 seconds</b><span>When the last change happened, for every Toggle that finished in the other alliance's colour</span></figcaption>
+  <div class="tm-bars" role="img" aria-label="Steals that stuck, by 10-second window of the match">${H.map((v, i) => `<div class="tm-col${i >= 10 ? " hot" : ""}${i === 0 ? " auto" : ""}"><span class="tm-v">${v}</span><i style="height:${(v / peak) * 100}%"></i><span class="tm-k">${i * 10}</span></div>`).join("")}</div>
+  <p class="cap">Seconds into the match. Driver control starts at 15 and the Endgame at 110.</p>
+</figure>`;
+const out = (k, label) => { const g = T[k]; if (!g) return ""; return `<div class="bz-row"><span class="bz-k">${label}<small>${g.n} Toggles</small></span>
+  <div class="bz-bar" role="img" aria-label="${label}: won ${pct(g.won)} when ratings expected ${pct(g.expected)}"><i style="width:${g.won * 100}%"></i><b style="left:${g.expected * 100}%"></b></div>
+  <span class="bz-n">${pct(g.won)}<small>expected ${pct(g.expected)}</small></span></div>`; };
+const buzzer = `<figure class="sw-chart">
+  <figcaption><b>Losing your Toggle at the buzzer costs about ${Math.round(T.kept.vs_rating - T.stolen.vs_rating)} points</b><span>How often the quadrant's own alliance won, with the white mark at what team ratings predicted</span></figcaption>
+  ${out("kept", "Kept it")}${out("neutral", "Left neutral")}${out("stolen", "Lost it")}
+</figure>`;
+const H2 = S.habits.filter((h) => h.teams >= 100);
+const maxAbs = Math.max(...H2.map((h) => Math.max(Math.abs(h.lo), Math.abs(h.hi))), 5);
+const habits = `<figure class="sw-chart wide">
+  <figcaption><b>What teams do, and what it's worth</b><span>Points per match beyond what ratings predicted, when a team does more of it than it usually does. The line is the 90% range; grey means the range crosses zero.</span></figcaption>
+  <div class="hb">${H2.map((h) => { const clear = h.lo > 0 ? "good" : h.hi < 0 ? "bad" : "flat";
+    const pos = (v) => 50 + (v / maxAbs) * 50;
+    return `<div class="hb-row ${clear}"><span class="hb-k">${esc(h.name)}<small>${h.how === "per match" ? `${h.common.toFixed(1)} ${h.how}` : `${pct(h.common)} ${h.how}`} on average</small></span>
+      <div class="hb-plot" role="img" aria-label="${esc(h.name)}: ${sgn(h.points)} points ${esc(h.unit)}"><span class="hb-zero"></span><span class="hb-rng" style="left:${pos(h.lo)}%;width:${pos(h.hi) - pos(h.lo)}%"></span><span class="hb-dot" style="left:${pos(h.points)}%"></span></div>
+      <span class="hb-n">${sgn(h.points)}<small>${esc(h.unit)}</small></span></div>`; }).join("")}</div>
+</figure>`;
+const maxS = Math.max(...S.setups.map((x) => Math.abs(x.vs_rating)));
+const setups = `<figure class="sw-chart">
+  <figcaption><b>Which alliance setups beat their ratings</b><span>Both robots tracked, each sorted by where it spent driver control</span></figcaption>
+  <div class="st">${S.setups.map((x) => `<div class="st-row"><span class="st-k">${esc(x.setup.replace(/^./, (c) => c.toUpperCase()))}<small>${x.n} alliances · won ${pct(x.won)}, expected ${pct(x.expected)}</small></span>
+    <div class="st-plot"><span class="st-zero"></span><i class="${x.vs_rating >= 0 ? "up" : "down"}" style="${x.vs_rating >= 0 ? `left:50%;width:${(x.vs_rating / maxS) * 50}%` : `right:50%;width:${(-x.vs_rating / maxS) * 50}%`}"></i></div>
+    <span class="st-n">${sgn(x.vs_rating)}</span></div>`).join("")}</div>
+  <p class="cap">Locker: a quarter of driver control at the other alliance's Toggles. Guard: 30% at its own. Raider: mostly on the far side. Scorer: the rest.</p>
+</figure>`;
+
+/* ---------- 3. for one team: its habits next to what pays ---------- */
+const mine = `<div class="sw-team"><form class="find sw-find" autocomplete="off"><label for="sw-q" hidden>Team</label><input id="sw-q" placeholder="Your team, like 2360A" spellcheck="false"><button class="btn solid" type="submit">Compare</button></form><div class="sw-me"></div></div>`;
+function compare(id) {
+  const R = V.REP[id], F = R?.sections?.fight, el = root.querySelector(".sw-me");
+  if (!F) { el.innerHTML = `<p class="scout-note">No tracked matches for ${esc(id)} yet.</p>`; return; }
+  const all = Object.values(V.REP).map((r) => r.sections?.fight).filter((f) => f && f.n >= 3);
+  const med = (f) => { const v = all.map(f).sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; };
+  const share = (o, k) => (o[k] || 0) / Math.max(1, Object.values(o).reduce((a, b) => a + b, 0));
+  const rows = [
+    ["Trips to their Toggles", F.trips, med((f) => f.trips), (v) => v.toFixed(1), "up", "a match"],
+    ["…in the last 25 seconds", F.late, med((f) => f.late), (v) => v.toFixed(1), "up", "a match"],
+    ["Time sitting on its own Toggles", F.guard_share, med((f) => f.guard_share), pct, "down", "of driver control"],
+    ["Ends the match on its own Toggle", share(F.ends || {}, "own_tog"), med((f) => share(f.ends || {}, "own_tog")), pct, "down", "of matches"],
+    ["Ends the match on their Toggle", share(F.ends || {}, "far_tog"), med((f) => share(f.ends || {}, "far_tog")), pct, "up", "of matches"],
+  ];
+  const verdict = (v, m, dir) => { const more = v > m * 1.15 + 0.01, less = v < m * 0.85 - 0.01; if (!more && !less) return ["about the same as most", "same"]; const good = dir === "up" ? more : less; return [`${more ? "more" : "less"} than most`, good ? "good" : "bad"]; };
+  el.innerHTML = `<h4 class="disp sw-me-h">${esc(id)} next to every tracked robot</h4><p class="scout-note">From ${V.nOn(R)}. The middle robot of ${all.length} with three or more tracked matches is the comparison.</p>
+    <div class="cmp">${rows.map(([k, v, m, f, dir, u]) => { const [w, cls] = verdict(v, m, dir); const mx = Math.max(v, m) * 1.25 || 1;
+      return `<div class="cmp-row ${cls}"><span class="cmp-k">${k}<small>${f(v)} ${u}; most robots ${f(m)} · ${w}</small></span><div class="cmp-bars"><i class="you" style="width:${(v / mx) * 100}%"></i><i class="mid" style="width:${(m / mx) * 100}%"></i></div></div>`; }).join("")}</div>
+    <p class="cap">Gold is ${esc(id)}, grey is the middle robot. Green and red mark where it does more or less of what pays.</p>
+    <a class="btn ghost" href="#report-${esc(id)}">${esc(id)}'s full Toggle fight</a>`;
+}
+
+root.querySelector(".won-body").innerHTML = intro + `<div class="sw-grid">${timing}${buzzer}</div>${habits}<div class="sw-grid">${setups}${mine}</div>`;
+root.querySelector(".sw-find").addEventListener("submit", (e) => { e.preventDefault(); const id = root.querySelector("#sw-q").value.trim().toUpperCase(); if (id) compare(id); });
+const me = localStorage.getItem("vv-me") || "2360A";
+root.querySelector("#sw-q").value = me; compare(me);
+
+/* ---------- the animation loop ---------- */
+const st = root.querySelector(".sw"), bot = st.querySelector(".sw-bot"), tog = st.querySelector(".sw-tog"), ring = st.querySelector(".sw-ring circle");
+const ys = [...st.querySelectorAll(".sw-y")], clock = st.querySelector(".sw-clock"), rs = st.querySelector(".sw-score .r i"), bs = st.querySelector(".sw-score .b i");
+const steps = [...st.querySelectorAll(".sw-step")];
+const DUR = 9;   // seconds per loop
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (t) => 1 - Math.pow(1 - t, 3);
+function draw(t) {   // t: seconds into the loop
+  const drive = ease(clamp((t - 1.2) / 2.6, 0, 1)), back = ease(clamp((t - 5.8) / 1.0, 0, 1));
+  let [x, y] = along(PATH, drive);
+  if (back > 0) { x += (BACK[0] - PATH[PATH.length - 1][0]) * back; y += (BACK[1] - PATH[PATH.length - 1][1]) * back; }
+  bot.setAttribute("transform", `translate(${X(x)} ${Y(y)})`);
+  const flip = clamp((t - 4.0) / 0.5, 0, 1);
+  tog.classList.toggle("flipped", flip >= 0.5);
+  tog.style.transform = `scaleX(${Math.abs(1 - 2 * flip)})`;
+  ring.style.opacity = flip > 0 && flip < 1 ? 1 : t > 4.5 && t < 5.4 ? 1 - (t - 4.5) / 0.9 : 0;
+  ring.setAttribute("r", 10 + Math.max(0, t - 4.5) * 40);
+  ys.forEach((el, i) => el.classList.toggle("blue", t > 4.6 + i * 0.25));
+  const moved = ys.filter((_, i) => t > 4.6 + i * 0.25).length;
+  rs.textContent = 94 - 10 * moved; bs.textContent = 88 + 10 * moved;
+  const left = t < 1.2 ? 12 : t > 6.8 ? 0 : Math.max(0, Math.ceil(12 - (t - 1.2) * (12 / 5.6)));
+  clock.textContent = `0:${String(left).padStart(2, "0")}`;
+  st.classList.toggle("final", t > 6.8); st.classList.toggle("flip", t > 4.6);
+  const k = t < 1.2 ? 0 : t < 4.0 ? 1 : t < 5.8 ? 2 : 3;
+  steps.forEach((p, i) => p.classList.toggle("on", i === k));
+}
+let t0 = null, playing = false, visible = false;
+function loop(now) {
+  if (!playing) return;
+  if (t0 == null) t0 = now;
+  const t = (now - t0) / 1000;
+  if (t > DUR) { if (reduced) { playing = false; draw(7.5); return; } t0 = now; }
+  if (visible) draw(Math.min(t, DUR));
+  requestAnimationFrame(loop);
+}
+const play = () => { t0 = null; if (!playing) { playing = true; requestAnimationFrame(loop); } };
+st.querySelector(".sw-play").addEventListener("click", play);
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !reduced && !playing) play(); }, { threshold: 0.3 }).observe(st);
+draw(reduced ? 7.5 : 0);

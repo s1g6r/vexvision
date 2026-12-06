@@ -1,0 +1,203 @@
+{
+ "points_per_rating": 1.28,
+ "favourite_wins": 0.729,
+ "official_matches": 878,
+ "toggles": {
+  "kept": {
+   "n": 296,
+   "won": 0.574,
+   "expected": 0.552,
+   "vs_rating": 7.7
+  },
+  "stolen": {
+   "n": 213,
+   "won": 0.39,
+   "expected": 0.457,
+   "vs_rating": -12.6
+  },
+  "neutral": {
+   "n": 66,
+   "won": 0.394,
+   "expected": 0.482,
+   "vs_rating": -4.6
+  }
+ },
+ "steal_timing": [
+  1,
+  2,
+  8,
+  8,
+  10,
+  11,
+  17,
+  25,
+  22,
+  16,
+  33,
+  34
+ ],
+ "steals_last20": 0.358,
+ "habits": [
+  {
+   "key": "trips",
+   "name": "Trips to the other alliance's Toggles",
+   "unit": "per trip",
+   "how": "per match",
+   "points": 1.2,
+   "lo": -0.2,
+   "hi": 2.7,
+   "common": 1.689,
+   "teams": 274
+  },
+  {
+   "key": "late",
+   "name": "Trips to their Toggles in the last 25 s",
+   "unit": "per trip",
+   "how": "per match",
+   "points": 2.2,
+   "lo": -0.8,
+   "hi": 5.2,
+   "common": 0.456,
+   "teams": 252
+  },
+  {
+   "key": "far_end",
+   "name": "Ending on their Toggle",
+   "unit": "ending there",
+   "how": "of matches",
+   "points": -3.8,
+   "lo": -10.3,
+   "hi": 2.5,
+   "common": 0.168,
+   "teams": 196
+  },
+  {
+   "key": "guard",
+   "name": "Time sitting on your own Toggles",
+   "unit": "per 10% of driver control",
+   "how": "of driver control",
+   "points": -1.4,
+   "lo": -2.4,
+   "hi": -0.5,
+   "common": 0.216,
+   "teams": 274
+  },
+  {
+   "key": "own_end",
+   "name": "Ending on your own Toggle",
+   "unit": "ending there",
+   "how": "of matches",
+   "points": -10.3,
+   "lo": -16.7,
+   "hi": -4.1,
+   "common": 0.19,
+   "teams": 206
+  },
+  {
+   "key": "park",
+   "name": "Parking in the Midfield",
+   "unit": "ending there",
+   "how": "of matches",
+   "points": 2.3,
+   "lo": -3.6,
+   "hi": 8.4,
+   "common": 0.151,
+   "teams": 178
+  },
+  {
+   "key": "own_goals",
+   "name": "Time at your own Alliance Goals",
+   "unit": "per 10% of driver control",
+   "how": "of driver control",
+   "points": -2.4,
+   "lo": -4.0,
+   "hi": -0.5,
+   "common": 0.12,
+   "teams": 272
+  },
+  {
+   "key": "other",
+   "name": "Time on the other side",
+   "unit": "per 10% of driver control",
+   "how": "of driver control",
+   "points": 0.6,
+   "lo": -0.2,
+   "hi": 1.4,
+   "common": 0.394,
+   "teams": 274
+  }
+ ],
+ "setups": [
+  {
+   "setup": "raider + raider",
+   "n": 30,
+   "won": 0.6,
+   "expected": 0.409,
+   "vs_rating": 18.7
+  },
+  {
+   "setup": "raider + scorer",
+   "n": 149,
+   "won": 0.503,
+   "expected": 0.51,
+   "vs_rating": 7.7
+  },
+  {
+   "setup": "locker + raider",
+   "n": 88,
+   "won": 0.545,
+   "expected": 0.472,
+   "vs_rating": 5.7
+  },
+  {
+   "setup": "locker + scorer",
+   "n": 213,
+   "won": 0.516,
+   "expected": 0.524,
+   "vs_rating": 3.8
+  },
+  {
+   "setup": "scorer + scorer",
+   "n": 89,
+   "won": 0.517,
+   "expected": 0.522,
+   "vs_rating": 3.6
+  },
+  {
+   "setup": "locker + locker",
+   "n": 53,
+   "won": 0.547,
+   "expected": 0.53,
+   "vs_rating": 2.8
+  },
+  {
+   "setup": "guard + raider",
+   "n": 114,
+   "won": 0.553,
+   "expected": 0.527,
+   "vs_rating": 2.8
+  },
+  {
+   "setup": "guard + scorer",
+   "n": 194,
+   "won": 0.474,
+   "expected": 0.518,
+   "vs_rating": -5.2
+  },
+  {
+   "setup": "guard + locker",
+   "n": 149,
+   "won": 0.436,
+   "expected": 0.499,
+   "vs_rating": -9.6
+  },
+  {
+   "setup": "guard + guard",
+   "n": 72,
+   "won": 0.458,
+   "expected": 0.481,
+   "vs_rating": -11.4
+  }
+ ],
+ "robot_matches": 2369
+}

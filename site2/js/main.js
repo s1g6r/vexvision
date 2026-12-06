@@ -1014,6 +1014,13 @@ function route() {
     teamRows, coverage, reportParts, matchList, sideLine, scoutBlock, officialBlock, noteBox, watchouts, teamCard, planBlock, jumpStrip, matchView, evMatches, pickTable, pickFit, mixScores, autonClash,
     showTeam, showReport, sentenceFor, lead, fromN, watchBtn, repAvg, GKEY, PICK_SORTS, fillEvents, pickMatch, where, statsLink, yt, ytAt, drawNew: () => drawNew(), loadReplay: (...a) => loadReplay(...a), rpThumb: (x) => thumb(TH?.map?.[x.id] ? x.id : x.video) };
   try { await import("./options.js"); } catch (e) { console.error(e); }
+  // "How it's won": loaded once the section comes near the screen (or straight away when linked to)
+  const wonEl = document.getElementById("won");
+  if (wonEl) {
+    const loadWon = () => import("./strategy.js").catch((e) => console.error(e));
+    if (location.hash === "#won") loadWon();
+    else { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); loadWon(); } }, { rootMargin: "600px" }); io.observe(wonEl); }
+  }
   alt("read")?.();
   fillEvents(); if (cornfield && !location.hash.startsWith("#event-")) $("#prep-ev").value = cornfield[0];
 }

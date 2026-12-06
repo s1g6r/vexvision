@@ -1,0 +1,149 @@
+"""League-wide strategy numbers for the site's "How Override is won" page (site2/data/strategy.json).
+
+Everything is judged against team strength: each match's margin minus what the season ratings predicted
+(1 rating point is worth about 1.33 points of margin, fitted on every official match). Sources:
+- site2/data/reports.json: each tracked robot-match (role, trips to the far Toggles, where it ended, ...)
+- site2/data/replays/*.json "toggles": Toggle colour through the match, on walls the camera reads reliably
+- site2/data/official.json: scores and ratings
+
+Usage: python -m tools.strategy_site
+"""
+import glob, json, os
+import numpy as np
+
+OUT = "site2/data/strategy.json"
+
+
+def main():
+    off = json.load(open("site2/data/official.json"))
+    rep = json.load(open("site2/data/reports.json"))
+    rate = {t: (v.get("season") or {}).get("rating") for t, v in off["teams"].items()}
+
+    # points per rating point and the win curve, from every official match with ratings
+    d, y = [], []
+    for m in off["matches"].values():
+        rr = [rate.get(t) for t in m["red"] + m["blue"]]
+        if m.get("rs") is None or None in rr or len(rr) != 4:
+            continue
+        d.append(rr[0] + rr[1] - rr[2] - rr[3]); y.append(m["rs"] - m["bs"])
+    d, y = np.array(d), np.array(y)
+    K = float(d @ y / (d @ d))
+    w = (y > 0) + 0.5 * (y == 0); k = 0.05
+    for _ in range(60):
+        p = 1 / (1 + np.exp(-k * d)); k -= np.sum((w - p) * d) / -np.sum(p * (1 - p) * d * d)
+    exp_win = lambda dd: 1 / (1 + np.exp(-k * dd))
+    fav = float(np.mean((np.sign(d) == np.sign(y))[d != 0]))
+
+    def ctx(mid, al):
+        o = off["matches"].get(mid)
+        if not o or o.get("rs") is None:
+            return None
+        op = "blue" if al == "red" else "red"
+        rr = [rate.get(t) for t in o[al] + o[op]]
+        if None in rr or len(rr) != 4:
+            return None
+        dd = rr[0] + rr[1] - rr[2] - rr[3]
+        mar = (o["rs"] - o["bs"]) * (1 if al == "red" else -1)
+        return dd, mar
+
+    # ---- Toggles at the buzzer, and when the last steal came
+    QC = {"N": "blue", "E": "blue", "S": "red", "W": "red"}
+    kept, stolen, neutral, steal_t = [], [], [], []
+    for f in glob.glob("site2/data/replays/*.json"):
+        R = json.load(open(f))
+        if not isinstance(R, dict) or not R.get("toggles"):
+            continue
+        drv = R.get("driver") or 15.0
+        for q, ser in R["toggles"].items():
+            ss = [(t, c) for t, c in ser if t <= drv + 105]
+            if not ss:
+                continue
+            own = QC[q]; e = ss[-1][1]
+            c = ctx(R["id"], own)
+            if e == own:
+                if c: kept.append(c)
+            elif e in ("red", "blue"):
+                if c: stolen.append(c)
+                if len(ss) >= 2:
+                    t = ss[-1][0]; steal_t.append(t if t <= 15 else 15 + (t - drv))
+            else:
+                if c: neutral.append(c)
+
+    def grp(xs):
+        if not xs:
+            return None
+        a = np.array(xs, float)
+        return {"n": len(a), "won": round(float(np.mean(a[:, 1] > 0)), 3), "expected": round(float(np.mean(exp_win(a[:, 0]))), 3),
+                "vs_rating": round(float(np.mean(a[:, 1] - K * a[:, 0])), 1)}
+    h, _ = np.histogram(steal_t, np.arange(0, 121, 10))
+
+    # ---- habits: how common each one is, and what it's worth (each team compared with itself)
+    rows = []
+    for team, r in rep.items():
+        for m in r["matches"]:
+            c = ctx(m["id"], m["alliance"])
+            if not c or "tog" not in m:
+                continue
+            rows.append({"team": team, "resid": c[1] - K * c[0], "mid": m["id"], "al": m["alliance"], "role": m.get("role"),
+                         "trips": len(m["raids"]), "late": sum(1 for x in m["raids"] if x[0] >= 95),
+                         "guard": (m["tog"]["own_bottom"] + m["tog"]["own_left"]) * 10,
+                         "far_end": float(m["end_at"] == "far_tog"), "own_end": float(m["end_at"] == "own_tog"),
+                         "park": float(m["end_at"] == "mid"), "other": m["other_side"] * 10, "center": m["goals"]["center"] * 10,
+                         "own_goals": m["goals"]["own"] * 10})
+    HAB = [("trips", "Trips to the other alliance's Toggles", "per trip", "per match"),
+           ("late", "Trips to their Toggles in the last 25 s", "per trip", "per match"),
+           ("far_end", "Ending on their Toggle", "ending there", "of matches"),
+           ("guard", "Time sitting on your own Toggles", "per 10% of driver control", "of driver control"),
+           ("own_end", "Ending on your own Toggle", "ending there", "of matches"),
+           ("park", "Parking in the Midfield", "ending there", "of matches"),
+           ("own_goals", "Time at your own Alliance Goals", "per 10% of driver control", "of driver control"),
+           ("other", "Time on the other side", "per 10% of driver control", "of driver control")]
+    rng = np.random.default_rng(3)
+    habits = []
+    for key, name, unit, how in HAB:
+        by = {}
+        for r_ in rows:
+            by.setdefault(r_["team"], []).append((r_[key], r_["resid"]))
+        teams = [t for t, v in by.items() if len(v) >= 4 and np.std([a for a, _ in v]) > 1e-9]
+
+        def est(ts):
+            X, Y = [], []
+            for t in ts:
+                v = np.array(by[t]); X += list(v[:, 0] - v[:, 0].mean()); Y += list(v[:, 1] - v[:, 1].mean())
+            X, Y = np.array(X), np.array(Y)
+            return float(X @ Y / (X @ X)) if X @ X > 0 else 0.0
+        b = est(teams)
+        bs = [est([teams[i] for i in rng.integers(0, len(teams), len(teams))]) for _ in range(300)]
+        lo, hi = np.percentile(bs, [5, 95])
+        vals = [r_[key] for r_ in rows]
+        common = float(np.mean(vals)) / (10 if key in ("guard", "other", "own_goals") else 1)
+        habits.append({"key": key, "name": name, "unit": unit, "how": how, "points": round(b, 1), "lo": round(float(lo), 1),
+                       "hi": round(float(hi), 1), "common": round(common, 3), "teams": len(teams)})
+
+    # ---- alliance setups: both robots of an alliance tracked
+    by_al = {}
+    for r_ in rows:
+        by_al.setdefault((r_["mid"], r_["al"]), []).append(r_)
+    setups = {}
+    for (mid, al), v in by_al.items():
+        if len(v) != 2 or not all(x["role"] for x in v):
+            continue
+        key = " + ".join(sorted(x["role"] for x in v))
+        c = ctx(mid, al)
+        setups.setdefault(key, []).append(c)
+    setup_out = sorted([{"setup": k, **grp(v)} for k, v in setups.items() if len(v) >= 15], key=lambda x: -x["vs_rating"])
+
+    out = {"points_per_rating": round(K, 2), "favourite_wins": round(fav, 3), "official_matches": int(len(d)),
+           "toggles": {"kept": grp(kept), "stolen": grp(stolen), "neutral": grp(neutral)},
+           "steal_timing": [int(v) for v in h], "steals_last20": round(float(np.mean(np.array(steal_t) >= 100)), 3) if steal_t else None,
+           "habits": habits, "setups": setup_out, "robot_matches": len(rows)}
+    json.dump(out, open(OUT, "w"), indent=1)
+    print(json.dumps({k: out[k] for k in ("toggles", "steal_timing", "steals_last20")}))
+    for x in habits:
+        print(x)
+    for x in setup_out:
+        print(x)
+
+
+if __name__ == "__main__":
+    main()
