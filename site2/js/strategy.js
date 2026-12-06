@@ -46,10 +46,11 @@ const intro = `<div class="sw">
     <button type="button" class="chipbtn sw-play">${reduced ? "Play" : "Replay"}</button>
   </div>
   <div class="sw-copy">
+    <div class="seg sw-mode" role="group" aria-label="Which example"><button type="button" data-m="steal" aria-pressed="true">A late steal</button><button type="button" data-m="touch" aria-pressed="false">Still touching at the buzzer</button></div>
     <p class="sw-step" data-k="0">Red leads by 6 with twelve seconds left. Red's left Toggle shows red, so the three yellow halves in that quadrant count 10 each for red.</p>
     <p class="sw-step" data-k="1">A blue robot that's been waiting crosses over.</p>
     <p class="sw-step" data-k="2">It flips the Toggle. Those yellows are now blue's: 30 points leave red's score and land on blue's.</p>
-    <p class="sw-step" data-k="3">It backs off before the buzzer, because a Toggle a robot is touching counts for nobody. Blue wins by 54.</p>
+    <p class="sw-step" data-k="3" data-steal="It backs off before the buzzer, because a Toggle a robot is touching counts for nobody. Blue wins by 54." data-touch="It's still pushing on the Toggle at the buzzer, so the Toggle counts as neutral and the yellows score for nobody. Red still loses its 30, but blue gains nothing: blue wins by 24 instead of 54. In a closer match, that's the match.">It backs off before the buzzer, because a Toggle a robot is touching counts for nobody. Blue wins by 54.</p>
     <p class="cap">An illustration of the scoring rules, not a real match.</p>
   </div>
 </div>`;
@@ -147,8 +148,10 @@ const ys = [...st.querySelectorAll(".sw-y")], clock = st.querySelector(".sw-cloc
 const steps = [...st.querySelectorAll(".sw-step")];
 const DUR = 9;   // seconds per loop
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (t) => 1 - Math.pow(1 - t, 3);
+let mode = "steal";
 function draw(t) {   // t: seconds into the loop
-  const drive = ease(clamp((t - 1.2) / 2.6, 0, 1)), back = ease(clamp((t - 5.8) / 1.0, 0, 1));
+  const touch = mode === "touch";
+  const drive = ease(clamp((t - 1.2) / 2.6, 0, 1)), back = touch ? 0 : ease(clamp((t - 5.8) / 1.0, 0, 1));
   let [x, y] = along(PATH, drive);
   if (back > 0) { x += (BACK[0] - PATH[PATH.length - 1][0]) * back; y += (BACK[1] - PATH[PATH.length - 1][1]) * back; }
   bot.setAttribute("transform", `translate(${X(x)} ${Y(y)})`);
@@ -157,9 +160,11 @@ function draw(t) {   // t: seconds into the loop
   tog.style.transform = `scaleX(${Math.abs(1 - 2 * flip)})`;
   ring.style.opacity = flip > 0 && flip < 1 ? 1 : t > 4.5 && t < 5.4 ? 1 - (t - 4.5) / 0.9 : 0;
   ring.setAttribute("r", 10 + Math.max(0, t - 4.5) * 40);
-  ys.forEach((el, i) => el.classList.toggle("blue", t > 4.6 + i * 0.25));
+  const dead = touch && t > 6.8;   // touched at the buzzer: the Toggle counts as neutral, its yellows for nobody
+  ys.forEach((el, i) => { el.classList.toggle("blue", !dead && t > 4.6 + i * 0.25); el.classList.toggle("none", dead); });
+  tog.classList.toggle("neutral", dead); st.classList.toggle("dead", dead);
   const moved = ys.filter((_, i) => t > 4.6 + i * 0.25).length;
-  rs.textContent = 94 - 10 * moved; bs.textContent = 88 + 10 * moved;
+  rs.textContent = 94 - 10 * moved; bs.textContent = dead ? 88 : 88 + 10 * moved;
   const left = t < 1.2 ? 12 : t > 6.8 ? 0 : Math.max(0, Math.ceil(12 - (t - 1.2) * (12 / 5.6)));
   clock.textContent = `0:${String(left).padStart(2, "0")}`;
   st.classList.toggle("final", t > 6.8); st.classList.toggle("flip", t > 4.6);
@@ -177,5 +182,11 @@ function loop(now) {
 }
 const play = () => { t0 = null; if (!playing) { playing = true; requestAnimationFrame(loop); } };
 st.querySelector(".sw-play").addEventListener("click", play);
+st.querySelectorAll(".sw-mode button").forEach((b) => b.addEventListener("click", () => {
+  mode = b.dataset.m;
+  st.querySelectorAll(".sw-mode button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  const last = st.querySelector('.sw-step[data-k="3"]'); last.textContent = last.dataset[mode];
+  if (reduced) draw(7.5); else play();
+}));
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !reduced && !playing) play(); }, { threshold: 0.3 }).observe(st);
 draw(reduced ? 7.5 : 0);
