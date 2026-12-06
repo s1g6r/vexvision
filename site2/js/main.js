@@ -602,7 +602,7 @@ function togglePlan(me, partner, op) {
   return `<div class="tp"><div class="tp-fig">${svg}<div class="tp-key"><span><i class="k-in"></i>They come for</span><span><i class="k-out"></i>You take</span></div></div>
     <div class="tp-body"><b class="pm-plan-h">Toggle plan</b>${band ? `<p class="tp-risk ${band.lost >= 0.4 ? "hi" : band.lost >= 0.28 ? "mid" : "lo"}"><b>${band.lost >= 0.4 ? "High" : band.lost >= 0.28 ? "Medium" : "Low"} risk to your Toggles.</b> These two make ${oppTrips.toFixed(1)} trips a match to the other alliance's Toggles between them; against opponents like that, ${Math.round(band.lost * 100)}% of Toggles were lost at the buzzer.</p>` : ""}<ol class="tp-steps">${steps.join("")}</ol>
     <div class="tp-time" aria-hidden="true"><span class="tt-a">Auton</span><span class="tt-s">Score</span><span class="tt-r">Raid</span><span class="tt-o">Off</span></div>
-    <p class="role">From these teams' tracked matches: trips are visits to the other alliance's Toggles. Your side is bottom left. <a class="tp-eg" href="#eg">Work out the last seconds in the planner</a>.</p></div></div>`;
+    <p class="role">From these teams' tracked matches: trips are visits to the other alliance's Toggles. Your side is bottom left. <a class="tp-eg" href="#won">Work out the last seconds in the planner under How it's won</a>.</p></div></div>`;
 }
 /* ---------- pick list ---------- */
 const PICK_SORTS = [["rating", "Rating"], ["avg", "Points"], ["skills", "Skills"], ["video", "Most on video"], ["tog", "Toggle trips"], ["fit", "Fits with you"], ["mix", "Your mix"]];
