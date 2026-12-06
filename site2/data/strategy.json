@@ -2,7 +2,27 @@
  "trip_success": {
   "trips": 796,
   "took": 145,
-  "held": 75
+  "held": 75,
+  "by_time": [
+   {
+    "label": "Before 1:00",
+    "trips": 270,
+    "took": 74,
+    "held": 26
+   },
+   {
+    "label": "1:00 to 1:35",
+    "trips": 298,
+    "took": 53,
+    "held": 35
+   },
+   {
+    "label": "Last 25 seconds",
+    "trips": 228,
+    "took": 18,
+    "held": 14
+   }
+  ]
  },
  "points_per_rating": 1.28,
  "favourite_wins": 0.729,

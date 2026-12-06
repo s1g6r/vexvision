@@ -135,7 +135,12 @@ def main():
 
     fights = [r["sections"].get("fight") or {} for r in rep.values()]
     rt = sum(f.get("readable_trips", 0) for f in fights); tk = sum(f.get("took", 0) for f in fights); hd = sum(f.get("held", 0) for f in fights)
-    out = {"trip_success": {"trips": rt, "took": tk, "held": hd},
+    win = []
+    for lo, hi, label in ((15, 60, "Before 1:00"), (60, 95, "1:00 to 1:35"), (95, 121, "Last 25 seconds")):
+        xs = [x for r in rep.values() for m in r["matches"] for x in (m.get("steals") or []) if lo <= x[0] < hi]
+        took = sum(x[2] for x in xs); held = sum(x[3] for x in xs)
+        win.append({"label": label, "trips": len(xs), "took": took, "held": held})
+    out = {"trip_success": {"trips": rt, "took": tk, "held": hd, "by_time": win},
            "points_per_rating": round(K, 2), "favourite_wins": round(fav, 3), "official_matches": int(len(d)),
            "toggles": {"kept": grp(kept), "stolen": grp(stolen), "neutral": grp(neutral)},
            "steal_timing": [int(v) for v in h], "steals_last20": round(float(np.mean(np.array(steal_t) >= 100)), 3) if steal_t else None,

@@ -70,6 +70,15 @@ const buzzer = `<figure class="sw-chart">
   ${out("kept", "Kept it")}${out("neutral", "Left neutral")}${out("stolen", "Lost it")}
   ${TS2 && TS2.trips ? `<p class="cap bz-foot">Taking one is harder than it looks: of ${TS2.trips} trips to a Toggle we could read, ${Math.round(TS2.took / TS2.trips * 100)}% took it, and ${Math.round(TS2.held / Math.max(1, TS2.took) * 100)}% of those steals were still standing at the buzzer.</p>` : ""}
 </figure>`;
+const tw = TS2?.by_time || [];
+const tripWin = tw.length ? `<figure class="sw-chart">
+  <figcaption><b>Most steals before 1:00 get taken back</b><span>Trips to a Toggle the camera could read, by when the trip started. Early trips take the Toggle most often, but only about a third of those steals last to the buzzer.</span></figcaption>
+  <div class="tw">${tw.map((x) => { const tk = x.took / Math.max(1, x.trips), hd = x.held / Math.max(1, x.trips); return `<div class="tw-col"><b class="tw-h">${esc(x.label)}</b>
+    <div class="tw-big">${Math.round(hd * 100)}%<small>of trips took it and still had it at the buzzer</small></div>
+    <div class="tw-bar" role="img" aria-label="${esc(x.label)}: ${Math.round(tk * 100)}% took it, ${Math.round(hd * 100)}% kept it to the buzzer"><i class="tk" style="width:${tk * 100}%"></i><i class="hd" style="width:${hd * 100}%"></i></div>
+    <span class="role">${Math.round(tk * 100)}% took it · ${x.trips} trips</span></div>`; }).join("")}</div>
+  <p class="cap">Light bar: took the Toggle. Gold: still had it at the buzzer. Late changes are partly hidden, because the camera only reads a Toggle after the robot moves off it.</p>
+</figure>` : "";
 const H2 = S.habits.filter((h) => h.teams >= 100);
 const maxAbs = Math.max(...H2.map((h) => Math.max(Math.abs(h.lo), Math.abs(h.hi))), 5);
 const habits = `<figure class="sw-chart wide">
@@ -112,7 +121,7 @@ function compare(id) {
     <a class="btn ghost" href="#report-${esc(id)}">${esc(id)}'s full Toggle fight</a>`;
 }
 
-root.querySelector(".won-body").innerHTML = intro + `<div class="sw-grid">${timing}${buzzer}</div>${habits}<div class="sw-grid">${setups}${mine}</div>`;
+root.querySelector(".won-body").innerHTML = intro + `<div class="sw-grid">${timing}${buzzer}</div>${tripWin}${habits}<div class="sw-grid">${setups}${mine}</div>`;
 root.querySelector(".sw-find").addEventListener("submit", (e) => { e.preventDefault(); const id = root.querySelector("#sw-q").value.trim().toUpperCase(); if (id) compare(id); });
 const me = localStorage.getItem("vv-me") || "2360A";
 root.querySelector("#sw-q").value = me; compare(me);
