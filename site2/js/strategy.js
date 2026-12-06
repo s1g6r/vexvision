@@ -81,12 +81,13 @@ const tripWin = tw.length ? `<figure class="sw-chart">
   <p class="cap">Light bar: took the Toggle. Gold: still had it at the buzzer. Late changes are partly hidden, because the camera only reads a Toggle after the robot moves off it.</p>
 </figure>` : "";
 const H2 = S.habits.filter((h) => h.teams >= 100);
+const NOTE = { far_end: "still touching it at the buzzer makes it count for nobody", own_end: "usually means you're defending a Toggle under attack", guard: "a robot sitting there isn't scoring" };
 const maxAbs = Math.max(...H2.map((h) => Math.max(Math.abs(h.lo), Math.abs(h.hi))), 5);
 const habits = `<figure class="sw-chart wide">
   <figcaption><b>What teams do, and what it's worth</b><span>Points per match beyond what ratings predicted, when a team does more of it than it usually does. The line is the 90% range; grey means the range crosses zero.</span></figcaption>
   <div class="hb">${H2.map((h) => { const clear = h.lo > 0 ? "good" : h.hi < 0 ? "bad" : "flat";
     const pos = (v) => 50 + (v / maxAbs) * 50;
-    return `<div class="hb-row ${clear}"><span class="hb-k">${esc(h.name)}<small>${h.how === "per match" ? `${h.common.toFixed(1)} ${h.how}` : `${pct(h.common)} ${h.how}`} on average</small></span>
+    return `<div class="hb-row ${clear}"><span class="hb-k">${esc(h.name)}<small>${h.how === "per match" ? `${h.common.toFixed(1)} ${h.how}` : `${pct(h.common)} ${h.how}`} on average${NOTE[h.key] ? ` · ${NOTE[h.key]}` : ""}</small></span>
       <div class="hb-plot" role="img" aria-label="${esc(h.name)}: ${sgn(h.points)} points ${esc(h.unit)}"><span class="hb-zero"></span><span class="hb-rng" style="left:${pos(h.lo)}%;width:${pos(h.hi) - pos(h.lo)}%"></span><span class="hb-dot" style="left:${pos(h.points)}%"></span></div>
       <span class="hb-n">${sgn(h.points)}<small>${esc(h.unit)}</small></span></div>`; }).join("")}</div>
 </figure>`;
