@@ -65,6 +65,15 @@ async def main():
                         await pg.wait_for_function("document.querySelectorAll('#won .sw-chart').length >= 5 && !!document.querySelector('#won .sw-field')", timeout=20000)
                     except Exception:
                         problems.append(f"{screen} home: How it's won didn't load")
+                    # the last-seconds planner answers when the field changes
+                    try:
+                        before = await pg.evaluate("document.querySelector('#eg .eg-head')?.textContent")
+                        await pg.click("#eg .eg-far button[data-v=yours]")
+                        after = await pg.evaluate("document.querySelector('#eg .eg-head')?.textContent")
+                        if not before or before == after or await pg.evaluate("document.querySelectorAll('#eg .eg-plans li').length") < 2:
+                            problems.append(f"{screen} home: the last-seconds planner didn't respond")
+                    except Exception as e:
+                        problems.append(f"{screen} home: the last-seconds planner is missing ({e.__class__.__name__})")
                     sw = await pg.evaluate("document.documentElement.scrollWidth")
                     if sw > st["w"] + 1:
                         problems.append(f"{screen} home: How it's won makes the page {sw} px wide")

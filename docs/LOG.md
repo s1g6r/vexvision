@@ -294,3 +294,9 @@
 - `tools/scout_report.py`: per match the robot's role (locker/guard/raider/scorer), trips to the far Toggles with start/end times, where it is at the buzzer (last 2 s, not the old 10-s average), its own Toggles in autonomous and at the buzzer, which trips took the Toggle, and when its own Toggles were taken and taken back. Per team in `sections.fight`.
 - `tools/strategy_site.py` writes `site2/data/strategy.json` (league numbers for How it's won and the match-plan risk line). Added to rebuild.sh after scout_report.
 - Site: Toggle fight section on reports (and the phone fold-out), Toggle strip + steal list + quadrant flash in replays, Toggle plan per match in event prep, Toggle trips sort in the pick list, and the new How it's won section.
+
+### Dec 6, early morning: last-seconds planner
+- How it's won now has a planner: set each Toggle (yours, theirs, neither), the yellow halves in each quadrant, the Center Goal and who's parked, the score and the time left. It tries every way to use your free robots and gives the chance each leaves you ahead, plus the other alliance's best move if you don't answer.
+- Rates come from tracked matches: a trip to the other Toggle took it 21% of the time with 0:25 to 1:00 left (66% of those held) and 9% in the last 25 s (78% held).
+- New number in strategy.json, `retakes`: once a Toggle changes hands, it came back 62% of the time with more than 0:45 left, 48% between 0:45 and 0:20, and only 10% in the last 20 s (476 changes).
+- Model limits written on the page: every free robot on both sides is assumed to keep scoring at the rate you set; a spread of 6 + 0.3 × seconds left stands in for the usual back-and-forth; parking assumes the robot gets in.
