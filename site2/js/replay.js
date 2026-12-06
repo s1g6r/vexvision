@@ -211,8 +211,17 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
     const steals = (q, ser) => ser.filter(([tt, c], i) => i && c !== WALL[q][0] && (c === "red" || c === "blue") && tt > AUTON).map(([tt, c]) => {
       const who = whoAt(q, tt, c); stealList.push({ tt, q, who });
       return `<b class="rt-steal" style="left:${((tt - t0) / span) * 100}%" title="${who ? esc(who) + " took it" : "Taken"} at ${mmss2(clockOf(tt))} into the match"></b>`; }).join("");
-    togEl.hidden = !togRows.length;
-    togEl.innerHTML = togRows.length ? `<div class="rt-head"><b>Toggles</b><span>Whose colour each Toggle showed. A notch marks a steal. Only walls the camera reads reliably are shown.</span></div>` + togRows.map(([q, ser]) => `<div class="rt-row"><span class="rt-k"><i class="${WALL[q][0]}"></i>${WALL[q][0] === "red" ? "Red's" : "Blue's"} ${WALL[q][1]} Toggle</span><div class="rt-bar" data-q="${q}">${seg(ser)}${steals(q, ser)}<span class="rt-play"></span></div></div>`).join("") : "";
+    // the Midfield: which alliance had more robots in it through driver control (grey: a tie with robots there)
+    const midSer = [];
+    for (let a = Math.max(t0, DRV); a <= t1; a += 0.5) {
+      const c = { red: 0, blue: 0 };
+      robots.forEach((r) => { const p = sample(r.path, a); if (Math.abs(p[1]) + Math.abs(p[2]) <= 0.6096) c[r.side]++; });
+      const v = c.red > c.blue ? "red" : c.blue > c.red ? "blue" : c.red ? "split" : null;
+      if (!midSer.length || midSer[midSer.length - 1][1] !== v) midSer.push([a, v]);
+    }
+    const midRow = midSer.some(([, v]) => v) ? `<div class="rt-row"><span class="rt-k"><i class="mid"></i>Midfield, more robots</span><div class="rt-bar rt-midbar">${seg(midSer.filter(([, v]) => true).map(([a, v]) => [a, v || "none"]))}<span class="rt-play"></span></div></div>` : "";
+    togEl.hidden = !togRows.length && !midRow;
+    togEl.innerHTML = (togRows.length || midRow) ? `<div class="rt-head"><b>Toggles and Midfield</b><span>Whose colour each Toggle showed (a notch marks a steal), and who had more robots in the Midfield. Only walls the camera reads reliably are shown.</span></div>` + togRows.map(([q, ser]) => `<div class="rt-row"><span class="rt-k"><i class="${WALL[q][0]}"></i>${WALL[q][0] === "red" ? "Red's" : "Blue's"} ${WALL[q][1]} Toggle</span><div class="rt-bar" data-q="${q}">${seg(ser)}${steals(q, ser)}<span class="rt-play"></span></div></div>`).join("") + midRow : "";
     stealList.sort((a, b) => a.tt - b.tt);
     if (stealList.length) togEl.insertAdjacentHTML("beforeend", `<div class="rt-steals">${stealList.map(({ tt, q, who }) => `<button type="button" class="rt-jump" data-t="${tt}"><b>${mmss2(clockOf(tt))}</b> ${who ? esc(who) : `${q === "N" || q === "E" ? "Red" : "Blue"}`} took ${WALL[q][0] === "red" ? "Red's" : "Blue's"} ${WALL[q][1]} Toggle</button>`).join("")}</div>`);
     togEl.querySelectorAll(".rt-jump").forEach((b) => b.addEventListener("click", () => { t = Math.max(t0, +b.dataset.t - 4); setPlaying(true); }));
