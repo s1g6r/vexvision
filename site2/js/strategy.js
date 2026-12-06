@@ -163,8 +163,11 @@ function compare(id) {
     ["…in the last 25 seconds", F.late, med((f) => f.late), (v) => v.toFixed(1), "up", "a match"],
     ["Time sitting on its own Toggles", F.guard_share, med((f) => f.guard_share), pct, "down", "of driver control"],
     ["Ends the match on its own Toggle", share(F.ends || {}, "own_tog"), med((f) => share(f.ends || {}, "own_tog")), pct, "down", "of matches"],
-    ["Ends the match on their Toggle", share(F.ends || {}, "far_tog"), med((f) => share(f.ends || {}, "far_tog")), pct, "up", "of matches"],
+    ["Ends the match still on their Toggle", share(F.ends || {}, "far_tog"), med((f) => share(f.ends || {}, "far_tog")), pct, "down", "of matches"],
+    ["Ends the match parked in the Midfield", share(F.ends || {}, "mid"), med((f) => share(f.ends || {}, "mid")), pct, "up", "of matches"],
   ];
+  const rb = (f) => (f.lost_during >= 2 ? f.retook / f.lost_during : null), rbAll = all.map(rb).filter((x) => x != null).sort((a, b) => a - b);
+  if (rb(F) != null && rbAll.length > 20) rows.push(["Takes back a Toggle it lost", rb(F), rbAll[Math.floor(rbAll.length / 2)], pct, "up", "of the times"]);
   const verdict = (v, m, dir) => { const more = v > m * 1.15 + 0.01, less = v < m * 0.85 - 0.01; if (!more && !less) return ["about the same as most", "same"]; const good = dir === "up" ? more : less; return [`${more ? "more" : "less"} than most`, good ? "good" : "bad"]; };
   el.innerHTML = `<h4 class="disp sw-me-h">${esc(id)} next to every tracked robot</h4><p class="scout-note">From ${V.nOn(R)}. The middle robot of ${all.length} with three or more tracked matches is the comparison.</p>
     <div class="cmp">${rows.map(([k, v, m, f, dir, u]) => { const [w, cls] = verdict(v, m, dir); const mx = Math.max(v, m) * 1.25 || 1;
