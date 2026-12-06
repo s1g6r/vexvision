@@ -241,10 +241,16 @@ const card = ([k, name, wall, own]) => { const [c, y] = eg.q[k]; return `<div cl
   <b>${name}<small>${wall} · yellow halves in its quadrant</small></b>
   <div class="seg eg-seg" role="group" aria-label="${name} shows">${["yours", "theirs", "nobody"].map((v) => `<button type="button" data-q="${k}" data-v="${v}" aria-pressed="${c === v}">${v === "yours" ? "Yours" : v === "theirs" ? "Theirs" : "Neither"}</button>`).join("")}</div>
   <label class="eg-y">${step(`q.${k}`, y, 0, 8, "yellow halves")} yellows</label></div>`; };
+const PRESETS = [
+  { label: "Close, Center up for grabs", margin: -6, left: 30, cy: 3, me: 0, them: 0, q: { far: ["theirs", 3], mine_l: ["yours", 2], far_r: ["theirs", 2], mine_b: ["yours", 3] } },
+  { label: "Down 30", margin: -30, left: 30, cy: 1, me: 0, them: 1, q: { far: ["theirs", 4], mine_l: ["yours", 2], far_r: ["theirs", 3], mine_b: ["yours", 2] } },
+  { label: "Up 12, they stole one", margin: 12, left: 15, cy: 2, me: 1, them: 0, q: { far: ["theirs", 2], mine_l: ["theirs", 3], far_r: ["theirs", 2], mine_b: ["yours", 3] } },
+  { label: "Both parked, 0:15", margin: -4, left: 15, cy: 4, me: 1, them: 2, q: { far: ["theirs", 2], mine_l: ["yours", 2], far_r: ["nobody", 2], mine_b: ["yours", 2] } },
+];
 const endgame = `<figure class="sw-chart wide eg" id="eg">
   <figcaption><b>Last seconds: what's each move worth</b><span>Set up the field the way it looks right now. The planner tries every way to use your free robots and gives the chance each one leaves you ahead at the buzzer, using how often moves like it worked in tracked matches. Switch the other alliance to answering and it assumes they pick the reply that hurts each plan most.</span></figcaption>
   <div class="eg-grid">
-    <div class="eg-field">
+    <div class="eg-left"><div class="eg-field">
       ${card(EQ[0])}${card(EQ[1])}
       <div class="eg-card eg-mid"><b>Midfield<small>yellow halves on the Center Goal, robots parked</small></b>
         <label class="eg-y">${step("cy", eg.cy, 0, 8, "yellow halves")} yellows</label>
@@ -252,7 +258,9 @@ const endgame = `<figure class="sw-chart wide eg" id="eg">
         <label class="eg-y">${step("them", eg.them, 0, 2, "of their robots")} theirs parked</label></div>
       ${card(EQ[2])}${card(EQ[3])}
     </div>
+    <p class="eg-legend"><span><i class="g"></i>Where your best plan acts</span><span><i class="r"></i>Where their best reply hits</span></p></div>
     <div class="eg-side">
+      <div class="eg-pre"><span>Try</span>${PRESETS.map((p, i) => `<button type="button" class="chipbtn" data-p="${i}">${p.label}</button>`).join("")}</div>
       <div class="eg-knobs">
         <label class="eg-k">Score now<span class="eg-mrg"><input type="range" min="-60" max="60" step="2" value="${eg.margin}" aria-label="Your score minus theirs"><output></output></span></label>
         <div class="eg-k">Time left<div class="seg eg-time" role="group" aria-label="Time left">${[45, 30, 15].map((v) => `<button type="button" data-t="${v}" aria-pressed="${v === eg.left}">0:${v}</button>`).join("")}</div></div>
@@ -281,6 +289,8 @@ function egRender() {
   const free = Math.max(0, 2 - eg.me), lc = (x) => x.charAt(0).toLowerCase() + x.slice(1);
   const rep = (p) => lc(planName({ ch: p.reply, free: p.tf })).replace(/^keep scoring$/, "keep scoring").replace(/^both robots keep scoring$/, "keep both robots scoring");
   const B = P[0];
+  const hot = new Set(B.ch.map((x) => (x.park ? "mid" : x.k))), cold = new Set(eg.answer || B.worst.win < B.calm.win - 0.03 ? B.reply.map((x) => (x.park ? "mid" : x.k)) : []);
+  f.querySelectorAll(".eg-card").forEach((el) => { const k = [...el.classList].find((c) => c.startsWith("eg-") && c !== "eg-card").slice(3); el.classList.toggle("act", hot.has(k)); el.classList.toggle("threat", cold.has(k)); });
   f.querySelector(".eg-out").innerHTML = `<p class="eg-head">${free ? `Best: <b>${esc(planName(B))}</b>` : "Both your robots are parked"}</p>
     <ol class="eg-plans">${top.map((p) => `<li class="${p === B ? "best" : ""}"><span class="eg-pn">${esc(planName(p))}</span><span class="eg-bar"><i style="width:${Math.round(p.win * 100)}%"></i></span><span class="eg-pw">${pw(p.win)}<small>ahead</small></span><span class="eg-pm">${p.ch.some((x) => x.p < 1) || (eg.answer && p.reply.length) ? `Ends about ${signed(p.best)} if it all works, ${signed(p.exp)} on average` : `Ends about ${signed(p.best)}`}${eg.answer && p.reply.length ? `. Their best reply: ${esc(rep(p))}` : ""}</span></li>`).join("")}</ol>
     <p class="eg-note">${fr ? `At this point, a trip to the other alliance's Toggle took it ${pct(fr.took)} of the time and ${pct(fr.held)} of those held to the buzzer (${fr.n} trips). ` : ""}${bk ? `A stolen Toggle came back ${pct(bk.p)} of the time from here (${bk.n} steals).` : ""}${B.ch.some((x) => x.park) && PARK ? ` In tracked matches, ending parked was worth only about ${sgn(PARK.points)} points on average, so check the setup: parking pays most when the Center Goal holds yellows and the robot count can flip.` : ""}</p>
@@ -388,6 +398,15 @@ draw(reduced ? 7.5 : 0);
     } else return;
     egRender();
   });
+  f.querySelectorAll(".eg-pre button").forEach((b) => b.addEventListener("click", () => {
+    const p = PRESETS[+b.dataset.p];
+    Object.assign(eg, { margin: p.margin, left: p.left, cy: p.cy, me: p.me, them: p.them, score: egRate(p.left), q: JSON.parse(JSON.stringify(p.q)) });
+    f.querySelector(".eg-mrg input").value = eg.margin;
+    f.querySelectorAll(".eg-time button").forEach((x) => x.setAttribute("aria-pressed", +x.dataset.t === eg.left));
+    f.querySelectorAll(".eg-seg button").forEach((x) => x.setAttribute("aria-pressed", eg.q[x.dataset.q][0] === x.dataset.v));
+    f.querySelectorAll(".eg-step").forEach((sp) => { const k = sp.dataset.k; sp.querySelector("output").textContent = k.startsWith("q.") ? eg.q[k.slice(2)][1] : eg[k]; });
+    egRender();
+  }));
   f.querySelector(".eg-mrg input").addEventListener("input", (e) => { eg.margin = +e.target.value; egRender(); });
   egRender();
 }
