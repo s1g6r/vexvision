@@ -319,3 +319,9 @@
 - Sagar pointed out parking is a last-5-to-2-seconds move, not a last-15-seconds job: a Toggle over five yellow halves swings 100 points, so the Toggle fight comes first and robots drive into the Midfield at the very end.
 - Planner now gives each robot a job (score, flip, take back, guard) and then lets any robot that isn't guarding also park in the last 5 seconds, costing only those seconds of scoring. "Keeps scoring" became "Plays like most teams": scores, and parks as often as tracked robots do (15%). The Python sweep got the same changes; the planner check still agrees on all six setups.
 - Rules of thumb rewritten: Toggles first and park last; behind against a team that answers, go for Toggles and then park; ahead, keep scoring and park at the end. Event prep step 4 is now "Last 5 to 2 seconds".
+
+### Dec 6, morning: How it's won comes off, Game plan goes in (Sagar's call)
+- Sagar felt How it's won took too much space. Removed the section, its nav link and `js/strategy.js` (in git history if wanted). The smaller Toggle features stay: replay Toggle strip and Midfield count, the Toggle fight on reports, the Toggle plan in Event prep. `strategy.json` stays, since those use it.
+- New "Game plan" tab (`#plan`): put in your team, partner and two opponents, or pick one of your matches from the list. It shows the Toggle plan, each opponent's Toggle habits with the top tips for playing them, your partner's line, the season-rating odds, the six last-seconds rules, print and a copy-link button. Links: `#plan-ME-PARTNER-OPP1-OPP2`. Each Event prep match has a "Game plan" link, and a report's "Plan a match against X" fills in that opponent.
+- `strategy.json` now carries `win_slope` (the season-rating win curve) for the odds line.
+- Leftover CSS for How it's won is still in index.html; it styles nothing now and can be cleared later.

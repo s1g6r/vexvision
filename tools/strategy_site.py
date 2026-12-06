@@ -336,7 +336,7 @@ def main():
             g = gd.setdefault(key, [0, 0]); g[0] += 1; g[1] += ss[-1][1] == opp
     guard = {k: {"n": v[0], "lost": round(v[1] / v[0], 3)} for k, v in gd.items() if v[0]}
     out = {"guard": guard, "midfield": midfield, "retakes": retakes, "plays": sig + loc, "uneven": uneven_out, "risk": risk, "events": events, "trip_success": {"trips": rt, "took": tk, "held": hd, "by_time": win, "by_level": win_level}, "retakes_level": retakes_level,
-           "points_per_rating": round(K, 2), "favourite_wins": round(fav, 3), "official_matches": int(len(d)),
+           "points_per_rating": round(K, 2), "win_slope": round(float(kfit), 4), "favourite_wins": round(fav, 3), "official_matches": int(len(d)),
            "toggles": {"kept": grp(kept), "stolen": grp(stolen), "neutral": grp(neutral)},
            "steal_timing": [int(v) for v in h], "steals_last20": round(float(np.mean(np.array(steal_t) >= 100)), 3) if steal_t else None,
            "habits": habits, "setups": setup_out, "robot_matches": len(rows)}

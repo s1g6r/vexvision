@@ -28,7 +28,7 @@
    "n": 196,
    "won": 0.495,
    "expected": 0.5,
-   "vs_rating": -0.0
+   "vs_rating": 0.0
   },
   "fewer": {
    "n": 391,
@@ -40,7 +40,7 @@
    "n": 746,
    "won": 0.493,
    "expected": 0.5,
-   "vs_rating": -0.0
+   "vs_rating": 0.0
   }
  },
  "retakes": [
@@ -78,7 +78,7 @@
    ],
    "rs": 109,
    "bs": 131,
-   "strength": 268.1,
+   "strength": 264.3,
    "steals": [
     {
      "t": 65.7,
@@ -120,7 +120,7 @@
    ],
    "rs": 107,
    "bs": 28,
-   "strength": 254.6,
+   "strength": 253.7,
    "steals": [
     {
      "t": 121.3,
@@ -158,7 +158,7 @@
    ],
    "rs": 123,
    "bs": 113,
-   "strength": 228.4,
+   "strength": 227.0,
    "steals": [
     {
      "t": 84.0,
@@ -214,7 +214,7 @@
    ],
    "rs": 81,
    "bs": 103,
-   "strength": 190.8,
+   "strength": 191.9,
    "steals": [
     {
      "t": 59.0,
@@ -344,7 +344,7 @@
    ],
    "rs": 52,
    "bs": 100,
-   "strength": 174.3,
+   "strength": 175.9,
    "steals": [
     {
      "t": 97.5,
@@ -410,7 +410,7 @@
    ],
    "rs": 0,
    "bs": 17,
-   "strength": 173.6,
+   "strength": 173.5,
    "steals": [
     {
      "t": 80.5,
@@ -453,34 +453,34 @@
   {
    "strong": "home",
    "weak": "home",
-   "n": 174,
-   "won": 0.443,
+   "n": 171,
+   "won": 0.427,
    "expected": 0.484,
-   "vs_rating": -7.5
+   "vs_rating": -9.6
   },
   {
    "strong": "home",
    "weak": "travels",
    "n": 215,
-   "won": 0.507,
-   "expected": 0.515,
-   "vs_rating": 0.6
+   "won": 0.521,
+   "expected": 0.523,
+   "vs_rating": 1.3
   },
   {
    "strong": "travels",
    "weak": "travels",
-   "n": 104,
-   "won": 0.558,
-   "expected": 0.483,
-   "vs_rating": 9.7
+   "n": 100,
+   "won": 0.55,
+   "expected": 0.487,
+   "vs_rating": 9.4
   },
   {
    "strong": "travels",
    "weak": "home",
-   "n": 106,
-   "won": 0.406,
-   "expected": 0.453,
-   "vs_rating": -5.3
+   "n": 107,
+   "won": 0.411,
+   "expected": 0.458,
+   "vs_rating": -5.1
   }
  ],
  "risk": [
@@ -695,26 +695,27 @@
   ]
  },
  "points_per_rating": 1.28,
- "favourite_wins": 0.729,
+ "win_slope": 0.0391,
+ "favourite_wins": 0.724,
  "official_matches": 878,
  "toggles": {
   "kept": {
    "n": 289,
    "won": 0.578,
-   "expected": 0.553,
-   "vs_rating": 8.3
+   "expected": 0.552,
+   "vs_rating": 8.5
   },
   "stolen": {
    "n": 146,
    "won": 0.308,
-   "expected": 0.428,
-   "vs_rating": -20.1
+   "expected": 0.429,
+   "vs_rating": -20.3
   },
   "neutral": {
    "n": 59,
    "won": 0.407,
    "expected": 0.491,
-   "vs_rating": -5.1
+   "vs_rating": -5.3
   }
  },
  "steal_timing": [
@@ -739,7 +740,7 @@
    "unit": "per trip",
    "how": "per match",
    "points": 1.2,
-   "lo": -0.2,
+   "lo": -0.3,
    "hi": 2.7,
    "common": 1.689,
    "teams": 274
@@ -750,7 +751,7 @@
    "unit": "per trip",
    "how": "per match",
    "points": 2.2,
-   "lo": -0.8,
+   "lo": -0.9,
    "hi": 5.2,
    "common": 0.456,
    "teams": 252
@@ -761,8 +762,8 @@
    "unit": "ending there",
    "how": "of matches",
    "points": -3.8,
-   "lo": -10.3,
-   "hi": 2.5,
+   "lo": -10.2,
+   "hi": 2.6,
    "common": 0.168,
    "teams": 196
   },
@@ -771,8 +772,8 @@
    "name": "Time sitting on your own Toggles",
    "unit": "per 10% of driver control",
    "how": "of driver control",
-   "points": -1.4,
-   "lo": -2.4,
+   "points": -1.5,
+   "lo": -2.5,
    "hi": -0.5,
    "common": 0.216,
    "teams": 274
@@ -782,9 +783,9 @@
    "name": "Ending on your own Toggle",
    "unit": "ending there",
    "how": "of matches",
-   "points": -10.3,
-   "lo": -16.7,
-   "hi": -4.1,
+   "points": -10.6,
+   "lo": -17.1,
+   "hi": -4.4,
    "common": 0.19,
    "teams": 206
   },
@@ -793,9 +794,9 @@
    "name": "Parking in the Midfield",
    "unit": "ending there",
    "how": "of matches",
-   "points": 2.3,
-   "lo": -3.6,
-   "hi": 8.4,
+   "points": 2.5,
+   "lo": -3.4,
+   "hi": 8.6,
    "common": 0.151,
    "teams": 178
   },
@@ -827,29 +828,29 @@
    "setup": "raider + raider",
    "n": 30,
    "won": 0.6,
-   "expected": 0.409,
-   "vs_rating": 18.7
+   "expected": 0.407,
+   "vs_rating": 19.0
   },
   {
    "setup": "raider + scorer",
    "n": 149,
    "won": 0.503,
    "expected": 0.51,
-   "vs_rating": 7.7
+   "vs_rating": 7.6
   },
   {
    "setup": "locker + raider",
    "n": 88,
    "won": 0.545,
-   "expected": 0.472,
-   "vs_rating": 5.7
+   "expected": 0.47,
+   "vs_rating": 6.0
   },
   {
    "setup": "locker + scorer",
    "n": 213,
    "won": 0.516,
-   "expected": 0.524,
-   "vs_rating": 3.8
+   "expected": 0.525,
+   "vs_rating": 3.7
   },
   {
    "setup": "scorer + scorer",
@@ -862,36 +863,36 @@
    "setup": "locker + locker",
    "n": 53,
    "won": 0.547,
-   "expected": 0.53,
-   "vs_rating": 2.8
+   "expected": 0.527,
+   "vs_rating": 3.2
   },
   {
    "setup": "guard + raider",
    "n": 114,
    "won": 0.553,
-   "expected": 0.527,
-   "vs_rating": 2.8
+   "expected": 0.528,
+   "vs_rating": 2.6
   },
   {
    "setup": "guard + scorer",
    "n": 194,
    "won": 0.474,
-   "expected": 0.518,
-   "vs_rating": -5.2
+   "expected": 0.517,
+   "vs_rating": -5.1
   },
   {
    "setup": "guard + locker",
    "n": 149,
    "won": 0.436,
-   "expected": 0.499,
+   "expected": 0.498,
    "vs_rating": -9.6
   },
   {
    "setup": "guard + guard",
    "n": 72,
    "won": 0.458,
-   "expected": 0.481,
-   "vs_rating": -11.4
+   "expected": 0.484,
+   "vs_rating": -11.6
   }
  ],
  "robot_matches": 2369

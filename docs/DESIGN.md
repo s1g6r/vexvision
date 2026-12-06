@@ -133,3 +133,8 @@ Brief: for 2360A's drive team and scouts, make the buzzer-time Toggle fight visi
 - Replay: Midfield count chip bottom-left of the stage, with the border taking the leader's colour in the Endgame. Compact (no ownership line) on phones so it doesn't cover the field. A gold-ruled line under the replay title says how the buzzer counted.
 - Verification: each rendered at 1360 and 390 wide and checked by eye; the drive-team print checked as a PDF; site_check passes.
 - Scanner pass after these: the gold glow on the planner's active cards was flagged as a "dark glow". Replaced with a solid inner border and a darker gold fill (red for their reply, plus an outline ring when both). Gold is now kept only for "your best plan acts"; a Toggle that shows your colour no longer gets a gold border, so the legend means one thing. 29 findings remain, all recorded above.
+
+## Game plan tab, Dec 6
+- Replaces How it's won, which Sagar found too big for the page. One job: given four teams, what should we do. Four labelled inputs in a row (two per row on phones) with team-number suggestions, plus a dropdown of your own matches, newest event first, so the usual case is one tap.
+- Result: a title with the season-rating odds, the Toggle plan on the left (the same component as Event prep), opponent cards on the right with a red left edge and the partner card with gold, then the last-seconds rules in a collapsible box, then print and copy-link. Prints as one column with the form hidden.
+- Scanner: 29 findings, the same set recorded earlier. Rendered at 1360 and 390 wide; site_check builds a plan and checks the page width.

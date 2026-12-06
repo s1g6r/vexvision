@@ -58,25 +58,16 @@ async def main():
                     problems.append(f"{screen} {name}: page is {st['sw']} px wide on a {st['w']} px screen")
                 if name == "home" and not (st["find"] if mobile else st["strip"] > 10):
                     problems.append(f"{screen} home: the replay picker is missing")
-                # the Toggle fight features: How it's won on the home page, a report's section, a match's Toggle plan
+                # the Toggle fight features: the game plan tab, a report's section, a match's Toggle plan
                 if name == "home":
-                    await pg.evaluate("document.getElementById('won')?.scrollIntoView()")
+                    await pg.evaluate("location.hash = 'plan-2360A-2360C-499R-2360H'")
                     try:
-                        await pg.wait_for_function("document.querySelectorAll('#won .sw-chart').length >= 5 && !!document.querySelector('#won .sw-field')", timeout=20000)
+                        await pg.wait_for_function("!!document.querySelector('#plan-out .gp') && document.querySelectorAll('#plan-out .gp-card').length >= 3", timeout=20000)
                     except Exception:
-                        problems.append(f"{screen} home: How it's won didn't load")
-                    # the last-seconds planner answers when the field changes
-                    try:
-                        before = await pg.evaluate("document.querySelector('#eg .eg-out')?.textContent")
-                        await pg.click("#eg .eg-ans button[data-a=\"1\"]")
-                        after = await pg.evaluate("document.querySelector('#eg .eg-out')?.textContent")
-                        if not before or before == after or await pg.evaluate("document.querySelectorAll('#eg .eg-plans li').length") < 2:
-                            problems.append(f"{screen} home: the last-seconds planner didn't respond")
-                    except Exception as e:
-                        problems.append(f"{screen} home: the last-seconds planner is missing ({e.__class__.__name__})")
+                        problems.append(f"{screen} home: the game plan didn't build")
                     sw = await pg.evaluate("document.documentElement.scrollWidth")
                     if sw > st["w"] + 1:
-                        problems.append(f"{screen} home: How it's won makes the page {sw} px wide")
+                        problems.append(f"{screen} home: the game plan makes the page {sw} px wide")
                 want = {"report": ".fight-sec", "event prep": ".tp"}.get(name)
                 if want and not await pg.query_selector(want):
                     problems.append(f"{screen} {name}: {want} (Toggle fight) is missing")

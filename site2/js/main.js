@@ -608,7 +608,7 @@ function togglePlan(me, partner, op) {
   return `<div class="tp"><div class="tp-fig">${svg}<div class="tp-key"><span><i class="k-in"></i>They come for</span><span><i class="k-out"></i>You take</span></div></div>
     <div class="tp-body"><b class="pm-plan-h">Toggle plan</b>${band ? `<p class="tp-risk ${band.lost >= 0.4 ? "hi" : band.lost >= 0.28 ? "mid" : "lo"}"><b>${band.lost >= 0.4 ? "High" : band.lost >= 0.28 ? "Medium" : "Low"} risk to your Toggles.</b> These two make ${oppTrips.toFixed(1)} trips a match to the other alliance's Toggles between them; against opponents like that, ${Math.round(band.lost * 100)}% of Toggles were lost at the buzzer.</p>` : ""}<ol class="tp-steps">${steps.join("")}</ol>
     <div class="tp-time" aria-hidden="true"><span class="tt-a">Auton</span><span class="tt-s">Score</span><span class="tt-r">Raid</span><span class="tt-o">Off</span></div>
-    <p class="role">From these teams' tracked matches: trips are visits to the other alliance's Toggles. Your side is bottom left. <a class="tp-eg" href="#won">Work out the last seconds in the planner under How it's won</a>.</p></div></div>`;
+    <p class="role">From these teams' tracked matches: trips are visits to the other alliance's Toggles. Your side is bottom left.</p></div></div>`;
 }
 /* ---------- pick list ---------- */
 const PICK_SORTS = [["rating", "Rating"], ["avg", "Points"], ["skills", "Skills"], ["video", "Most on video"], ["tog", "Toggle trips"], ["fit", "Fits with you"], ["mix", "Your mix"]];
@@ -739,7 +739,7 @@ function matchView(m, me) {
 function evMatches(ev, me, mine) {
   return `<div class="pm-sec"><h4 class="disp" style="font-size:34px;margin:30px 0 4px">${esc(me)}'s matches</h4>` + jumpStrip(mine, me) + mine.map((m, mi) => {
     const v = matchView(m, me);
-    return `<div class="pm" id="pm-${mi}"><div class="pm-head"><b>${esc(m.m)}</b><span>${v.red ? "Red" : "Blue"} alliance${v.win != null ? ` · ${Math.round(v.win * 100)}% to win going in` : ""}</span>${v.done ? `<span class="res">${v.res} ${v.my}–${v.th}</span>` : ""}</div>
+    return `<div class="pm" id="pm-${mi}"><div class="pm-head"><b>${esc(m.m)}</b><span>${v.red ? "Red" : "Blue"} alliance${v.win != null ? ` · ${Math.round(v.win * 100)}% to win going in` : ""}</span>${v.done ? `<span class="res">${v.res} ${v.my}–${v.th}</span>` : ""}<a class="more pm-plan-link" href="#plan-${esc([me, v.partner[0], ...v.op].join("-"))}">Game plan</a></div>
       <div class="pm-plans">${planBlock(me, v.partner[0], v.op)}${togglePlan(me, v.partner[0], v.op)}</div>
       <div class="pm-grid">${v.partner.map((p) => teamCard(p, v.side, ev, me, true)).join("")}${v.op.map((o) => teamCard(o, v.oside, ev, me, false)).join("")}</div></div>`;
   }).join("") + "</div>";
@@ -893,7 +893,7 @@ function fightPart(id, S, n) {
     <div>${fightField(F)}<p class="cap">Seen from its own side, bottom left. Gold bars are the other alliance's Toggles; the thicker the path, the more often it goes for that one.</p>
       ${raidTimeline(REP[id].matches)}
       ${tips.length ? `<h5 class="vs-h">Playing against it</h5><ul class="vs-list">${tips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-      <a class="more fight-cmp" href="#won" data-cmp="${esc(id)}">Compare ${esc(id)} with what wins</a></div>
+      <a class="more fight-cmp" href="#plan" data-plan-op="${esc(id)}">Plan a match against ${esc(id)}</a></div>
   </section>`;
 }
 function reportParts(id) {
@@ -1015,7 +1015,7 @@ function showTeam(id) {
     ${other.length ? `<div class="scout-head" style="margin-top:34px"><b>Other videos</b></div><div class="vids">${other.map((v) => `<a class="vid" href="${v.u || yt(v.id)}"><span class="th">${thumb(v.id)}</span>${esc(v.t)}<br><small>${esc(v.c)}</small></a>`).join("")}</div>` : ""}`;
 }
 document.addEventListener("click", (e) => {
-  const c = e.target.closest("[data-cmp]"); if (c) { try { localStorage.setItem("vv-me", c.dataset.cmp); } catch {} window.dispatchEvent(new CustomEvent("vv-compare", { detail: c.dataset.cmp })); }
+  const c = e.target.closest("[data-plan-op]"); if (c) { e.preventDefault(); planWith({ op1: c.dataset.planOp }); }
   const b = e.target.closest("[data-replay]"); if (!b) return;
   document.getElementById("replay").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   loadReplay(b.dataset.replay, true, b.dataset.t != null ? +b.dataset.t : null);
@@ -1060,9 +1060,89 @@ function land(el) {
     if (--left <= 0) stop();
   }, 250);
 }
+/* ---------- Game plan: what to do against two given opponents, from every tracked match ---------- */
+const PLAN_KEYS = ["me", "partner", "op1", "op2"];
+const planIn = (k) => document.getElementById("plan-" + k);
+const seasonRating = (n) => OFF.teams?.[n]?.season?.rating ?? null;
+function planOdds(me, partner, op) {
+  const r = [me, partner, ...op].map(seasonRating); if (r.some((x) => x == null)) return null;
+  const d = r[0] + r[1] - r[2] - r[3];
+  return { win: 1 / (1 + Math.exp(-(STRAT.win_slope || 0.04) * d)), pts: d * (STRAT.points_per_rating || 1.3) };
+}
+function planCard(n, kind) {
+  const R = REP[n], S = R?.sections || {}, name = OFF.teams?.[n]?.name, line = fightLine(R);
+  const tips = kind === "op" ? fightTips(S).slice(0, 3) : [];
+  return `<div class="gp-card ${kind}" style="--opc:var(--${kind === "op" ? "red" : "gold"})"><h4>${esc(n)}${name ? `<small>${esc(name)}</small>` : ""}</h4>
+    ${line || `<p class="scout-note">${R ? "Not enough tracked matches to read how it plays the Toggles." : "Not on video yet."}</p>`}
+    ${tips.length ? `<ul>${tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    ${R ? `<a class="more" href="#report-${esc(n)}">Full scouting report</a>` : ""}</div>`;
+}
+function planRules() {
+  const G = STRAT.guard || {}, RT = STRAT.retakes || [];
+  const gq = G.open_threat && G.guarded_threat ? ` (a Toggle under attack was lost ${pct(G.guarded_threat.lost)} of the time with a robot near it, ${pct(G.open_threat.lost)} without)` : "";
+  const late = RT[2]?.back != null ? ` A Toggle taken in the last 20 seconds came back only ${pct(RT[2].back)} of the time.` : "";
+  return `<details class="gp-rules" open><summary>Rules for the last seconds</summary><ol>
+    <li><b>Toggles first, park last.</b> A quadrant with five yellow halves swings 100 points; parking is 8. Drive into the Midfield in the last 5 to 2 seconds.</li>
+    <li><b>Behind against a team that fights back:</b> go for their most loaded Toggles, then park.</li>
+    <li><b>Ahead:</b> keep scoring and park at the end. Guard a Toggle only if they actually come for it${gq}.</li>
+    <li><b>Count the Midfield.</b> More robots there wins the Center Goal's yellows; a tie gives them to nobody.</li>
+    <li><b>Be near your Toggles by 0:25.</b>${late}</li>
+    <li><b>Last 3 seconds, hands off.</b> A Toggle a robot is touching at the buzzer counts for nobody.</li>
+  </ol></details>`;
+}
+function myMatchesAll(me) {
+  const out = [];
+  for (const [eid, ev] of Object.entries(OFF.events || {})) for (const m of ev.matches || []) if (m.r.includes(me) || m.b.includes(me)) out.push({ eid, ev, m, done: !!(m.rs != null && (m.rs || m.bs)) });
+  const d = (x) => x.ev.date || "";
+  return out.sort((a, b) => (a.done - b.done) || (a.done ? d(b).localeCompare(d(a)) || rank(b.m.m) - rank(a.m.m) : d(a).localeCompare(d(b)) || rank(a.m.m) - rank(b.m.m)));
+}
+function planPicker(me) {
+  const el = document.getElementById("plan-pick"); if (!el) return;
+  const ms = me ? myMatchesAll(me).slice(0, 60) : [];
+  el.innerHTML = ms.length ? `<label for="plan-match">Or pick one of ${esc(me)}'s matches</label><select id="plan-match"><option value="">Choose a match</option>${ms.map(({ ev, m, done }, i) => {
+    const v = matchView(m, me); return `<option value="${i}">${esc(shortEv(ev.short || ev.name))} · ${esc(m.m)} · with ${esc(v.partner.join(", "))} vs ${esc(v.op.join(" & "))}${done ? ` (${v.res} ${v.my}–${v.th})` : ""}</option>`; }).join("")}</select>` : "";
+  el.querySelector("select")?.addEventListener("change", (e) => { const x = ms[+e.target.value]; if (!x) return; const v = matchView(x.m, me); location.hash = `plan-${[me, v.partner[0], ...v.op].join("-")}`; });
+}
+function showPlan(me, partner, op1, op2) {
+  const out = document.getElementById("plan-out"); if (!out) return;
+  [me, partner, op1, op2].forEach((v, i) => { planIn(PLAN_KEYS[i]).value = v || ""; });
+  planPicker(me);
+  const all = [me, partner, op1, op2];
+  if (all.some((x) => !x)) { out.innerHTML = `<p class="scout-note">Put in all four teams, or pick one of your matches.</p>`; return; }
+  const unknown = all.filter((n) => !OFF.teams?.[n] && !REP[n]);
+  if (unknown.length) { out.innerHTML = `<p class="scout-note">We don't have ${unknown.map(esc).join(" or ")} in this season's results yet. Check the number.</p>`; return; }
+  try { localStorage.setItem("vv-me", me); } catch {}
+  const op = [op1, op2], odds = planOdds(me, partner, op), tp = togglePlan(me, partner, op);
+  out.innerHTML = `<div class="gp-top"><h3>${esc(me)} &amp; ${esc(partner)} vs ${esc(op1)} &amp; ${esc(op2)}</h3>${odds ? `<span class="gp-odds">Going by season ratings: <b>${Math.round(odds.win * 100)}%</b> to win, about ${odds.pts >= 0 ? "+" : "−"}${Math.abs(Math.round(odds.pts))} points</span>` : ""}</div>
+    <div class="gp"><div class="gp-main">${tp || `<div class="gp-card"><p class="scout-note">There aren't enough tracked matches for these teams to plan the Toggles. The rules below still apply.</p></div>`}</div>
+    <div class="gp-side"><h4 class="disp" style="font-size:26px;margin:0">Who you're up against</h4>${op.map((n) => planCard(n, "op")).join("")}
+      <h4 class="disp" style="font-size:26px;margin:6px 0 0">Your partner</h4>${planCard(partner, "partner")}</div></div>
+    ${planRules()}
+    <div class="gp-acts"><button type="button" class="btn ghost" onclick="print()">Print this plan</button><button type="button" class="btn ghost gp-copy">Copy a link to this plan</button></div>`;
+  out.querySelector(".gp-copy").addEventListener("click", async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(location.href); b.textContent = "Link copied"; } catch { b.textContent = "Copy the address bar"; } setTimeout(() => { b.textContent = "Copy a link to this plan"; }, 2200); });
+}
+function planWith(o) {
+  if (o.op1) { const me = planIn("me").value.trim().toUpperCase() || (() => { try { return localStorage.getItem("vv-me") || ""; } catch { return ""; } })();
+    planIn("me").value = me; planIn("op1").value = o.op1; planIn("op2").value = ""; planIn("partner").value = ""; planPicker(me);
+    document.getElementById("plan-out").innerHTML = `<p class="scout-note">Add your partner and the other opponent, or pick one of your matches.</p>`; }
+  land(document.getElementById("plan")); (planIn("me").value ? planIn("partner") : planIn("me")).focus({ preventScroll: true });
+}
+{
+  const dl = document.getElementById("plan-teams");
+  if (dl) dl.innerHTML = [...new Set([...Object.keys(OFF.teams || {}), ...Object.keys(REP)])].sort().map((n) => `<option value="${esc(n)}">`).join("");
+  document.getElementById("plan-form")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = PLAN_KEYS.map((k) => planIn(k).value.trim().toUpperCase());
+    if (v.some((x) => !x)) { showPlan(...v); return; }
+    location.hash = `plan-${v.join("-")}`;
+  });
+  planIn("me")?.addEventListener("change", () => planPicker(planIn("me").value.trim().toUpperCase()));
+  try { const me = localStorage.getItem("vv-me") || "2360A"; if (planIn("me") && !planIn("me").value) { planIn("me").value = me; planPicker(me); } } catch {}
+}
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
-  document.body.dataset.print = h.startsWith("event-") ? "prep" : h.startsWith("team-") || h.startsWith("report-") ? "teams" : "";
+  document.body.dataset.print = h.startsWith("event-") ? "prep" : h.startsWith("team-") || h.startsWith("report-") ? "teams" : h.startsWith("plan-") ? "plan" : "";
+  if (h.startsWith("plan-")) { const [a, b, c, d] = h.slice(5).toUpperCase().split("-"); showPlan(a, b, c, d); land(document.getElementById("plan")); return; }
   if (h.startsWith("event-")) { const [, eid, ...rest] = h.split("-"); showEvent(eid, rest.join("-").toUpperCase() || null); land($("#prep")); return; }
   if (h.startsWith("report-")) { const id = h.slice(7).toUpperCase(); q.value = id; showReport(id); land($("#result")); return; }
   if (h.startsWith("team-")) { const id = h.slice(5).toUpperCase(); q.value = id; sugg.classList.remove("open"); showTeam(id); land($("#result")); }
@@ -1072,13 +1152,6 @@ function route() {
     teamRows, coverage, reportParts, matchList, sideLine, scoutBlock, officialBlock, noteBox, watchouts, teamCard, planBlock, jumpStrip, matchView, evMatches, pickTable, pickFit, mixScores, autonClash,
     showTeam, showReport, sentenceFor, lead, fromN, watchBtn, repAvg, GKEY, PICK_SORTS, fillEvents, pickMatch, where, statsLink, yt, ytAt, drawNew: () => drawNew(), loadReplay: (...a) => loadReplay(...a), rpThumb: (x) => thumb(TH?.map?.[x.id] ? x.id : x.video) };
   try { await import("./options.js"); } catch (e) { console.error(e); }
-  // "How it's won": loaded once the section comes near the screen (or straight away when linked to)
-  const wonEl = document.getElementById("won");
-  if (wonEl) {
-    const loadWon = () => import("./strategy.js").catch((e) => console.error(e));
-    if (location.hash === "#won") loadWon();
-    else { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); loadWon(); } }, { rootMargin: "600px" }); io.observe(wonEl); }
-  }
   alt("read")?.();
   fillEvents(); if (cornfield && !location.hash.startsWith("#event-")) $("#prep-ev").value = cornfield[0];
 }

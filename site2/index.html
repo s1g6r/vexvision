@@ -545,6 +545,8 @@ label.eg-k:last-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 html,body{background:#fff!important;color:#111}
 .nav,.hero,footer,.ticker,#replay,#read,.head,.find,.picks,.pm-jump,.pick-sort,#pick-mix-slot,.btn,.back,.tc-links,.rp-fix,.take,.pick-help{display:none!important}
 body[data-print=prep] #teams,body[data-print=teams] #prep{display:none!important}
+body[data-print=plan] #teams,body[data-print=plan] #prep,body[data-print=prep] #plan,body[data-print=teams] #plan,body[data-print=plan] .plan-find,body[data-print=plan] .plan-pick,body[data-print=plan] .gp-acts{display:none!important}
+.gp-card,.gp-rules{break-inside:avoid}.gp{grid-template-columns:1fr!important}
 body[data-print=rules] #teams,body[data-print=rules] #prep{display:none!important}
 body[data-print=rules] #won{display:block!important}body[data-print=rules] #won .head,body[data-print=rules] #won .won-body>*:not(#eg),body[data-print=rules] #eg>*:not(.eg-rules),body[data-print=rules] .eg-print{display:none!important}
 body[data-print=rules] #eg{border:0!important;padding:0!important;background:#fff!important}body[data-print=rules] .eg-rules{border:1px solid #999;color:#111}body[data-print=rules] .eg-rules *{color:#111!important}body[data-print=rules] .eg-rules ol{grid-template-columns:1fr}
@@ -558,13 +560,37 @@ a{color:#111}
 #prep-out .role,#prep-out small,#result .role,#result small,#result .kicker{color:#555!important}
 .tc-auton canvas,.pm-plan canvas,.heat{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+
+.plan-find{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;max-width:none}
+.plan-find label{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+.plan-find input{width:100%;box-sizing:border-box;min-width:0}
+.plan-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px;font-size:13.5px;color:var(--mute)}
+.plan-pick select{flex:1;min-width:0;max-width:640px;font:600 15px Geist,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:11px 40px 11px 16px;appearance:none;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a39d92' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+.gp{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;margin-top:24px;align-items:start}
+.gp-top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:baseline;margin-top:22px}
+.gp-top h3{margin:0;font:800 clamp(30px,4vw,44px)/1 "Big Shoulders Display",sans-serif}
+.gp-top .gp-odds{font-size:15px;color:var(--mute)}.gp-top .gp-odds b{color:var(--ink)}
+.gp-side{display:grid;gap:14px}
+.gp-card{padding:16px 18px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.gp-card h4{margin:0 0 2px;font:800 22px/1.1 "Big Shoulders Display",sans-serif;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.gp-card h4 small{font:400 13px Geist,sans-serif;color:var(--mute)}
+.gp-card ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;font-size:14.5px;line-height:1.45;color:#c9c2b5}
+.gp-card .more{font-size:13.5px;display:inline-block;margin-top:10px}
+.gp-card.op{border-left:3px solid var(--opc,var(--line))}
+.gp-rules{margin-top:22px;padding:16px 18px;border-radius:18px;border:1px solid var(--line)}
+.gp-rules summary{cursor:pointer;font:800 20px/1.2 "Big Shoulders Display",sans-serif}
+.gp-rules ol{margin:12px 0 0;padding-left:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px;font-size:14.5px;line-height:1.5;color:#c9c2b5}
+.gp-rules li b{color:var(--ink)}
+.gp-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:900px){.gp{grid-template-columns:1fr}.plan-find{grid-template-columns:1fr 1fr}.plan-find button{grid-column:1/-1}}
+@media(max-width:640px){.gp-rules ol{grid-template-columns:1fr}.plan-pick{flex-direction:column;align-items:stretch}.plan-pick select{max-width:none}}
 </style>
 </head>
 <body>
 <nav class="nav" id="nav"><div class="wrap">
   <a class="brand" href="#top">vex<i>vision</i></a>
-  <a class="l" href="#replay">Replay</a><a class="l" href="#won">How it's won</a><a class="l" href="#read">Read a frame</a>
-  <a class="l" href="#teams">Teams</a><a class="l" href="#prep">Event prep</a>
+  <a class="l" href="#replay">Replay</a><a class="l" href="#read">Read a frame</a>
+  <a class="l" href="#teams">Teams</a><a class="l" href="#plan">Game plan</a><a class="l" href="#prep">Event prep</a>
   <a class="btn ghost" href="#teams">Look up a team</a>
 </div></nav>
 
@@ -619,14 +645,6 @@ a{color:#111}
   </div>
 </div></section>
 
-<section class="sec won" id="won"><div class="wrap">
-  <div class="head">
-    <h2>How Override matches are won</h2>
-    <p>The score you see during a match isn't the one that counts. Each Toggle decides who owns every yellow half in its quadrant, and only where it sits at the buzzer matters. Here is what that does to real matches.</p>
-  </div>
-  <div class="won-body"><p class="scout-note">Loading the numbers…</p></div>
-</div></section>
-
 <section class="sec" id="read"><div class="wrap">
   <div class="head">
     <h2>Pick a match and watch it come apart</h2>
@@ -667,6 +685,23 @@ a{color:#111}
   </form>
   <div class="picks" id="picks"></div>
   <div class="result" id="result"></div>
+</div></section>
+
+<section class="sec plan" id="plan"><div class="wrap">
+  <div class="head">
+    <h2>Plan a match</h2>
+    <p>Put in your alliance and the two teams you're up against. You get what to do about the Toggles, who should go and when, how they play, and the last-seconds rules, from every match we've tracked.</p>
+  </div>
+  <form class="find plan-find" id="plan-form" autocomplete="off">
+    <label><span>Your team</span><input id="plan-me" list="plan-teams" placeholder="2360A" spellcheck="false"></label>
+    <label><span>Partner</span><input id="plan-partner" list="plan-teams" placeholder="Partner" spellcheck="false"></label>
+    <label><span>Opponent</span><input id="plan-op1" list="plan-teams" placeholder="Opponent" spellcheck="false"></label>
+    <label><span>Opponent</span><input id="plan-op2" list="plan-teams" placeholder="Opponent" spellcheck="false"></label>
+    <button class="btn solid" type="submit">Make the plan</button>
+  </form>
+  <datalist id="plan-teams"></datalist>
+  <div class="plan-pick" id="plan-pick"></div>
+  <div class="result" id="plan-out"></div>
 </div></section>
 
 <section class="sec prep" id="prep"><div class="wrap">
