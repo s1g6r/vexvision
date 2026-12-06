@@ -558,10 +558,12 @@ function togglePlan(me, partner, op) {
   for (const n of op) for (const [g, k] of S(n).scoring?.favourites || []) { if (/its own left Alliance Goal/.test(g)) fav.left += k; else if (/its own bottom Alliance Goal/.test(g)) fav.bottom += k; }
   const target = fav.left + fav.bottom >= 1 ? (fav.left >= fav.bottom ? "right" : "top") : null;   // their left Toggle is our right one
   const targetWhy = target ? `${target === "right" ? "Their left" : "Their bottom"} Alliance Goal is where ${op.filter((n) => (S(n).scoring?.favourites || []).some(([g]) => target === "right" ? /own left Alliance/.test(g) : /own bottom Alliance/.test(g))).join(" and ") || "they"} score most` : "";
-  // who should travel: whoever on our alliance already goes for Toggles more, else the partner
+  // who should travel: the weaker robot by rating keeps the stronger scorer on the Goals (both travelling late did best)
   const us = [me, partner].filter(Boolean);
-  const runner = us.map((n) => [n, S(n).fight?.trips ?? -1]).sort((a, b) => b[1] - a[1])[0];
-  const go = runner && runner[1] >= 1.2 ? runner[0] : partner || me;
+  const rt = (n) => OFF.teams[n]?.season?.rating ?? null;
+  const byRate = us.filter((n) => rt(n) != null).sort((a, b) => rt(a) - rt(b));
+  const go = byRate.length === 2 && rt(byRate[1]) - rt(byRate[0]) >= 8 ? byRate[0] : (us.map((n) => [n, S(n).fight?.trips ?? -1]).sort((a, b) => b[1] - a[1])[0] || [partner || me])[0];
+  const stays = us.find((n) => n !== go);
   const mine = S(me).fight, a = mine?.auton || {};
   // when their trips usually start, as time left on the driver-control clock
   const times = op.flatMap((n) => (REP[n]?.matches || []).flatMap((x) => (x.raids || []).map((r) => r[0]))).sort((x, y) => x - y);
@@ -592,7 +594,7 @@ function togglePlan(me, partner, op) {
   </svg>`;
   const steps = [
     `<li><b>Autonomous:</b> set both of your Toggles.${mine && (a.set || a.neutral) ? ` ${esc(me)} has set its own ${a.set || 0} of ${(a.set || 0) + (a.neutral || 0) + (a.wrong || 0)} times we could read.` : ""}</li>`,
-    target ? `<li><b>${goAt}:</b> ${esc(go)} goes for their ${target === "right" ? "left" : "bottom"} Toggle (your ${target} one). ${esc(targetWhy)}, so it decides their yellows.${answer}</li>` : "",
+    target ? `<li><b>${goAt}:</b> ${esc(go)} goes for their ${target === "right" ? "left" : "bottom"} Toggle (your ${target} one). ${esc(targetWhy)}, so it decides their yellows.${answer}${stays ? ` ${esc(stays)} keeps scoring and joins if the steal turns into a fight.` : ""}</li>` : "",
     totalThreat >= 0.6 ? `<li><b>Watch your ${threat.left >= threat.bottom ? "left" : "bottom"} Toggle:</b> ${esc((threat.left >= threat.bottom ? who.left : who.bottom).join(" and ") || op.join(" and "))} come${(threat.left >= threat.bottom ? who.left : who.bottom).length === 1 ? "s" : ""} for it about ${Math.max(threat.left, threat.bottom).toFixed(1)} times a match.${when} Retake it after their last visit, not during it.</li>`
       : `<li><b>Your Toggles:</b> these opponents rarely come for them (${totalThreat.toFixed(1)} trips a match between them), so keep both robots scoring until the raid.</li>`,
     `<li><b>Last 3 seconds:</b> everyone off the Toggles. A Toggle a robot is touching at the buzzer counts for nobody.</li>`,
