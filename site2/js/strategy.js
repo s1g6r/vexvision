@@ -263,7 +263,7 @@ const endgame = `<figure class="sw-chart wide eg" id="eg">
     </div>
   </div>
   <div class="eg-rules"><b>Rules of thumb</b><span>From running the planner over a few hundred setups with 0:30 and 0:15 left.</span><ol>
-    <li><b>Last 15 seconds, park.</b> A robot without a Toggle job is worth 8 points parked, about twice what a typical robot scores in that time, and more when the Center Goal holds yellows and the robot count is close.</li>
+    <li><b>Last 15 seconds, park.</b> A robot without a Toggle job is worth 8 points parked, about twice what a typical robot scores in that time. In tracked matches parking netted less, about ${PARK ? sgn(PARK.points) : "+2"} a match, about the same as a late trip to their Toggle, but it's a near-sure gain where the trip is a long shot.</li>
     <li><b>Down 20 or more, go for Toggles.</b> Parking won't close that gap. Send robots at their most loaded quadrants, knowing a late trip takes the Toggle only about 1 time in 11.</li>
     <li><b>Ahead, don't gamble.</b> Park and keep scoring. A flip attempt pulls a robot away for a small chance at points you don't need.</li>
     <li><b>Count the Midfield before the buzzer.</b> Two of theirs against one of yours hands them the Center Goal's yellows. A tie gives them to nobody.</li>
