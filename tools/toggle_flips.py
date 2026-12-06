@@ -33,15 +33,60 @@ def _pos(path, t):
     return np.interp(t, p[:, 0], p[:, 1]) * 1000, np.interp(t, p[:, 0], p[:, 2]) * 1000
 
 
-def flips(perc, robots, split_end=frozenset()):
-    """robots: replay robots (team, alliance, path in metres, t after the match starts)."""
+def obs_of(perc, topdown=None):
+    """Toggle readings: the stream reader's, or for top-down local streams the wall-bar reader's
+    (tools/strategy/toggle2.py, saved in data/strategy/toggles_topdown/) where it saw more."""
+    obs = {q: [(t, c) for t, c in v] for q, v in (perc.get("toggle_obs") or {}).items()}
+    for q, v in (topdown or {}).items():
+        mine = [(t, c) for t, c, s, n in v if c]
+        if len(mine) > sum(1 for _, c in obs.get(q, []) if c):
+            obs[q] = mine
+    return obs
+
+
+def unblocked(perc, obs, robots, clear=CLEAR):
+    """Drop readings taken while a robot was within `clear` of that Toggle: robots carry red and blue parts,
+    and at the start of a match they sit right next to their own Toggles."""
+    ts = perc.get("t_start")
+    if ts is None:
+        return obs
+    out = {}
+    for q, v in obs.items():
+        tx, ty = F.TOGGLES[q]
+        keep = []
+        for t, c in v:
+            if c:
+                d = [np.hypot(p[0] - tx, p[1] - ty) for r in robots for p in [_pos(r["path"], t - ts)] if p is not None]
+                if d and min(d) < clear:
+                    c = None
+            keep.append((t, c))
+        out[q] = keep
+    return out
+
+
+def auton_end(perc, obs):
+    """Colour each Toggle shows at the end of autonomous (None if not seen)."""
+    ts = perc.get("t_start")
+    out = {}
+    for q, v in obs.items():
+        ser = E.stable_series([(t, c) for t, c in v if c and ts <= t <= ts + 15], 0.75)
+        out[q] = ser[-1][1] if ser else None
+    return out
+
+
+def flips(perc, robots, split_end=frozenset(), driver=15.0, bad=frozenset(), obs=None):
+    """robots: replay robots (team, alliance, path in metres, t after the match starts).
+    driver: seconds from the start of autonomous to the start of driver control (streams often pause
+    between the two), so the match ends at driver + 105. bad: walls whose colour this stream reads wrong."""
     ts = perc.get("t_start")
     if ts is None:
         return []
     out = []
-    for q, obs in (perc.get("toggle_obs") or {}).items():
+    for q, obs_q in (obs if obs is not None else perc.get("toggle_obs") or {}).items():
+        if q in bad:
+            continue
         tx, ty = F.TOGGLES[q]
-        ins = [(t, c) for t, c in obs if c and ts <= t <= ts + 122]
+        ins = [(t, c) for t, c in obs_q if c and ts <= t <= ts + driver + 107]
         ser = E.stable_series(ins, 0.75)
         ch = [(t1, c0, c1) for (_, c0), (t1, c1) in zip(ser, ser[1:])]
         groups = []
@@ -86,12 +131,50 @@ def flips(perc, robots, split_end=frozenset()):
     return sorted(out, key=lambda e: e["t"])
 
 
+def series(perc, obs, driver, bad):
+    """Who each Toggle showed through the match, for the replay's Toggle strip: {wall: [[t, colour], ...]}
+    (t as in the replay, colour red/blue/yellow/split). Only walls read often enough, and not misread."""
+    ts = perc.get("t_start")
+    if ts is None:
+        return {}
+    out = {}
+    for q, v in obs.items():
+        if q in bad:
+            continue
+        span = [(t, c) for t, c in v if ts - 1 <= t <= ts + driver + 106]
+        seen = [(t, c) for t, c in span if c]
+        if len(span) < 20 or len(seen) < 0.4 * len(span):
+            continue
+        ser = E.stable_series(seen, 1.5)
+        if ser:
+            out[q] = [[round(t - ts, 1), c] for t, c in ser]
+    return out
+
+
 SPLIT = {}   # flips checked on the video that ended half turned (data/toggle_split.json)
+
+def bad_walls(items):
+    """Walls a stream reads wrong. In autonomous neither alliance may touch the other's side, so a Toggle
+    showing the other alliance's colour at the end of autonomous is almost always a misread (the camera sees
+    the back of the Toggle). A wall where over a quarter of autonomous endings look like that is skipped."""
+    import collections
+    c = collections.defaultdict(lambda: [0, 0])
+    for ev, ae in items:
+        for q, col in ae.items():
+            if col in ("red", "blue"):
+                c[(ev, q)][0] += 1
+                c[(ev, q)][1] += col != F.QUADRANT_COLOR[q]
+    return {k for k, (n, o) in c.items() if (n >= 8 and o / n > 0.25) or (n >= 4 and o / n > 0.5)}
+
+
+TOPDOWN = "data/strategy/toggles_topdown"
+
 
 def main(raw, rdir, out_path):
     sp = os.path.join(os.path.dirname(out_path), "toggle_split.json")
     SPLIT.update(json.load(open(sp)) if os.path.exists(sp) else {})
     allf, n = {}, 0
+    files, ae = [], []
     for f in sorted(glob.glob(os.path.join(rdir, "*.json"))):
         mid = os.path.basename(f)[:-5]
         pp = os.path.join(raw, mid + ".perc.json")
@@ -100,10 +183,22 @@ def main(raw, rdir, out_path):
         R = json.load(open(f))
         if not isinstance(R, dict) or "robots" not in R:
             continue
-        fl = flips(json.load(open(pp)), R["robots"], {(x["q"], x["t"]) for x in SPLIT.get(mid, [])})
+        td = os.path.join(TOPDOWN, mid + ".json")
+        P = json.load(open(pp))
+        if P.get("t_start") is not None:
+            ae.append((R.get("event"), auton_end(P, unblocked(P, obs_of(P, json.load(open(td)) if os.path.exists(td) else None), R["robots"]))))
+        files.append((f, mid, pp, td))
+    BAD = bad_walls(ae)
+    print("walls read wrong, skipped:", sorted(BAD))
+    for f, mid, pp, td in files:
+        R = json.load(open(f)); P = json.load(open(pp))
+        O = obs_of(P, json.load(open(td)) if os.path.exists(td) else None)
+        bad = {q for (ev, q) in BAD if ev == R.get("event")}
+        fl = flips(P, R["robots"], {(x["q"], x["t"]) for x in SPLIT.get(mid, [])}, driver=R.get("driver") or 15.0, bad=bad, obs=O)
         # the old colour-change events were unreliable and unused; flips replace them
         R["events"] = [e for e in R["events"] if e.get("type") not in ("toggle", "flip", "half")] + fl
         R["events"].sort(key=lambda e: e["t"])
+        R["toggles"] = series(P, unblocked(P, O, R["robots"]), R.get("driver") or 15.0, bad)
         json.dump(R, open(f, "w"), separators=(",", ":"))
         allf[mid] = fl; n += sum(e["type"] == "flip" for e in fl)
     json.dump(allf, open(out_path, "w"), indent=0)

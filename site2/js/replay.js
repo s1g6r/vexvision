@@ -136,6 +136,15 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
     return { e, m };
   });
   const FLIP_SHOW = 2.6;
+  // Toggle colours through the match, where the camera reads that wall reliably (data: R.toggles)
+  const TS_ = R.toggles || {};
+  const COLS = { red: 0xff4550, blue: 0x4c86ff, yellow: 0xf2c230, split: 0x6d675e };
+  const stateBars = Object.entries(TS_).filter(([q]) => TOG[q]).map(([q, ser]) => {
+    const m = new THREE.Mesh(barGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+    const [x, z, rot] = TOG[q]; m.position.set(x, 0.064, z); if (rot) m.rotation.y = Math.PI / 2; m.renderOrder = 4; F.world.add(m);
+    return { q, ser, m };
+  });
+  const togAt = (ser, t) => { let c = null; for (const [tt, cc] of ser) { if (tt <= t) c = cc; else break; } return c; };
 
   // labels
   labels.innerHTML = robots.map((r) => `<div class="pin ${r.side}"><b>${esc(r.label)}<span class="tg">Toggled</span></b></div>`).join("");
@@ -160,6 +169,21 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
   ticks.innerHTML = a1 > a0 ? `<span class="auton" style="left:${(a0 / span) * 100}%;width:${((Math.min(a1, span) - a0) / span) * 100}%"></span>` : "";
   ticks.insertAdjacentHTML("beforeend", flipEvents.filter((e) => e.t >= t0 && e.t <= t1)
     .map((e) => `<span class="flip ${e.alliance}" style="left:${((e.t - t0) / span) * 100}%"></span>`).join(""));
+  // the Toggle strip: who each readable Toggle belonged to, second by second
+  const WALL = { S: ["red", "bottom"], W: ["red", "left"], N: ["blue", "bottom"], E: ["blue", "left"] };
+  const togRows = Object.entries(TS_).filter(([q, ser]) => WALL[q] && ser.length).sort(([a], [b]) => "SWNE".indexOf(a) - "SWNE".indexOf(b));
+  const togEl = $(".rp-togs");
+  if (togEl) {
+    const seg = (ser) => ser.map(([tt, c], i) => {
+      const a = Math.max(tt, t0), b = Math.min(i + 1 < ser.length ? ser[i + 1][0] : t1, t1);
+      return b > a ? `<i class="rt-${c}" style="left:${((a - t0) / span) * 100}%;width:${((b - a) / span) * 100}%"></i>` : "";
+    }).join("");
+    const steals = (q, ser) => ser.filter(([tt, c], i) => i && c !== WALL[q][0] && (c === "red" || c === "blue") && tt > AUTON).map(([tt]) => `<b class="rt-steal" style="left:${((tt - t0) / span) * 100}%" title="Taken"></b>`).join("");
+    togEl.hidden = !togRows.length;
+    togEl.innerHTML = togRows.length ? `<div class="rt-head"><b>Toggles</b><span>Whose colour each Toggle showed. A notch marks a steal. Only walls the camera reads reliably are shown.</span></div>` + togRows.map(([q, ser]) => `<div class="rt-row"><span class="rt-k"><i class="${WALL[q][0]}"></i>${WALL[q][0] === "red" ? "Red's" : "Blue's"} ${WALL[q][1]} Toggle</span><div class="rt-bar" data-q="${q}">${seg(ser)}${steals(q, ser)}<span class="rt-play"></span></div></div>`).join("") : "";
+    togEl.querySelectorAll(".rt-bar").forEach((b) => b.addEventListener("click", (ev) => { const r = b.getBoundingClientRect(); t = t0 + ((ev.clientX - r.left) / r.width) * span; }));
+  }
+  const togPlays = togEl ? [...togEl.querySelectorAll(".rt-play")] : [];
   const range = $(".rp-range");
   range.min = t0; range.max = t1; range.step = 0.1;
 
@@ -224,6 +248,7 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
     }
     range.value = t;
     $(".rp-fill").style.width = `${((t - t0) / span) * 100}%`;
+    for (const h of togPlays) h.style.left = `${((t - t0) / span) * 100}%`;
 
     // robots and trails
     robots.forEach((r, i) => {
@@ -238,9 +263,10 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
     heatA += ((heatOn ? 1 : 0) - heatA) * Math.min(1, dt * 6); heat.material.opacity = heatA;
     flashes.forEach(({ e, m }) => { const a = t - e.t; m.material.opacity = a >= 0 && a < 1.2 ? 1 - a / 1.2 : 0; m.scale.setScalar(1 + Math.max(0, a) * 1.6); });
     const flipping = new Set();
+    stateBars.forEach(({ ser, m }) => { const c = togAt(ser, t); m.material.opacity = c ? 0.92 : 0; if (c) m.material.color.setHex(COLS[c] ?? 0xffffff); });
     flipGlows.forEach(({ e, m }) => {
       const a = t - e.t, held = a >= 0 && (e.until == null || t < e.until);
-      m.material.opacity = held ? (a < 0.25 ? a / 0.25 : 0.92) : 0;
+      m.material.opacity = held && !TS_[e.q] ? (a < 0.25 ? a / 0.25 : 0.92) : 0;
       m.scale.set(1, held && a < 0.6 ? 1 + (0.6 - a) * 1.2 : 1, 1);
       if (a >= 0 && a < FLIP_SHOW) flipping.add(e.robot);
     });

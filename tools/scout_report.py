@@ -27,6 +27,42 @@ NEAR_OPP = 760.0         # mm, centre to centre: bumping or blocking an opponent
 AUTON = 15.0
 
 FLIPS = {}   # match id -> Toggle flips, from tools/toggle_flips.py
+REPLAYS = ""  # replay folder: each replay carries "toggles", the colour each readable Toggle showed (tools/toggle_flips.py)
+
+# The Toggle fight. Walls in each team's own frame: own Toggles bottom (S) and left (W), far ones top (N) and right (E).
+TOG_NEAR = 650.0         # mm, robot centre to the Toggle's centre: at the Toggle
+OWN_WALL = {"red": {"S": "own_bottom", "W": "own_left", "N": "far_top", "E": "far_right"},
+            "blue": {"N": "own_bottom", "E": "own_left", "S": "far_top", "W": "far_right"}}
+TOG_OWN = {"own_bottom": (0.0, -1780.0), "own_left": (-1780.0, 0.0), "far_top": (0.0, 1780.0), "far_right": (1780.0, 0.0)}
+
+def role_of(f):
+    """Locker: a quarter of driver control at the far Toggles. Guard: 30% at its own. Raider: mostly on the
+    far side. Scorer: the rest (mostly home, working Goals)."""
+    if f["far_tog"] >= 0.25:
+        return "locker"
+    if f["own_tog"] >= 0.30:
+        return "guard"
+    if f["other_side"] >= 0.45:
+        return "raider"
+    return "scorer"
+
+def toggle_ends(mid, al, td):
+    """For one match and alliance: own Toggles at the end of autonomous, and every readable Toggle at the buzzer."""
+    p = os.path.join(REPLAYS, mid + ".json")
+    if not REPLAYS or not os.path.exists(p):
+        return None
+    ser = json.load(open(p)).get("toggles") or {}
+    oth = "blue" if al == "red" else "red"
+    out = {"auton": {}, "end": {}}
+    for q, s in ser.items():
+        w = OWN_WALL[al][q]
+        a = [c for t, c in s if t <= 15]
+        e = [c for t, c in s if t <= td + 105]
+        if a and w.startswith("own"):
+            out["auton"][w] = "set" if a[-1] == al else "wrong" if a[-1] == oth else "neutral"
+        if e:
+            out["end"][w] = "ours" if e[-1] == al else "theirs" if e[-1] == oth else "neutral"
+    return out
 
 def flip(x, y, alliance):
     """Turn the field so the team's own side is always where red's is."""
@@ -93,7 +129,7 @@ def match_features(r, rb, meta):
     # Toggle flips this robot was seen making (a colour change while it touched the Toggle, that stayed)
     mine = [e for e in FLIPS.get(meta["id"], []) if e.get("team") == rb["team"]]
     fl = [e for e in mine if e.get("type", "flip") == "flip"]
-    flips = {"own": sum(not e["theirs"] for e in fl), "opp": sum(e["theirs"] for e in fl), "late": sum(e["t"] >= 90 for e in fl),
+    flips = {"own": sum(not e["theirs"] for e in fl), "opp": sum(e["theirs"] for e in fl), "late": sum(e["t"] - td >= 75 for e in fl),   # last 30 s of the match (flip times include the pause before driver control)
              "half": sum(e.get("type") == "half" for e in mine)}
     tfirst = {}
     for e in fl:
@@ -118,6 +154,7 @@ def match_features(r, rb, meta):
     else:
         route = None
     end = (t >= td + 95) & (t <= td + 105)
+    last2 = (t >= td + 103) & (t <= td + 105.5)
     ex, ey = (x[end].mean(), y[end].mean()) if end.any() else (np.nan, np.nan)
     elim = bool(re.match(r"(QF|SF|R16|Final|Semifinal|Finals)", meta.get("match") or ""))
     step = np.hypot(np.diff(x), np.diff(y)); ok = step < 2500 * np.maximum(np.diff(t), 1e-3) * 1.5
@@ -147,6 +184,33 @@ def match_features(r, rb, meta):
                 i += 1
     visits.sort()
     starts = [v_[0] for v_ in visits]
+    # the Toggle fight: time at each Toggle, trips that reach a far one, and where it is at the buzzer
+    ox, oy = flip(x, y, al)
+    clock = np.where(t <= AUTON, t, AUTON + (t - td))
+    tshare, raids = {}, []
+    for w, (tx, ty) in TOG_OWN.items():
+        at = np.hypot(ox - tx, oy - ty) < TOG_NEAR
+        tshare[w] = round(float(dt[driver & at].sum() / D), 3)
+        if w.startswith("far"):
+            i, last_out = 0, -1e9
+            while i < len(t):
+                if driver[i] and at[i]:
+                    j = i
+                    while j < len(t) and at[j]:
+                        j += 1
+                    if t[min(j, len(t) - 1)] - t[i] >= 1.0 and t[i] - last_out >= 3.0:
+                        raids.append([round(float(clock[i]), 1), w])
+                    last_out = t[min(j, len(t) - 1)]; i = j
+                else:
+                    i += 1
+    raids.sort()
+    if last2.any():
+        lx, ly = np.mean(ox[last2]), np.mean(oy[last2])
+        near_w = [w for w, (tx, ty) in TOG_OWN.items() if np.hypot(lx - tx, ly - ty) < TOG_NEAR]
+        inmid = np.mean(np.abs(x[last2]) + np.abs(y[last2]) <= F.MIDFIELD_R) > 0.5
+        end_at = "mid" if inmid else ("far_tog" if near_w[0].startswith("far") else "own_tog") if near_w else "far" if lx + ly > 0 else "home"
+    else:
+        end_at = None
     carry = rb.get("carry")
     if carry:
         own = carry["red"] if al == "red" else carry["blue"]; oth = carry["blue"] if al == "red" else carry["red"]
@@ -163,7 +227,7 @@ def match_features(r, rb, meta):
         "goal_first": gfirst,
         "flips": flips,
         "toggle_first": tfirst,
-        "midfield_end": bool(np.isfinite(ex) and abs(ex) + abs(ey) <= F.MIDFIELD_R),
+        "midfield_end": bool(last2.any() and np.mean(np.abs(x[last2]) + np.abs(y[last2]) <= F.MIDFIELD_R) > 0.5),   # where it is at the buzzer
         "end": None if not np.isfinite(ex) else [round(float(v) / 1000, 2) for v in flip(ex, ey, al)],
         "ft": round(float(step[ok & driver[1:]].sum() / 304.8), 0),
         "defence_t": None if best_t is None else round(float(best_t), 1), "defence_len": round(float(best), 1),
@@ -174,6 +238,7 @@ def match_features(r, rb, meta):
         "moving": round(float(len(moving) / max(1, len(v))), 3),
         "visits": [[round(a, 1), k, n_] for a, k, n_ in visits],
         "cycle_s": round(float(np.median(np.diff(starts))), 1) if len(starts) >= 3 else None,
+        "tog": tshare, "raids": raids, "end_at": end_at, "tog_state": toggle_ends(meta["id"], al, td),
         
         "carry": carry,
     }
@@ -341,6 +406,29 @@ def summarise(team, ms):
     if nh >= 2 and nh * 3 >= nh + nf:
         out.append(f"Has trouble controlling Toggles: left {nh} of its {nh + nf} Toggle tries half turned, which doesn't count.")
     sec["toggles"] = {"flips": nf, "matches": km, "opp_flips": nopp, "late": late, "half": nh}
+    # --- the Toggle fight: what it does about Toggles, and what happened to them
+    for m in ms:
+        m["role"] = role_of({"far_tog": m["tog"]["far_top"] + m["tog"]["far_right"], "own_tog": m["tog"]["own_bottom"] + m["tog"]["own_left"],
+                             "other_side": m["other_side"]})
+    roles = {k: sum(m["role"] == k for m in ms) for k in ("locker", "guard", "raider", "scorer")}
+    ends = {}
+    for m in ms:
+        if m["end_at"]:
+            ends[m["end_at"]] = ends.get(m["end_at"], 0) + 1
+    raids = [r for m in ms for r in m["raids"]]
+    aut = {"set": 0, "neutral": 0, "wrong": 0}; own_end = {"ours": 0, "theirs": 0, "neutral": 0}; far_end = {"ours": 0, "theirs": 0, "neutral": 0}
+    for m in ms:
+        ts_ = m.get("tog_state") or {}
+        for w, v in (ts_.get("auton") or {}).items():
+            aut[v] += 1
+        for w, v in (ts_.get("end") or {}).items():
+            (own_end if w.startswith("own") else far_end)[v] += 1
+    sec["fight"] = {"n": n, "roles": roles, "trips": round(len(raids) / n, 2),
+                    "late": round(sum(1 for r in raids if r[0] >= 95) / n, 2),
+                    "target": {"far_top": sum(1 for r in raids if r[1] == "far_top"), "far_right": sum(1 for r in raids if r[1] == "far_right")},
+                    "ends": ends, "auton": aut, "own_end": own_end, "far_end": far_end,
+                    "guard_share": round(float(np.mean([m["tog"]["own_bottom"] + m["tog"]["own_left"] for m in ms])), 3),
+                    "lock_share": round(float(np.mean([m["tog"]["far_top"] + m["tog"]["far_right"] for m in ms])), 3)}
     # --- endgame
     mid = np.mean([m["midfield_end"] for m in ms])
     if mid >= 0.5:
@@ -397,6 +485,7 @@ def ranks(out):
     rank("top_fps", lambda r: r["sections"]["robot"]["top_fps"])
     rank("visits", lambda r: r["sections"]["scoring"]["visits_per_match"])
     rank("cycle", lambda r: r["sections"]["scoring"]["cycle_s"], higher=False)
+    rank("trips", lambda r: r["sections"]["fight"]["trips"] if r["n"] >= 3 else None)
     for t, r in out.items():
         k = r["sections"].get("ranks", {}).get("top_fps"); sp = r["sections"]["robot"]["top_fps"]
         if k is not None and sp:
@@ -415,6 +504,8 @@ def main():
     ap.add_argument("--raw", required=True); ap.add_argument("--index", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--flips", default="data/toggle_flips.json")
     a = ap.parse_args()
+    global REPLAYS
+    REPLAYS = os.path.dirname(a.index)
     FLIPS.update(json.load(open(a.flips)) if os.path.exists(a.flips) else {})
     idx = [x for x in json.load(open(a.index)) if not x.get("error") and (x.get("calibrated") or 0) >= 0.6]
     teams = {}

@@ -60,7 +60,7 @@ reg("prep", "b", {
         <button type="button" class="watch" data-goto="tm-${esc(n)}">Card</button></li>`; };
     const matchesHtml = mine.map((m, mi) => { const v = V.matchView(m, me);
       return `<div class="pm pm-b" id="pm-${mi}"><div class="pm-head"><b>${esc(m.m)}</b><span>${v.red ? "Red" : "Blue"} alliance${v.win != null ? ` · ${Math.round(v.win * 100)}% to win going in` : ""}</span>${v.done ? `<span class="res">${v.res} ${v.my}–${v.th}</span>` : ""}</div>
-        <div class="pm-b-body">${planNoCaption(me, v.partner[0], v.op)}
+        <div class="pm-b-body">${planNoCaption(me, v.partner[0], v.op)}${V.togglePlan(me, v.partner[0], v.op)}
         <ul class="who-list">${v.partner.map((p) => row(p, v.side, V.autonClash(me, p, true))).join("")}${v.op.map((o) => row(o, v.oside, V.autonClash(me, o, false))).join("")}</ul></div></div>`; }).join("");
     const cards = [...meets].map(([n, { side, list }]) => {
       const w = list.filter(([, k]) => k === "with").map(([i]) => i), a = list.filter(([, k]) => k === "against").map(([i]) => i);
@@ -78,7 +78,7 @@ let pcState = null;
 function pcPanel() {
   const { ev, me, mine, i } = pcState, m = mine[i], v = V.matchView(m, me);
   return `<div class="pm pm-c"><div class="pm-head"><b>${esc(m.m)}</b><span>${v.red ? "Red" : "Blue"} alliance${v.win != null ? ` · ${Math.round(v.win * 100)}% to win going in` : ""}</span>${v.done ? `<span class="res">${v.res} ${v.my}–${v.th}</span>` : ""}</div>
-    ${planNoCaption(me, v.partner[0], v.op)}
+    ${planNoCaption(me, v.partner[0], v.op)}${V.togglePlan(me, v.partner[0], v.op)}
     <div class="pm-grid">${v.partner.map((p) => cardOnce(p, v.side, ev, me, clashLine(V.autonClash(me, p, true)))).join("")}${v.op.map((o) => cardOnce(o, v.oside, ev, me, clashLine(V.autonClash(me, o, false)))).join("")}</div>
     <div class="pc-step">${i > 0 ? `<button type="button" class="btn ghost" data-pc="${i - 1}">Back to ${esc(shortM(mine[i - 1].m))}</button>` : "<span></span>"}${i < mine.length - 1 ? `<button type="button" class="btn ghost" data-pc="${i + 1}">On to ${esc(shortM(mine[i + 1].m))}</button>` : ""}</div></div>`;
 }
@@ -169,7 +169,7 @@ function tbRender(tab) {
   const panel = {
     overview: () => `${V.officialBlock(id)}<div class="scout"><div class="scout-head"><b>Scouting</b></div>${scoutSummary(id)}${cov.html}</div>${V.noteBox(id)}`,
     auton: () => P.auton,
-    driving: () => P.goals + P.driver + P.robot,
+    driving: () => P.goals + P.driver + P.fight + P.robot,
     matches: () => `${cov.rows.length ? V.matchList(id, cov.rows, 999) : `<p class="scout-note">No Override video of ${esc(id)} yet.</p>`}${P ? usedList(P) : ""}`,
   }[tab]();
   $("#result").innerHTML = `<div class="tb">${teamHead(id)}<div class="tb-tabs" role="tablist" aria-label="${esc(id)}">${tabs.map(([k, l]) => `<button type="button" role="tab" data-tb="${k}" aria-selected="${k === tab}">${esc(l)}</button>`).join("")}</div>
@@ -201,6 +201,7 @@ function foldTeam(id, open) {
     ${A ? fold("Autonomous", A.seen === 1 ? "Seen once" : `Route ${A.routes[0].label} in ${A.routes[0].count} of ${A.seen} matches`, P.auton, open) : ""}
     ${P ? fold("Which Goals and what it carries", top && P.ktot > 1 ? `Most often ${KN[top[0]]}` : "", P.goals, open) : ""}
     ${P ? fold("Driver control", S.defence?.other_side != null ? `${V.pct(S.defence.other_side)} of it on the other side` : "", P.driver, open) : ""}
+    ${P?.fight ? fold("The Toggle fight", S.fight ? `${S.fight.trips.toFixed(1)} trips a match to the other alliance's Toggles` : "", P.fight, open) : ""}
     ${P ? fold("The robot", rk != null ? `Faster than ${V.pct(rk)} of robots we tracked` : "", P.robot, open) : ""}
     ${fold("Matches", `${cov.rows.length} on video, ${cov.named} used for scouting`, `${cov.html}${cov.rows.length ? V.matchList(id, cov.rows) : ""}${P ? usedList(P) : ""}`, false)}
     ${V.noteBox(id)}</div>`;

@@ -463,9 +463,10 @@ function watchouts(R) {
   if (d.other_side >= 0.55 && d.near_opp_their_side >= 0.15) out.push("Expect them on your side for much of driver control");
   else if (d.other_side >= 0.45) out.push("Spends a lot of driver control on your side");
   else if (d.other_side <= 0.15) out.push("Hardly ever crosses to your side");
-  const tg = S.toggles || {};
-  if ((tg.opp_flips || 0) >= 2) out.push("Comes for your Toggles");
-  else if ((tg.late || 0) >= 2 && tg.late * 2 >= (tg.flips || 0)) out.push("Goes for a Toggle late in the match");
+  const F = S.fight, tg = S.toggles || {};
+  if (F && (F.trips >= 2 || F.lock_share >= 0.2)) out.unshift(`Comes for your Toggles, ${F.trips.toFixed(1)} trips a match${F.late >= 0.5 ? ", often late" : ""}`);
+  else if ((tg.opp_flips || 0) >= 2) out.push("Comes for your Toggles");
+  else if (F && F.late >= 0.5) out.push("Goes for a Toggle late in the match");
   if (S.endgame?.midfield >= 0.5) out.push("Ends in the Midfield");
   else if (S.scoring?.carry?.yellow >= 0.4) out.push("Goes for yellows");
   return out.slice(0, 3);
@@ -537,6 +538,55 @@ function drawPlan(c) {
     const [u1, v1] = P(...pts[pts.length - 1]); g.beginPath(); g.arc(u1, v1, 3.5, 0, 7); g.lineWidth = 2; g.stroke();
   });
   g.globalAlpha = 1;
+}
+/* ---------- the Toggle plan for one match: what they'll come for, what to take, and when ---------- */
+function togglePlan(me, partner, op) {
+  const S = (n) => REP[n]?.sections || {};
+  const opF = op.map((n) => [n, S(n).fight]).filter(([, F]) => F && F.n >= 2);
+  // their top Toggle is our bottom one; their right Toggle is our left one
+  const threat = { bottom: 0, left: 0 }, who = { bottom: [], left: [] };
+  for (const [n, F] of opF) {
+    const T = F.target || {}, tot = (T.far_top || 0) + (T.far_right || 0) || 1;
+    const b = F.trips * (T.far_top || 0) / tot, l = F.trips * (T.far_right || 0) / tot;
+    threat.bottom += b; threat.left += l;
+    if (b >= 0.4) who.bottom.push(n); if (l >= 0.4) who.left.push(n);
+  }
+  // which of their Toggles to take: the quadrant holding their busiest Alliance Goals
+  const fav = { left: 0, bottom: 0 };
+  for (const n of op) for (const [g, k] of S(n).scoring?.favourites || []) { if (/its own left Alliance Goal/.test(g)) fav.left += k; else if (/its own bottom Alliance Goal/.test(g)) fav.bottom += k; }
+  const target = fav.left + fav.bottom >= 1 ? (fav.left >= fav.bottom ? "right" : "top") : null;   // their left Toggle is our right one
+  const targetWhy = target ? `${target === "right" ? "Their left" : "Their bottom"} Alliance Goal is where ${op.filter((n) => (S(n).scoring?.favourites || []).some(([g]) => target === "right" ? /own left Alliance/.test(g) : /own bottom Alliance/.test(g))).join(" and ") || "they"} score most` : "";
+  // who should travel: whoever on our alliance already goes for Toggles more, else the partner
+  const us = [me, partner].filter(Boolean);
+  const runner = us.map((n) => [n, S(n).fight?.trips ?? -1]).sort((a, b) => b[1] - a[1])[0];
+  const go = runner && runner[1] >= 1.2 ? runner[0] : partner || me;
+  const mine = S(me).fight, a = mine?.auton || {};
+  const totalThreat = threat.bottom + threat.left;
+  if (!opF.length && !target) return "";
+  const m = 30, s = 180, W = s + 2 * m, c = m + s / 2;
+  const bar = (x, y, vert, cls) => vert ? `<rect class="${cls}" x="${x - 5}" y="${y - 26}" width="10" height="52" rx="5"/>` : `<rect class="${cls}" x="${x - 26}" y="${y - 5}" width="52" height="10" rx="5"/>`;
+  const thr = (k, x2, y2) => threat[k] >= 0.2 ? `<path class="tp-in" d="M ${m + s * 0.74} ${m + s * 0.26} Q ${c + 6} ${c + 6} ${x2} ${y2}" stroke-width="${(2 + 6 * Math.min(1, threat[k] / 2)).toFixed(1)}"/>` : "";
+  const svg = `<svg class="tp-field" viewBox="0 0 ${W} ${W}" role="img" aria-label="Toggle plan: they come for your bottom Toggle ${threat.bottom.toFixed(1)} and your left Toggle ${threat.left.toFixed(1)} times a match${target ? `; you take their ${target === "right" ? "left" : "bottom"} Toggle` : ""}">
+    <rect x="${m}" y="${m}" width="${s}" height="${s}" rx="12" class="ff-floor"/><path d="M ${m} ${m + s} L ${m} ${m} L ${m + s} ${m + s} Z" class="ff-home"/>
+    <line x1="${m}" y1="${m}" x2="${m + s}" y2="${m + s}" class="ff-line"/>
+    ${thr("bottom", c, m + s - 12)}${thr("left", m + 12, c)}
+    ${target ? `<path class="tp-out" d="M ${m + s * 0.28} ${m + s * 0.72} Q ${c - 6} ${c - 6} ${target === "top" ? `${c} ${m + 12}` : `${m + s - 12} ${c}`}"/>` : ""}
+    ${bar(c, m + s, false, "ff-own")}${bar(m, c, true, "ff-own")}${bar(c, m, false, target === "top" ? "ff-far tp-target" : "ff-far")}${bar(m + s, c, true, target === "right" ? "ff-far tp-target" : "ff-far")}
+    ${threat.bottom >= 0.2 ? `<text class="ff-t tp-n" x="${c}" y="${m + s + 22}">${threat.bottom.toFixed(1)} a match</text>` : ""}
+    ${threat.left >= 0.2 ? `<text class="ff-t tp-n" x="${m - 16}" y="${c}" transform="rotate(-90 ${m - 16} ${c})">${threat.left.toFixed(1)} a match</text>` : ""}
+    ${target ? (target === "top" ? `<text class="ff-t tp-g" x="${c}" y="${m - 14}">take</text>` : `<text class="ff-t tp-g" x="${m + s + 18}" y="${c}" transform="rotate(90 ${m + s + 18} ${c})">take</text>`) : ""}
+  </svg>`;
+  const steps = [
+    `<li><b>Autonomous:</b> set both of your Toggles.${mine && (a.set || a.neutral) ? ` ${esc(me)} has set its own ${a.set || 0} of ${(a.set || 0) + (a.neutral || 0) + (a.wrong || 0)} times we could read.` : ""}</li>`,
+    target ? `<li><b>About 0:30 left:</b> ${esc(go)} goes for their ${target === "right" ? "left" : "bottom"} Toggle (your ${target} one). ${esc(targetWhy)}, so it decides their yellows.</li>` : "",
+    totalThreat >= 0.6 ? `<li><b>Watch your ${threat.left >= threat.bottom ? "left" : "bottom"} Toggle:</b> ${esc((threat.left >= threat.bottom ? who.left : who.bottom).join(" and ") || op.join(" and "))} come${(threat.left >= threat.bottom ? who.left : who.bottom).length === 1 ? "s" : ""} for it about ${Math.max(threat.left, threat.bottom).toFixed(1)} times a match. Retake it after their last visit, not during it.</li>`
+      : `<li><b>Your Toggles:</b> these opponents rarely come for them (${totalThreat.toFixed(1)} trips a match between them), so keep both robots scoring until the raid.</li>`,
+    `<li><b>Last 3 seconds:</b> everyone off the Toggles. A Toggle a robot is touching at the buzzer counts for nobody.</li>`,
+  ].filter(Boolean);
+  return `<div class="tp"><div class="tp-fig">${svg}<div class="tp-key"><span><i class="k-in"></i>They come for</span><span><i class="k-out"></i>You take</span></div></div>
+    <div class="tp-body"><b class="pm-plan-h">Toggle plan</b><ol class="tp-steps">${steps.join("")}</ol>
+    <div class="tp-time" aria-hidden="true"><span class="tt-a">Auton</span><span class="tt-s">Score</span><span class="tt-r">Raid</span><span class="tt-o">Off</span></div>
+    <p class="role">From these teams' tracked matches: trips are visits to the other alliance's Toggles. Your side is bottom left.</p></div></div>`;
 }
 /* ---------- pick list ---------- */
 const PICK_SORTS = [["rating", "Rating"], ["avg", "Points"], ["skills", "Skills"], ["video", "Most on video"], ["fit", "Fits with you"], ["mix", "Your mix"]];
@@ -663,6 +713,7 @@ function evMatches(ev, me, mine) {
     const v = matchView(m, me);
     return `<div class="pm" id="pm-${mi}"><div class="pm-head"><b>${esc(m.m)}</b><span>${v.red ? "Red" : "Blue"} alliance${v.win != null ? ` · ${Math.round(v.win * 100)}% to win going in` : ""}</span>${v.done ? `<span class="res">${v.res} ${v.my}–${v.th}</span>` : ""}</div>
       ${planBlock(me, v.partner[0], v.op)}
+      ${togglePlan(me, v.partner[0], v.op)}
       <div class="pm-grid">${v.partner.map((p) => teamCard(p, v.side, ev, me, true)).join("")}${v.op.map((o) => teamCard(o, v.oside, ev, me, false)).join("")}</div></div>`;
   }).join("") + "</div>";
 }
@@ -710,6 +761,84 @@ const sentenceFor = (R) => {
 const lead = (xs) => xs.length ? `<div class="lead">${xs.map((x) => `<p>${esc(x)}</p>`).join("")}</div>` : "";
 const fromN = (k, what = "matches") => `<span class="from">from ${k} ${k === 1 ? what.replace(/^matches/, "match") : what}</span>`;
 /* the report's sections, built once, so every layout of the team page shows the same sentences and numbers */
+/* ---------- the Toggle fight: what a team does about Toggles, from tracked positions and readable Toggle colours ---------- */
+const ROLE_N = { locker: "Locker", guard: "Guard", raider: "Raider", scorer: "Scorer" };
+const ROLE_D = { locker: "sits on the other alliance's Toggles", guard: "sits on its own Toggles", raider: "works the other side's Goals", scorer: "stays home and scores" };
+const END_N = { home: "home", mid: "Midfield", far_tog: "on their Toggle", own_tog: "on its own Toggle", far: "on the far side" };
+const plural = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`;
+/* which Toggle to take from a team: the one over its busiest Alliance Goal (its own left Goal sits under its left Toggle) */
+function busiestToggle(S) {
+  const fav = (S.scoring?.favourites || []).find(([g]) => /its own (left|bottom) Alliance Goal/.test(g));
+  if (!fav) return null;
+  return /left/.test(fav[0]) ? { theirs: "left", yours: "right", goal: "its own left Alliance Goal" } : { theirs: "bottom", yours: "top", goal: "its own bottom Alliance Goal" };
+}
+function fightTips(S) {
+  const F = S.fight; if (!F) return [];
+  const out = [], n = F.n, T = F.target || {}, tt = (T.far_top || 0) + (T.far_right || 0);
+  // their top Toggle is your bottom one, their right Toggle is your left one
+  const aim = tt >= 3 && Math.max(T.far_top, T.far_right) >= 0.65 * tt ? (T.far_top > T.far_right ? "your bottom Toggle" : "your left Toggle") : "your Toggles";
+  if (F.trips >= 2 || F.lock_share >= 0.2) out.push(`Comes for ${aim}: ${F.trips.toFixed(1)} trips a match. Keep a robot near home late and retake the Toggle after its last visit, not during it.`);
+  else if (F.trips >= 1.2) out.push(`Visits ${aim} now and then (${F.trips.toFixed(1)} trips a match). Check your Toggles before the buzzer.`);
+  if (F.late >= 0.5) out.push("Goes for Toggles in the last 25 seconds, so don't count a Toggle as safe until the buzzer.");
+  const own = F.own_end || {}, ownN = (own.ours || 0) + (own.theirs || 0) + (own.neutral || 0);
+  if (ownN >= 3 && own.theirs * 3 >= ownN) out.push(`Loses its own Toggles at the buzzer (${own.theirs} of ${ownN} we could read). A late raid has a real chance.`);
+  if ((F.roles?.guard || 0) * 2 >= n && n >= 2) out.push("Usually guards its own Toggles. That robot isn't scoring, so outscore it and take the Toggle it isn't sitting on.");
+  else if (F.trips < 0.8 && F.guard_share < 0.15) out.push("Rarely touches Toggles. Take one of its Toggles late; it may not come back for it.");
+  if ((F.ends?.mid || 0) * 2 >= n && n >= 2) out.push("Parks in the Midfield at the end, which leaves its Toggles open in the last seconds.");
+  const b = busiestToggle(S);
+  if (b) out.push(`Its busiest Goal is ${b.goal}. Take its ${b.theirs} Toggle (your ${b.yours} one) and its yellows there are yours.`);
+  const a = F.auton || {};
+  if ((a.neutral || 0) + (a.wrong || 0) >= 2 && (a.neutral || 0) + (a.wrong || 0) >= (a.set || 0)) out.push("Often leaves its own Toggles unset in autonomous.");
+  return out;
+}
+/* the field from this team's side: its own Toggles bottom and left, the other alliance's top and right */
+function fightField(F) {
+  const m = 40, s = 200, W = s + 2 * m, cx = m + s / 2, T = F.target || {};
+  const trip = (k) => (T[k] || 0) / F.n;
+  const wallBar = (x, y, vert, cls) => vert ? `<rect class="${cls}" x="${x - 5}" y="${y - 30}" width="10" height="60" rx="5"/>` : `<rect class="${cls}" x="${x - 30}" y="${y - 5}" width="60" height="10" rx="5"/>`;
+  const arrow = (x2, y2, k) => { const w = trip(k); if (w < 0.05) return ""; return `<path class="ff-raid" d="M ${m + s * 0.27} ${m + s * 0.73} Q ${cx - 8} ${cx - 8} ${x2} ${y2}" stroke-width="${(2 + 8 * Math.min(1, w / 1.6)).toFixed(1)}"/>`; };
+  return `<svg class="ff" viewBox="0 0 ${W} ${W}" role="img" aria-label="How often it goes for each of the other alliance's Toggles: top ${trip("far_top").toFixed(1)}, right ${trip("far_right").toFixed(1)} a match">
+    <rect x="${m}" y="${m}" width="${s}" height="${s}" rx="14" class="ff-floor"/>
+    <path d="M ${m} ${m + s} L ${m} ${m} L ${m + s} ${m + s} Z" class="ff-home"/>
+    <line x1="${m}" y1="${m}" x2="${m + s}" y2="${m + s}" class="ff-line"/>
+    <path d="M ${cx} ${cx - s / 6} L ${cx + s / 6} ${cx} L ${cx} ${cx + s / 6} L ${cx - s / 6} ${cx} Z" class="ff-mid"/>
+    ${arrow(cx, m + 12, "far_top")}${arrow(m + s - 12, cx, "far_right")}
+    ${wallBar(cx, m + s, false, "ff-own")}${wallBar(m, cx, true, "ff-own")}${wallBar(cx, m, false, "ff-far")}${wallBar(m + s, cx, true, "ff-far")}
+    <text x="${cx}" y="${m - 14}" class="ff-t">${trip("far_top").toFixed(1)} a match</text>
+    <text x="${m + s + 22}" y="${cx}" class="ff-t" transform="rotate(90 ${m + s + 22} ${cx})">${trip("far_right").toFixed(1)} a match</text>
+    <text x="${cx}" y="${m + s + 26}" class="ff-t mute">its own Toggles</text>
+    <text x="${m + 14}" y="${m + s - 14}" class="ff-t mute" text-anchor="start">home</text>
+  </svg>`;
+}
+function fightPart(id, S, n) {
+  const F = S.fight; if (!F || !F.n) return "";
+  const R = F.roles || {}, roles = Object.keys(ROLE_N).filter((k) => R[k]);
+  const top = roles.slice().sort((a, b) => R[b] - R[a])[0];
+  const own = F.own_end || {}, ownN = (own.ours || 0) + (own.theirs || 0) + (own.neutral || 0);
+  const far = F.far_end || {}, farN = (far.ours || 0) + (far.theirs || 0) + (far.neutral || 0);
+  const a = F.auton || {}, aN = (a.set || 0) + (a.neutral || 0) + (a.wrong || 0);
+  const rk = S.ranks?.trips;
+  const lines = [
+    R[top] * 2 > n ? `Usually a ${ROLE_N[top].toLowerCase()} (${R[top]} of ${n} matches): it ${ROLE_D[top]}.` : n === 1 ? `A ${ROLE_N[top].toLowerCase()} in the one match seen: it ${ROLE_D[top]}.` : `No single role: ${roles.sort((x, y) => R[y] - R[x]).map((k) => `${ROLE_N[k].toLowerCase()} in ${R[k]}`).join(", ")} of ${n} matches.`,
+    `Goes for the other alliance's Toggles ${F.trips.toFixed(1)} times a match${rk != null ? `, more than ${pct(rk)} of robots we tracked` : ""}${F.late >= 0.3 ? `, ${F.late.toFixed(1)} a match in the last 25 seconds` : ""}.`,
+  ];
+  const ends = Object.entries(F.ends || {}).sort((x, y) => y[1] - x[1]);
+  const tips = fightTips(S);
+  return `<section class="rep-sec rep-grid fight-sec">
+    <div><h4>The Toggle fight</h4>${fromN(n)}${lead(lines)}
+      <div class="roles-strip" role="img" aria-label="Its role in each match">${Object.keys(ROLE_N).map((k) => R[k] ? `<span class="rs-${k}" style="flex:${R[k]}" title="${ROLE_N[k]}: ${R[k]}">${R[k] / n >= 0.2 ? `${ROLE_N[k]} ${R[k]}` : R[k]}</span>` : "").join("")}</div>
+      <p class="cap">Its role in each match: locker (a quarter or more of driver control at the far Toggles), guard (30% at its own), raider (mostly on the far side), scorer (the rest).</p>
+      <dl class="fight-facts">
+        <div><dt>Where it ends the match</dt><dd>${ends.map(([k, v]) => `${END_N[k]} ${v}`).join(" · ") || "not seen"}</dd></div>
+        ${aN ? `<div><dt>Its own Toggles in autonomous</dt><dd>set in its colour ${a.set || 0} of ${aN}</dd></div>` : ""}
+        ${ownN ? `<div><dt>Its own Toggles at the buzzer</dt><dd>kept ${own.ours || 0}, lost ${own.theirs || 0}${own.neutral ? `, neutral ${own.neutral}` : ""}</dd></div>` : ""}
+        ${farN ? `<div><dt>The other alliance's Toggles at the buzzer</dt><dd>taken ${far.ours || 0} of ${farN}</dd></div>` : ""}
+      </dl>
+      ${ownN + farN ? `<p class="cap">Toggle colours come from the walls the camera reads reliably, so some matches have none.</p>` : ""}</div>
+    <div>${fightField(F)}<p class="cap">Seen from its own side, bottom left. Gold bars are the other alliance's Toggles; the thicker the path, the more often it goes for that one.</p>
+      ${tips.length ? `<h5 class="vs-h">Playing against it</h5><ul class="vs-list">${tips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>
+  </section>`;
+}
 function reportParts(id) {
   const R = REP[id], st = TS[id];
   if (!R) return null;
@@ -749,7 +878,7 @@ function reportParts(id) {
     st?.midfield != null ? ["In the Midfield", st.midfield, "Inside the diamond"] : null,
     ["Ends in the Midfield", S.endgame?.midfield ?? avg((m) => (m.midfield_end ? 1 : 0)), "Share of matches, last 10 seconds"],
   ].filter(Boolean);
-  return { R, n, A, cov, events, cards, autonLead, kinds, ktot,
+  return { R, n, A, cov, events, cards, autonLead, kinds, ktot, fight: fightPart(id, S, n),
     basis: `<section class="rep-sec basis-sec"><h4>What this is based on</h4>${cov.html}
       <details class="used"><summary>The ${n} match${n === 1 ? "" : "es"} used${events.length ? `, at ${events.map((e) => esc(shortEv(e))).join(", ")}` : ""}</summary><ul class="ml cards">${cards}</ul></details>
       <p class="cap">Everything below comes from where the robot drove and what it carried in these matches, so it says how ${esc(id)} plays rather than what it scores.</p></section>`,
@@ -788,6 +917,7 @@ function showReport(id) {
     ${P.auton}
     ${P.goals}
     ${P.driver}
+    ${P.fight}
     ${P.robot}
   </div>`;
 }
@@ -880,7 +1010,7 @@ function route() {
   if (h.startsWith("team-")) { const id = h.slice(5).toUpperCase(); q.value = id; sugg.classList.remove("open"); showTeam(id); land($("#result")); }
 }
 {
-  window.VV = { UI, UI_SET, TRY, PHONE, UI_AREAS, ALT, $, esc, OFF, REP, TS, IDX, IDXM, NOREP, NOTES, TAKEN, T, frames, evList, ord, pct, bar, tlink, shortEv, evName, evDate, rank, nOn, thumb, watchSpr,
+  window.VV = { togglePlan, UI, UI_SET, TRY, PHONE, UI_AREAS, ALT, $, esc, OFF, REP, TS, IDX, IDXM, NOREP, NOTES, TAKEN, T, frames, evList, ord, pct, bar, tlink, shortEv, evName, evDate, rank, nOn, thumb, watchSpr,
     teamRows, coverage, reportParts, matchList, sideLine, scoutBlock, officialBlock, noteBox, watchouts, teamCard, planBlock, jumpStrip, matchView, evMatches, pickTable, pickFit, mixScores, autonClash,
     showTeam, showReport, sentenceFor, lead, fromN, watchBtn, repAvg, GKEY, PICK_SORTS, fillEvents, pickMatch, where, statsLink, yt, ytAt, drawNew: () => drawNew(), loadReplay: (...a) => loadReplay(...a), rpThumb: (x) => thumb(TH?.map?.[x.id] ? x.id : x.video) };
   try { await import("./options.js"); } catch (e) { console.error(e); }
