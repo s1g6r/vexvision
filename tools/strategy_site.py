@@ -133,7 +133,10 @@ def main():
         setups.setdefault(key, []).append(c)
     setup_out = sorted([{"setup": k, **grp(v)} for k, v in setups.items() if len(v) >= 15], key=lambda x: -x["vs_rating"])
 
-    out = {"points_per_rating": round(K, 2), "favourite_wins": round(fav, 3), "official_matches": int(len(d)),
+    fights = [r["sections"].get("fight") or {} for r in rep.values()]
+    rt = sum(f.get("readable_trips", 0) for f in fights); tk = sum(f.get("took", 0) for f in fights); hd = sum(f.get("held", 0) for f in fights)
+    out = {"trip_success": {"trips": rt, "took": tk, "held": hd},
+           "points_per_rating": round(K, 2), "favourite_wins": round(fav, 3), "official_matches": int(len(d)),
            "toggles": {"kept": grp(kept), "stolen": grp(stolen), "neutral": grp(neutral)},
            "steal_timing": [int(v) for v in h], "steals_last20": round(float(np.mean(np.array(steal_t) >= 100)), 3) if steal_t else None,
            "habits": habits, "setups": setup_out, "robot_matches": len(rows)}

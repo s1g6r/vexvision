@@ -64,9 +64,11 @@ const timing = `<figure class="sw-chart">
 const out = (k, label) => { const g = T[k]; if (!g) return ""; return `<div class="bz-row"><span class="bz-k">${label}<small>${g.n} Toggles</small></span>
   <div class="bz-bar" role="img" aria-label="${label}: won ${pct(g.won)} when ratings expected ${pct(g.expected)}"><i style="width:${g.won * 100}%"></i><b style="left:${g.expected * 100}%"></b></div>
   <span class="bz-n">${pct(g.won)}<small>expected ${pct(g.expected)}</small></span></div>`; };
+const TS2 = S.trip_success;
 const buzzer = `<figure class="sw-chart">
   <figcaption><b>Losing your Toggle at the buzzer costs about ${Math.round(T.kept.vs_rating - T.stolen.vs_rating)} points</b><span>How often the quadrant's own alliance won, with the white mark at what team ratings predicted</span></figcaption>
   ${out("kept", "Kept it")}${out("neutral", "Left neutral")}${out("stolen", "Lost it")}
+  ${TS2 && TS2.trips ? `<p class="cap bz-foot">Taking one is harder than it looks: of ${TS2.trips} trips to a Toggle we could read, ${Math.round(TS2.took / TS2.trips * 100)}% took it, and ${Math.round(TS2.held / Math.max(1, TS2.took) * 100)}% of those steals were still standing at the buzzer.</p>` : ""}
 </figure>`;
 const H2 = S.habits.filter((h) => h.teams >= 100);
 const maxAbs = Math.max(...H2.map((h) => Math.max(Math.abs(h.lo), Math.abs(h.hi))), 5);

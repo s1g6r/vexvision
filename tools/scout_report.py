@@ -53,9 +53,10 @@ def toggle_ends(mid, al, td):
         return None
     ser = json.load(open(p)).get("toggles") or {}
     oth = "blue" if al == "red" else "red"
-    out = {"auton": {}, "end": {}}
+    out = {"auton": {}, "end": {}, "series": {}}
     for q, s in ser.items():
         w = OWN_WALL[al][q]
+        out["series"][w] = [[t if t <= AUTON else AUTON + (t - td), c] for t, c in s if t <= td + 105]
         a = [c for t, c in s if t <= 15]
         e = [c for t, c in s if t <= td + 105]
         if a and w.startswith("own"):
@@ -199,11 +200,24 @@ def match_features(r, rb, meta):
                     while j < len(t) and at[j]:
                         j += 1
                     if t[min(j, len(t) - 1)] - t[i] >= 1.0 and t[i] - last_out >= 3.0:
-                        raids.append([round(float(clock[i]), 1), w])
+                        raids.append([round(float(clock[i]), 1), w, round(float(clock[min(j, len(t) - 1)]), 1)])
                     last_out = t[min(j, len(t) - 1)]; i = j
                 else:
                     i += 1
     raids.sort()
+    # which of those trips took the Toggle (on walls whose colour we can read), and whether it was still ours at the buzzer
+    tstate = toggle_ends(meta["id"], al, td)
+    steals = []
+    if tstate:
+        for c0, w, c1 in raids:
+            ser = tstate["series"].get(w)
+            if not ser:
+                continue
+            # the colour is only read once robots move off the Toggle, so the change can show up a few seconds after it leaves
+            took = [tt for (tt, col), (_, prev) in zip(ser[1:], ser[:-1]) if col == al and prev != al and c0 - 1 <= tt <= c1 + 6]
+            held = bool(took) and ser[-1][1] == al and max(tt for tt, col in ser if col == al) <= max(took) + 0.01
+            steals.append([c0, w, bool(took), held])
+        tstate = {k: v for k, v in tstate.items() if k != "series"}
     if last2.any():
         lx, ly = np.mean(ox[last2]), np.mean(oy[last2])
         near_w = [w for w, (tx, ty) in TOG_OWN.items() if np.hypot(lx - tx, ly - ty) < TOG_NEAR]
@@ -238,7 +252,7 @@ def match_features(r, rb, meta):
         "moving": round(float(len(moving) / max(1, len(v))), 3),
         "visits": [[round(a, 1), k, n_] for a, k, n_ in visits],
         "cycle_s": round(float(np.median(np.diff(starts))), 1) if len(starts) >= 3 else None,
-        "tog": tshare, "raids": raids, "end_at": end_at, "tog_state": toggle_ends(meta["id"], al, td),
+        "tog": tshare, "raids": raids, "end_at": end_at, "tog_state": tstate, "steals": steals,
         
         "carry": carry,
     }
@@ -427,6 +441,9 @@ def summarise(team, ms):
                     "late": round(sum(1 for r in raids if r[0] >= 95) / n, 2),
                     "target": {"far_top": sum(1 for r in raids if r[1] == "far_top"), "far_right": sum(1 for r in raids if r[1] == "far_right")},
                     "ends": ends, "auton": aut, "own_end": own_end, "far_end": far_end,
+                    "readable_trips": sum(len(m.get("steals") or []) for m in ms),
+                    "took": sum(x[2] for m in ms for x in (m.get("steals") or [])),
+                    "held": sum(x[3] for m in ms for x in (m.get("steals") or [])),
                     "guard_share": round(float(np.mean([m["tog"]["own_bottom"] + m["tog"]["own_left"] for m in ms])), 3),
                     "lock_share": round(float(np.mean([m["tog"]["far_top"] + m["tog"]["far_right"] for m in ms])), 3)}
     # --- endgame

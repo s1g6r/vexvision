@@ -1,4 +1,9 @@
 {
+ "trip_success": {
+  "trips": 796,
+  "took": 145,
+  "held": 75
+ },
  "points_per_rating": 1.28,
  "favourite_wins": 0.729,
  "official_matches": 878,

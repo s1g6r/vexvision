@@ -855,6 +855,7 @@ function fightPart(id, S, n) {
         <div><dt>Where it ends the match</dt><dd>${ends.map(([k, v]) => `${END_N[k]} ${v}`).join(" · ") || "not seen"}</dd></div>
         ${aN ? `<div><dt>Its own Toggles in autonomous</dt><dd>set in its colour ${a.set || 0} of ${aN}</dd></div>` : ""}
         ${ownN ? `<div><dt>Its own Toggles at the buzzer</dt><dd>kept ${own.ours || 0}, lost ${own.theirs || 0}${own.neutral ? `, neutral ${own.neutral}` : ""}</dd></div>` : ""}
+        ${F.readable_trips >= 3 ? `<div><dt>Trips that took the Toggle</dt><dd>${F.took} of ${F.readable_trips}${F.took ? `, ${F.held} still its colour at the buzzer` : ""} <span class="role">(league: about 1 in 5, and half of those hold)</span></dd></div>` : ""}
         ${farN ? `<div><dt>The other alliance's Toggles at the buzzer</dt><dd>taken ${far.ours || 0} of ${farN}</dd></div>` : ""}
       </dl>
       ${ownN + farN ? `<p class="cap">Toggle colours come from the walls the camera reads reliably, so some matches have none.</p>` : ""}</div>
