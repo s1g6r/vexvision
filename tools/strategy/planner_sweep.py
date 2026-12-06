@@ -1,7 +1,7 @@
 """The last-seconds planner (site2/js/strategy.js) in Python, swept over setups to find rules of thumb."""
 import json, itertools, math, collections
 import pathlib, sys
-PARK_P = float(sys.argv[1]) if len(sys.argv) > 1 else 1.0   # how often parking works, e.g. 0.6
+PARK_P = float(sys.argv[1]) if __name__ == '__main__' and len(sys.argv) > 1 else 1.0   # how often parking works, e.g. 0.6
 S = json.load(open(pathlib.Path(__file__).resolve().parents[2] / 'site2/data/strategy.json'))
 TB = S['trip_success']['by_time']; RT = S['retakes']
 def flip(left):
