@@ -16,7 +16,7 @@ Writes site2/data/reports.json: {team: {"n", "matches": [...], "summary": [sente
 "sections": {...}}}.
 Usage: python -m tools.scout_report --raw DIR --index site2/data/replays/index.json --out site2/data/reports.json
 """
-import argparse, json, os, re
+import sys, argparse, json, os, re
 import numpy as np
 from vexvision import field as F
 from tools.export_replay import smooth
@@ -541,6 +541,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", required=True); ap.add_argument("--index", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--flips", default="data/toggle_flips.json")
+    ap.add_argument("--goals", default="data/strategy/goal_colours.json")
     a = ap.parse_args()
     global REPLAYS
     REPLAYS = os.path.dirname(a.index)
@@ -559,8 +560,26 @@ def main():
             if f:
                 teams.setdefault(rb["team"], []).append(f)
     out = {}
+    GH = {}
+    if os.path.exists(a.goals):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import goal_colours
+        GH = goal_colours.habits(a.goals, a.raw)
     for team, ms in teams.items():
         summary, sec = summarise(team, ms)
+        gh = GH.get(team)
+        if gh and gh["n"] >= 3:
+            sec["goals"] = {k: v for k, v in gh.items() if k != "matches"}
+            sh = gh["yellow_matches"] / gh["n"]; side = "left" if gh["left"] >= gh["bottom"] else "bottom"
+            cnt = f"{gh['yellow_matches']} of {gh['n']} local matches"
+            if sh >= 0.5:
+                txt = f"Its alliance usually ends with yellow on its own Alliance Goals ({cnt}), mostly the {side} one. Whoever holds that Toggle at the buzzer gets those points."
+            elif sh >= 0.25:
+                txt = f"Its alliance sometimes ends with yellow on its own Alliance Goals ({cnt}), mostly the {side} one."
+            else:
+                txt = f"Its alliance rarely leaves yellow on its own Alliance Goals ({cnt}); it scores its own colour there."
+            at = next((i + 1 for i, x in enumerate(summary) if x.startswith("Mostly handles") or x.startswith("A gambler")), 2)
+            summary.insert(at, txt)
         out[team] = {"n": len(ms), "summary": summary, "sections": sec, "matches": ms, "tags": tags(sec, len(ms))}
     ranks(out)
     json.dump(out, open(a.out, "w"), separators=(",", ":"))

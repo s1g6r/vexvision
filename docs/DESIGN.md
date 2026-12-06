@@ -138,3 +138,9 @@ Brief: for 2360A's drive team and scouts, make the buzzer-time Toggle fight visi
 - Replaces How it's won, which Sagar found too big for the page. One job: given four teams, what should we do. Four labelled inputs in a row (two per row on phones) with team-number suggestions, plus a dropdown of your own matches, newest event first, so the usual case is one tap.
 - Result: a title with the season-rating odds, the Toggle plan on the left (the same component as Event prep), opponent cards on the right with a red left edge and the partner card with gold, then the last-seconds rules in a collapsible box, then print and copy-link. Prints as one column with the form hidden.
 - Scanner: 29 findings, the same set recorded earlier. Rendered at 1360 and 390 wide; site_check builds a plan and checks the page width.
+
+## Game plan: the calls, Dec 6 afternoon
+- "The calls" opens the plan because it answers the question Sagar asked first: go for their Toggle or not. Same row layout as "What to score where" (label left, verdict in bold then reasons), so the two read as one sheet. The count-at-0:45 checklist sits in a darker inset so it can be read on its own from the pit.
+- "Speed check" tops the side column: a five-column table with numbers right-aligned and tabular, your row in gold and theirs in red, then one plain-language line. Stays inside the card at 390 wide.
+- "Robots like yours" sits last in the side column: two lists of ways of playing with the margin against ratings (gold when 2+ better, red when 2+ worse), and a collapsed "New robot? Use its numbers" form. Teams not on video get the form open.
+- Rendered at 1300 and 390 wide; the title drops to 28px on phones so four team numbers fit. Scanner: 29, the same set as before.

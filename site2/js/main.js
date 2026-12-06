@@ -1110,6 +1110,142 @@ function scorePlan(me, partner, op) {
       <div><dt>Neutral Goals</dt><dd>Either alliance can add to them, so the other side can cover your top half with a gray-down Cup. Put your best halves in your Alliance Goals, which they can't touch, and cover their exposed halves on neutral Goals when you can.</dd></div>
     </dl></div>`;
 }
+/* ---------- The calls: when their Toggles are worth a trip, read from what they leave on their own Goals ---------- */
+// A Toggle you take and keep turns every yellow half in that quadrant from +10 for them into +10 for you: 20 points of margin each.
+// Steals in the last minute at local events stuck about 1 time in 6, and a trip costs roughly 20 seconds of scoring.
+const FT = 3.281;
+function holdRate() {
+  const L = STRAT.trip_success?.by_level?.local || [], last = L.slice(1);
+  const t = last.reduce((a, b) => a + b.trips, 0), h = last.reduce((a, b) => a + b.held, 0);
+  return t >= 30 ? h / t : 0.15;
+}
+function teamScore(n) {   // this team's alliance's usual score, from this season's results
+  const xs = [];
+  for (const m of Object.values(OFF.matches || {})) { if (m.rs == null) continue; if (m.red?.includes(n)) xs.push(m.rs); else if (m.blue?.includes(n)) xs.push(m.bs); }
+  if (xs.length < 4) return 52;
+  xs.sort((a, b) => a - b); return xs[xs.length >> 1];
+}
+function stakeOf(op, side) {   // yellow halves usually left in their own quadrant on that side: their Alliance Goal and the neutral Goal beside it
+  const G = op.map((n) => REP[n]?.sections?.goals).filter(Boolean);
+  if (!G.length) return null;
+  const avg = (k) => G.reduce((a, g) => a + g[k], 0) / G.length;
+  return { own: avg(side), all: avg(side + "_stake"), yellow: G.reduce((a, g) => a + g.yellow_matches, 0), n: G.reduce((a, g) => a + g.n, 0), teams: G.length };
+}
+function callSheet(me, partner, op) {
+  const S = (n) => REP[n]?.sections || {};
+  const p = holdRate(), tripS = 20, cost = tripS * teamScore(me) / 2 / 120;
+  const need = Math.max(1, Math.ceil(cost / (p * 20)));
+  const oneIn = Math.round(1 / p);
+  const r1 = (v) => (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, "");
+  // how they defend their own Toggles
+  const F = op.map((n) => S(n).fight).filter((f) => f && f.n >= 3);
+  const guards = F.some((f) => (f.roles?.guard || 0) * 2 >= f.n);
+  const lost = F.reduce((a, f) => a + (f.lost_during || 0), 0), back = F.reduce((a, f) => a + (f.retook || 0), 0);
+  const fast = F.map((f) => f.retake_s).filter((x) => x != null);
+  const retakes = lost >= 3 ? back / lost : null;
+  const RL = STRAT.retakes_level?.local || [];
+  const when = retakes != null && retakes >= 0.5 ? `They take lost Toggles back (${back} of ${lost}${fast.length ? `, often within ${Math.round(Math.min(...fast))} s` : ""}), so get there in the last 25 seconds, when a taken Toggle came back only ${pct(RL[2]?.back ?? 0.06)} of the time here.`
+    : retakes != null && retakes <= 0.34 ? `They rarely take a lost Toggle back (${back} of ${lost}), so you can go as early as 0:45 and get back to scoring.`
+    : `Decide at 0:45 and be on it by 0:30. Earlier than that, taken Toggles came back ${pct(RL[0]?.back ?? 0.57)} of the time here; in the last 20 seconds only ${pct(RL[2]?.back ?? 0.06)}.`;
+  const row = (side, label) => {
+    const st = stakeOf(op, side);
+    if (!st) return `<div><dt>${label}</dt><dd>We haven't seen these two at a local event with a clear view of their Goals. Use the count at 0:45 below.</dd></div>`;
+    const ev = p * 20 * st.all - cost;
+    const verdict = st.all >= need + 1 ? (guards ? `<b>Go if it's open.</b>` : `<b>Go for it.</b>`) : st.all >= need ? `<b>Worth a look.</b>` : `<b>Usually not worth the trip.</b>`;
+    return `<div><dt>${label}<small>their own ${side} quadrant</small></dt><dd>${verdict} They usually finish with about ${r1(st.all)} yellow halves there (${r1(st.own)} on their Alliance Goal, the rest on the neutral Goal beside it). Taking that Toggle swings about ${Math.round(20 * st.all)} points; with steals sticking about 1 time in ${oneIn}, a trip is worth about ${ev >= 0 ? "+" : "−"}${r1(Math.abs(ev))} on average.<span class="sp-how">From ${st.n} local matches of ${st.teams === 2 ? "these two" : "one of them"} where we could see the Goals at the buzzer; yellow was on their Alliance Goals in ${st.yellow}. A rough count from the stream.</span></dd></div>`;
+  };
+  // your own quadrants: what they'd win by taking your Toggles
+  const mine = [me, partner].map((n) => S(n).goals).filter(Boolean);
+  const trips = op.reduce((a, n) => a + (S(n).fight?.trips || 0), 0), b = op.every((n) => S(n).fight?.n >= 3) ? riskBand(trips) : null;
+  const myLine = mine.length ? (() => {
+    const side = mine.reduce((a, g) => a + g.left, 0) >= mine.reduce((a, g) => a + g.bottom, 0) ? "left" : "bottom";
+    const h = mine.reduce((a, g) => a + g[side + "_stake"], 0) / mine.length;
+    return `You usually leave about ${r1(h)} yellow halves in your ${side} quadrant${b ? `. Against pairs that make ${trips.toFixed(1)} trips a match, alliances lost their own Toggle ${pct(b.lost)} of the time` : ""}. If you see ${need + 1} or more yellow halves showing there at 0:30, keep a robot near that Toggle until 0:05, then park.`;
+  })() : `If you have ${need + 1} or more yellow halves showing in one of your quadrants at 0:30, keep a robot near that Toggle until 0:05, then park.`;
+  return `<div class="gp-card sp calls"><h4>The calls</h4>
+    <p class="sp-lead">Every yellow half in a quadrant is 20 points of margin to whoever holds its Toggle at the buzzer. A trip to their Toggle costs about ${tripS} seconds of scoring (about ${Math.round(cost)} points for your alliance) and sticks about 1 time in ${oneIn}, so it pays once there are about <b>${need} or more</b> yellow halves in that quadrant.</p>
+    <dl class="sp-rows">
+      ${row("left", "Their right Toggle")}
+      ${row("bottom", "Their top Toggle")}
+      <div><dt>When to go</dt><dd>${when}${guards ? " One of them usually sits by its own Toggles: go for the one it isn't on." : ""}</dd></div>
+      <div><dt>Your Toggles</dt><dd>${myLine}</dd></div>
+    </dl>
+    <div class="calls-check"><b>At 0:45, look up and count</b><ol>
+      <li>Yellow halves showing in each of their quadrants (their Alliance Goal and the neutral Goal next to it). ${need} or more: send a robot for that Toggle.</li>
+      <li>Where their robots are. If one is sitting on that Toggle, pick the other quadrant or keep scoring.</li>
+      <li>Yellow showing in your quadrants. ${need + 1} or more and they've been coming over: one robot stays near that Toggle.</li>
+      <li>The score. Behind by less than the yellow in one of their quadrants: that Toggle is your way back.</li>
+    </ol></div></div>`;
+}
+/* ---------- Speed check: who gets where first ---------- */
+function speedCard(me, partner, op) {
+  const row = (n, k) => { const R = S_(n); return { n, k, top: R.robot?.top_fps, cru: R.robot?.cruise_fps, cyc: R.scoring?.cycle_s, vis: R.scoring?.visits_per_match }; };
+  const S_ = (n) => REP[n]?.sections || {};
+  const rows = [row(me, "you"), row(partner, "partner"), ...op.map((n) => row(n, "op"))];
+  const f = (v, d = 1) => (v == null ? "–" : (Math.round(v * 10 ** d) / 10 ** d).toFixed(d));
+  const meR = rows[0], fastOp = rows.slice(2).filter((r) => r.top != null).sort((a, b) => b.top - a.top)[0];
+  let note = "";
+  if (meR.top != null && fastOp) {
+    const d = (meR.top - fastOp.top) * FT;
+    note = d >= 0.6 ? `You're quicker than both of them in a sprint. If you leave for their Toggle when they're at the far end, you get there first.`
+      : d <= -0.6 ? `${esc(fastOp.n)} is about ${f(-d)} ft/s faster than you flat out. Don't race it to a Toggle; go when it's busy at a Goal on the far side.`
+      : `Flat-out speeds are close, so position decides races: whoever is nearer at 0:30 gets there first.`;
+    const c = meR.cyc, oc = rows.slice(2).map((r) => r.cyc).filter((x) => x != null);
+    if (c != null && oc.length) { const best = Math.min(...oc); note += c <= best - 1 ? ` You also get between Goals faster than both (${f(c)} s against ${f(best)} s), so a scoring race favours you: keep scoring unless the yellow count says go.` : c >= best + 1.5 ? ` They score faster than you (${f(best)} s between Goals against your ${f(c)} s), so a straight scoring race favours them. Their Toggles are where you can make it up.` : ""; }
+  }
+  return `<div class="gp-card speed"><h4>Speed check<small>from tracked video</small></h4>
+    <table class="spd"><thead><tr><th></th><th>Top speed</th><th>Cruising</th><th>Between Goals</th><th>Goal visits</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr class="${r.k}"><th>${esc(r.n)}</th><td>${r.top == null ? "–" : f(r.top * FT) + " ft/s"}</td><td>${r.cru == null ? "–" : f(r.cru * FT) + " ft/s"}</td><td>${r.cyc == null ? "–" : f(r.cyc) + " s"}</td><td>${r.vis == null ? "–" : f(r.vis) + " a match"}</td></tr>`).join("")}
+    </tbody></table>${note ? `<p class="spd-note">${note}</p>` : ""}</div>`;
+}
+/* ---------- Robots like yours: what worked for robots with your speed and scoring pace ---------- */
+let LIKE = null;
+function likeData() {
+  if (LIKE) return LIKE;
+  const T = [], X = [];
+  for (const [t, r] of Object.entries(REP)) {
+    const S = r.sections || {}, rt = seasonRating(t);
+    if ((r.n || 0) < 4 || !S.scoring?.cycle_s || !S.robot?.top_fps || !S.robot?.cruise_fps || rt == null) continue;
+    T.push(t); X.push([S.scoring.cycle_s, S.scoring.visits_per_match, S.robot.cruise_fps, S.robot.top_fps, rt / 10]);
+  }
+  const mu = X[0].map((_, j) => X.reduce((a, x) => a + x[j], 0) / X.length);
+  const sd = X[0].map((_, j) => Math.sqrt(X.reduce((a, x) => a + (x[j] - mu[j]) ** 2, 0) / X.length) || 1);
+  return (LIKE = { T, X, mu, sd });
+}
+function likeYou(me, ov = {}) {
+  const D = likeData(), S = REP[me]?.sections || {}, rt = seasonRating(me);
+  const base = [ov.cyc ?? S.scoring?.cycle_s, ov.vis ?? S.scoring?.visits_per_match, ov.top != null ? ov.top * 0.5 : S.robot?.cruise_fps /* cruising is about half of top speed across tracked robots */, ov.top ?? S.robot?.top_fps, (rt ?? 50) / 10];
+  if (base.some((v) => v == null)) return null;
+  const z = (x) => x.map((v, j) => (v - D.mu[j]) / D.sd[j]), zm = z(base);
+  const near = D.T.map((t, i) => [t, Math.hypot(...z(D.X[i]).map((v, j) => v - zm[j]))]).filter(([t]) => t !== me).sort((a, b) => a[1] - b[1]).slice(0, 40).map(([t]) => t);
+  const K = STRAT.points_per_rating || 1.28, rows = [];
+  for (const t of near) for (const m of REP[t].matches || []) {
+    const o = OFF.matches?.[m.id]; if (!o || o.rs == null) continue;
+    const al = m.alliance, oa = al === "red" ? "blue" : "red", rr = [...o[al], ...o[oa]].map(seasonRating); if (rr.some((x) => x == null)) continue;
+    const mar = (o.rs - o.bs) * (al === "red" ? 1 : -1);
+    rows.push({ t, role: m.role, trips: (m.raids || []).length, late: (m.raids || []).some((x) => x[0] >= 95), end: m.end_at, res: mar - K * (rr[0] + rr[1] - rr[2] - rr[3]) });
+  }
+  const group = (key, names) => {
+    const g = {}; for (const r of rows) { const k = key(r); if (k == null) continue; (g[k] ||= []).push(r.res); }
+    return Object.entries(g).filter(([, v]) => v.length >= 12).map(([k, v]) => ({ k, name: names[k] || k, n: v.length, m: v.reduce((a, b) => a + b, 0) / v.length, se: Math.sqrt(v.reduce((a, b) => a + b * b, 0) / v.length - (v.reduce((a, b) => a + b, 0) / v.length) ** 2) / Math.sqrt(v.length) })).sort((a, b) => b.m - a.m);
+  };
+  const tripN = { 0: "No trips to their Toggles", 1: "One trip to their Toggles", 2: "Two or more trips" };
+  const roleN = { locker: "Sat on their Toggles", guard: "Guarded its own Toggles", raider: "Played on their side", scorer: "Stayed home and scored" };
+  return { near, n: rows.length, base, roles: group((r) => r.role, roleN), trips: group((r) => String(Math.min(2, r.trips)), tripN), ends: group((r) => (r.end === "mid" ? "mid" : r.end ? "other" : null), { mid: "Ended in the Midfield", other: "Ended somewhere else" }) };
+}
+function likeCard(me, ov) {
+  const L = likeYou(me, ov);
+  const S = REP[me]?.sections || {}, cyc = ov?.cyc ?? S.scoring?.cycle_s, top = ov?.top ?? S.robot?.top_fps;
+  const form = `<form class="like-form"><label>Seconds between Goals<input name="cyc" type="number" step="0.1" min="3" max="30" value="${cyc != null ? (Math.round(cyc * 10) / 10) : ""}"></label><label>Top speed, ft/s<input name="top" type="number" step="0.1" min="2" max="12" value="${top != null ? (Math.round(top * FT * 10) / 10) : ""}"></label><button class="btn ghost" type="submit">Find robots like this</button></form>`;
+  if (!L) return `<div class="gp-card like"><h4>Robots like yours</h4><p class="scout-note">We don't have ${esc(me)} on video yet. Put in your robot's numbers to find robots like it.</p>${form}</div>`;
+  const line = (g) => `<li><span>${esc(g.name)}</span><b class="${g.m >= 2 ? "up" : g.m <= -2 ? "down" : ""}">${Math.round(g.m) > 0 ? "+" : Math.round(g.m) < 0 ? "−" : ""}${Math.abs(Math.round(g.m))}</b><small>${g.n} matches</small></li>`;
+  const best = [...L.roles, ...L.trips].filter((g) => g.n >= 20).sort((a, b) => b.m - a.m)[0], worst = [...L.roles, ...L.trips].filter((g) => g.n >= 20).sort((a, b) => a.m - b.m)[0];
+  return `<div class="gp-card like"><h4>Robots like yours<small>the 40 closest in speed, scoring pace and rating</small></h4>
+    <p class="sp-lead">Closest: ${L.near.slice(0, 6).map((t) => `<a href="#report-${esc(t)}">${esc(t)}</a>`).join(", ")}. Across ${L.n} of their matches, here's how each way of playing did against what their ratings predicted (points of margin).</p>
+    <div class="like-cols"><ul>${L.roles.map(line).join("")}</ul><ul>${L.trips.map(line).join("")}${L.ends.map(line).join("")}</ul></div>
+    ${best && worst && best.m - worst.m >= 4 ? `<p class="spd-note">For robots like yours, <b>${esc(best.name.toLowerCase())}</b> did best and <b>${esc(worst.name.toLowerCase())}</b> did worst. Gaps under about ${Math.round(2 * (best.se + worst.se))} points could be luck.</p>` : `<p class="spd-note">No way of playing clearly beat the others for robots like yours, so go with the calls above.</p>`}
+    <details class="like-new"><summary>New robot? Use its numbers</summary>${form}</details></div>`;
+}
 /* ---------- Game plan: what to do against two given opponents, from every tracked match ---------- */
 const PLAN_KEYS = ["me", "partner", "op1", "op2"];
 const planIn = (k) => document.getElementById("plan-" + k);
@@ -1164,12 +1300,18 @@ function showPlan(me, partner, op1, op2) {
   try { localStorage.setItem("vv-me", me); } catch {}
   const op = [op1, op2], odds = planOdds(me, partner, op), tp = togglePlan(me, partner, op);
   out.innerHTML = `<div class="gp-top"><h3>${esc(me)} &amp; ${esc(partner)} vs ${esc(op1)} &amp; ${esc(op2)}</h3>${odds ? `<span class="gp-odds">Going by season ratings: <b>${Math.round(odds.win * 100)}%</b> to win, about ${odds.pts >= 0 ? "+" : "−"}${Math.abs(Math.round(odds.pts))} points</span>` : ""}</div>
-    <div class="gp"><div class="gp-main">${scorePlan(me, partner, op) || `<div class="gp-card"><p class="scout-note">There aren't enough tracked matches of these opponents to say what to score where. The rules below still apply.</p></div>`}${tp}${planBlock(me, partner, op)}</div>
-    <div class="gp-side"><h4 class="disp" style="font-size:26px;margin:0">Who you're up against</h4>${op.map((n) => planCard(n, "op")).join("")}
-      <h4 class="disp" style="font-size:26px;margin:6px 0 0">Your partner</h4>${planCard(partner, "partner")}</div></div>
+    <div class="gp"><div class="gp-main">${callSheet(me, partner, op)}${scorePlan(me, partner, op) || `<div class="gp-card"><p class="scout-note">There aren't enough tracked matches of these opponents to say what to score where. The rules below still apply.</p></div>`}${tp}${planBlock(me, partner, op)}</div>
+    <div class="gp-side">${speedCard(me, partner, op)}<h4 class="disp" style="font-size:26px;margin:6px 0 0">Who you're up against</h4>${op.map((n) => planCard(n, "op")).join("")}
+      <h4 class="disp" style="font-size:26px;margin:6px 0 0">Your partner</h4>${planCard(partner, "partner")}<div class="like-slot">${likeCard(me)}</div></div></div>
     ${planRules()}
     <div class="gp-acts"><button type="button" class="btn ghost" onclick="print()">Print this plan</button><button type="button" class="btn ghost gp-copy">Copy a link to this plan</button></div>`;
   drawNew();
+  const wireLike = () => out.querySelector(".like-form")?.closest(".like")?.querySelectorAll(".like-form").forEach((f) => f.addEventListener("submit", (e) => {
+    e.preventDefault(); const fd = new FormData(f), cyc = parseFloat(fd.get("cyc")), top = parseFloat(fd.get("top"));
+    out.querySelector(".like-slot").innerHTML = likeCard(me, { cyc: isFinite(cyc) ? cyc : undefined, top: isFinite(top) ? top / FT : undefined });
+    const d = out.querySelector(".like-new"); if (d) d.open = true; wireLike();
+  }));
+  wireLike();
   out.querySelector(".gp-copy").addEventListener("click", async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(location.href); b.textContent = "Link copied"; } catch { b.textContent = "Copy the address bar"; } setTimeout(() => { b.textContent = "Copy a link to this plan"; }, 2200); });
 }
 function planWith(o) {

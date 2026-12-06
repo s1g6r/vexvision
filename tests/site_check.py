@@ -65,6 +65,9 @@ async def main():
                         await pg.wait_for_function("!!document.querySelector('#plan-out .gp') && document.querySelectorAll('#plan-out .gp-card').length >= 3", timeout=20000)
                     except Exception:
                         problems.append(f"{screen} home: the game plan didn't build")
+                    miss = await pg.evaluate("['.calls', '.speed', '.like', '.calls-check'].filter((c) => !document.querySelector('#plan-out ' + c))")
+                    if miss:
+                        problems.append(f"{screen} home: the game plan is missing {', '.join(miss)}")
                     sw = await pg.evaluate("document.documentElement.scrollWidth")
                     if sw > st["w"] + 1:
                         problems.append(f"{screen} home: the game plan makes the page {sw} px wide")
