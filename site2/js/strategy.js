@@ -44,7 +44,7 @@ const svg = `<svg class="sw-field" viewBox="0 0 300 300" role="img" aria-label="
 </svg>`;
 const intro = `<div class="sw">
   <div class="sw-stage">${svg}
-    <div class="sw-hud"><span class="sw-clock">0:12</span><span class="sw-score"><b class="r">Red <i>94</i></b><b class="b">Blue <i>88</i></b></span></div>
+    <div class="sw-hud"><span class="sw-clock">0:12</span><span class="sw-score"><b class="r">Red <i>94</i><em class="sw-d" aria-hidden="true"></em></b><b class="b">Blue <i>88</i><em class="sw-d" aria-hidden="true"></em></b></span></div>
     <button type="button" class="chipbtn sw-play">${reduced ? "Play" : "Replay"}</button>
   </div>
   <div class="sw-copy">
@@ -340,6 +340,7 @@ function drawMid(t) {
   steps.forEach((p, i) => p.classList.toggle("on", i === k));
 }
 function draw(t) {   // t: seconds into the loop
+  floatDeltas(t);
   st.classList.toggle("m-mid", mode === "mid");
   if (mode === "mid") return drawMid(t);
   st.classList.remove("tie");
@@ -364,6 +365,19 @@ function draw(t) {   // t: seconds into the loop
   st.classList.toggle("final", t > 6.8); st.classList.toggle("flip", t > 4.6);
   const k = t < 1.2 ? 0 : t < 4.0 ? 1 : t < 5.8 ? 2 : 3;
   steps.forEach((p, i) => p.classList.toggle("on", i === k));
+}
+// score changes float up from the score they change
+const dR = st.querySelector(".sw-score .r .sw-d"), dB = st.querySelector(".sw-score .b .sw-d");
+const DELTAS = { steal: [["r", 4.6, "−30"], ["b", 4.6, "+30"]], touch: [["r", 4.6, "−30"], ["b", 4.6, "+30"], ["b", 6.8, "−30"]], mid: [["r", 4.5, "−20"], ["b", 6.8, "+8"]] };
+function floatDeltas(t) {
+  for (const [side, el] of [["r", dR], ["b", dB]]) {
+    const ev = DELTAS[mode].filter(([s0, at]) => s0 === side && t >= at && t < at + 1.4).pop();
+    if (!ev || reduced) { el.style.opacity = 0; continue; }
+    const a = t - ev[1];
+    el.textContent = ev[2]; el.classList.toggle("up", ev[2][0] === "+");
+    el.style.opacity = a < 0.15 ? a / 0.15 : a > 1.0 ? Math.max(0, (1.4 - a) / 0.4) : 1;
+    el.style.transform = `translateY(${4 + a * 12}px)`;
+  }
 }
 let t0 = null, playing = false, visible = false;
 function loop(now) {
