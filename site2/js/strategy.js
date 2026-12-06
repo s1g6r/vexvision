@@ -98,6 +98,12 @@ const setups = `<figure class="sw-chart">
   <p class="cap">Locker: a quarter of driver control at the other alliance's Toggles. Guard: 30% at its own. Raider: mostly on the far side. Scorer: the rest.</p>
 </figure>`;
 
+const RK = (S.risk || []).filter((b) => b.lost != null && b.n >= 20);
+const riskFig = RK.length ? `<figure class="sw-chart">
+  <figcaption><b>Opponents who travel take your Toggles</b><span>Share of an alliance's own Toggles lost at the buzzer, by how many trips to the other alliance's Toggles its two opponents usually make in a match</span></figcaption>
+  <div class="rk">${RK.map((b) => `<div class="rk-col"><span class="rk-v">${pct(b.lost)}</span><i style="height:${b.lost / Math.max(...RK.map((x) => x.lost)) * 100}%"></i><span class="rk-k">${b.to >= 99 ? `${b.from}+` : `${b.from}–${b.to}`} trips</span><small>${b.n} Toggles</small></div>`).join("")}</div>
+  <p class="cap">Every match plan in Event prep uses this to rate the risk to your Toggles.</p>
+</figure>` : "";
 const EV = (S.events || []).filter((e) => e.robot_matches >= 60);
 const evMax = Math.max(...EV.map((e) => e.trips), 1);
 const events = EV.length ? `<figure class="sw-chart wide">
@@ -130,7 +136,7 @@ function compare(id) {
     <a class="btn ghost" href="#report-${esc(id)}">${esc(id)}'s full Toggle fight</a>`;
 }
 
-root.querySelector(".won-body").innerHTML = intro + `<div class="sw-grid">${timing}${buzzer}</div>${tripWin}${habits}${events}<div class="sw-grid">${setups}${mine}</div>`;
+root.querySelector(".won-body").innerHTML = intro + `<div class="sw-grid">${timing}${buzzer}</div><div class="sw-grid">${riskFig}${tripWin.replace('class="sw-chart"', 'class="sw-chart tw-fig"')}</div>${habits}${events}<div class="sw-grid">${setups}${mine}</div>`;
 root.querySelector(".sw-find").addEventListener("submit", (e) => { e.preventDefault(); const id = root.querySelector("#sw-q").value.trim().toUpperCase(); if (id) compare(id); });
 const me = localStorage.getItem("vv-me") || "2360A";
 root.querySelector("#sw-q").value = me; compare(me);

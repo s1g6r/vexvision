@@ -1,4 +1,30 @@
 {
+ "risk": [
+  {
+   "from": 0,
+   "to": 2,
+   "n": 37,
+   "lost": 0.135
+  },
+  {
+   "from": 2,
+   "to": 3,
+   "n": 122,
+   "lost": 0.221
+  },
+  {
+   "from": 3,
+   "to": 4,
+   "n": 116,
+   "lost": 0.345
+  },
+  {
+   "from": 4,
+   "to": 99,
+   "n": 82,
+   "lost": 0.439
+  }
+ ],
  "events": [
   {
    "event": "Great Planes Signature",

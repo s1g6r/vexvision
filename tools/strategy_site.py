@@ -170,7 +170,27 @@ def main():
         xs = [x for r in rep.values() for m in r["matches"] for x in (m.get("steals") or []) if lo <= x[0] < hi]
         took = sum(x[2] for x in xs); held = sum(x[3] for x in xs)
         win.append({"label": label, "trips": len(xs), "took": took, "held": held})
-    out = {"events": events, "trip_success": {"trips": rt, "took": tk, "held": hd, "by_time": win},
+    # ---- how likely you are to lose a Toggle, from how often the two opponents usually go for Toggles
+    fightp = {t: r["sections"].get("fight") or {} for t, r in rep.items()}
+    risk_rows, seen = [], set()
+    for team, r in rep.items():
+        for m in r["matches"]:
+            key = (m["id"], m["alliance"]); ts = ((m.get("tog_state") or {}).get("end") or {})
+            o = off["matches"].get(m["id"])
+            if key in seen or not o:
+                continue
+            seen.add(key)
+            op = "blue" if m["alliance"] == "red" else "red"
+            fs = [fightp.get(x) for x in o[op]]
+            if any(not f or f.get("n", 0) < 3 for f in fs):
+                continue
+            thr = sum(f["trips"] for f in fs)
+            risk_rows += [(thr, v == "theirs") for w, v in ts.items() if w.startswith("own")]
+    risk = []
+    for lo, hi in ((0, 2), (2, 3), (3, 4), (4, 99)):
+        xs = [b for t_, b in risk_rows if lo <= t_ < hi]
+        risk.append({"from": lo, "to": hi, "n": len(xs), "lost": round(float(np.mean(xs)), 3) if xs else None})
+    out = {"risk": risk, "events": events, "trip_success": {"trips": rt, "took": tk, "held": hd, "by_time": win},
            "points_per_rating": round(K, 2), "favourite_wins": round(fav, 3), "official_matches": int(len(d)),
            "toggles": {"kept": grp(kept), "stolen": grp(stolen), "neutral": grp(neutral)},
            "steal_timing": [int(v) for v in h], "steals_last20": round(float(np.mean(np.array(steal_t) >= 100)), 3) if steal_t else None,

@@ -57,6 +57,7 @@ new MutationObserver(watchSpr).observe(document.body, { childList: true, subtree
 const IDX = await fetch("data/replays/index.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
 const NOREP = new Set(IDX.filter((x) => x.replay === false).map((x) => x.id));
 const REP = await fetch("data/reports.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+const STRAT = await fetch("data/strategy.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 
 /* ---------- a field view with an orbit you can drag ---------- */
 function stageField(canvas, marks, frame, opts = {}) {
@@ -567,6 +568,9 @@ function togglePlan(me, partner, op) {
     const left = (c) => { const k = Math.max(0, Math.round(120 - c)); return `${Math.floor(k / 60)}:${String(k % 60).padStart(2, "0")}`; };
     return ` Most of their trips come between ${left(q1)} and ${left(q3)} left on the clock.`; })() : "";
   const totalThreat = threat.bottom + threat.left;
+  // how often alliances lose one of their Toggles against opponents who travel this much (tools/strategy_site.py)
+  const oppTrips = op.reduce((a, n) => a + (S(n).fight?.n >= 3 ? S(n).fight.trips : NaN), 0);
+  const band = Number.isFinite(oppTrips) ? (STRAT.risk || []).find((b) => oppTrips >= b.from && oppTrips < b.to && b.lost != null && b.n >= 20) : null;
   const lostN = op.reduce((a, n) => a + (S(n).fight?.lost_during || 0), 0), backN = op.reduce((a, n) => a + (S(n).fight?.retook || 0), 0);
   const retakers = lostN >= 3 && backN * 3 >= lostN * 2, slow = lostN >= 3 && backN * 3 <= lostN;
   const answer = retakers ? ` They took back ${backN} of the ${lostN} Toggles they lost, so go later and stay on it until 0:03.` : slow ? ` They took back only ${backN} of the ${lostN} Toggles they lost, so an earlier steal can hold.` : "";
@@ -593,7 +597,7 @@ function togglePlan(me, partner, op) {
     `<li><b>Last 3 seconds:</b> everyone off the Toggles. A Toggle a robot is touching at the buzzer counts for nobody.</li>`,
   ].filter(Boolean);
   return `<div class="tp"><div class="tp-fig">${svg}<div class="tp-key"><span><i class="k-in"></i>They come for</span><span><i class="k-out"></i>You take</span></div></div>
-    <div class="tp-body"><b class="pm-plan-h">Toggle plan</b><ol class="tp-steps">${steps.join("")}</ol>
+    <div class="tp-body"><b class="pm-plan-h">Toggle plan</b>${band ? `<p class="tp-risk ${band.lost >= 0.4 ? "hi" : band.lost >= 0.28 ? "mid" : "lo"}"><b>${band.lost >= 0.4 ? "High" : band.lost >= 0.28 ? "Medium" : "Low"} risk to your Toggles.</b> These two make ${oppTrips.toFixed(1)} trips a match to the other alliance's Toggles between them; against opponents like that, ${Math.round(band.lost * 100)}% of Toggles were lost at the buzzer.</p>` : ""}<ol class="tp-steps">${steps.join("")}</ol>
     <div class="tp-time" aria-hidden="true"><span class="tt-a">Auton</span><span class="tt-s">Score</span><span class="tt-r">Raid</span><span class="tt-o">Off</span></div>
     <p class="role">From these teams' tracked matches: trips are visits to the other alliance's Toggles. Your side is bottom left.</p></div></div>`;
 }
