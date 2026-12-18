@@ -804,7 +804,8 @@ function fightLine(R) {
   const F = R?.sections?.fight; if (!F || F.n < 2) return "";
   const r = F.roles || {}, top = Object.keys(ROLE_N).sort((a, b) => (r[b] || 0) - (r[a] || 0))[0];
   const own = F.own_end || {}, ownN = (own.ours || 0) + (own.theirs || 0);
-  return `<div class="fight-line"><span><b>${ROLE_N[top]}</b> in ${r[top]} of ${F.n}</span><span><b>${F.trips.toFixed(1)}</b> trips a match to their Toggles</span>${ownN ? `<span>kept its own Toggles <b>${own.ours} of ${ownN}</b> times at the buzzer</span>` : ""}<span>parked in the Midfield in <b>${F.ends?.mid || 0} of ${F.n}</b></span></div>`;
+  const SCd = R?.sections?.scored;
+  return `<div class="fight-line"><span><b>${ROLE_N[top]}</b> in ${r[top]} of ${F.n}</span>${SCd ? `<span>scores about <b>${SCd.own + SCd.yellow >= 1 ? (SCd.own + SCd.yellow).toFixed(1) : "<1"}</b> Pin halves a match on video (<b>${SCd.yellow.toFixed(1)}</b> yellow)</span>` : ""}<span><b>${F.trips.toFixed(1)}</b> trips a match to their Toggles</span>${ownN ? `<span>kept its own Toggles <b>${own.ours} of ${ownN}</b> times at the buzzer</span>` : ""}<span>parked in the Midfield in <b>${F.ends?.mid || 0} of ${F.n}</b></span></div>`;
 }
 function fightTips(S) {
   const F = S.fight; if (!F) return [];
@@ -938,7 +939,7 @@ function reportParts(id) {
   return { R, n, A, cov, events, cards, autonLead, kinds, ktot, fight: fightPart(id, S, n),
     basis: `<section class="rep-sec basis-sec"><h4>What this is based on</h4>${cov.html}
       <details class="used"><summary>The ${n} match${n === 1 ? "" : "es"} used${events.length ? `, at ${events.map((e) => esc(shortEv(e))).join(", ")}` : ""}</summary><ul class="ml cards">${cards}</ul></details>
-      <p class="cap">Everything below comes from where the robot drove and what it carried in these matches, so it says how ${esc(id)} plays rather than what it scores.</p></section>`,
+      <p class="cap">Everything below comes from where the robot drove and what it carried in these matches, so it mostly says how ${esc(id)} plays. Scoring is read only where the stream shows the Goals clearly.</p></section>`,
     auton: A ? `<section class="rep-sec rep-grid">
       <div><h4>Autonomous</h4>${fromN(A.seen, "matches where we saw it")}${lead(autonLead)}<canvas class="heat auton big" width="360" height="360" data-team="${esc(id)}" aria-label="${esc(id)}'s autonomous routes"></canvas>
         <p class="cap">Its own side is at the bottom left. A filled dot is where it starts.${st?.auton_ft ? ` Moves about ${Math.round(st.auton_ft)} ft in the first 15 seconds.` : ""}</p></div>
@@ -947,8 +948,10 @@ function reportParts(id) {
     goals: `<section class="rep-sec rep-grid">
       <div><h4>Which Goals it goes to</h4>${fromN(n)}${lead(L.goals.filter((x) => !/colour|yellow|gambler/i.test(x)))}
         <div class="meters">${["own", "neutral", "center", "opp"].map((k) => { const v = (kinds[k] ?? 0) / ktot; return `<div class="meter"><span class="k">${KN[k]}<small>${v >= 0.45 ? "Most of the time" : v >= 0.25 ? "Often" : v >= 0.1 ? "Sometimes" : v > 0.02 ? "Rarely" : "Hardly ever"}</small></span>${bar(v, "", false)}</div>`; }).join("")}</div>
-        <p class="cap">From where it parks next to a Goal. The video shows where it goes, not what it scores.</p></div>
-      <div><h4>What it carries</h4>${lead(L.goals.filter((x) => /colour|yellow|gambler/i.test(x)))}${cm ? `<div class="colours"><span class="c-own" style="flex:${cm.own}"></span><span class="c-yel" style="flex:${cm.yellow}"></span><span class="c-oth" style="flex:${cm.other}"></span></div>
+        <p class="cap">From where it parks next to a Goal.</p>
+        ${S.scored ? `<h4 class="sub">What it scores</h4><div class="meters"><div class="meter"><span class="k">Scores more than this share of local teams<small>about ${(S.scored.own + S.scored.yellow).toFixed(1)} Pin halves a match: ${S.scored.own.toFixed(1)} of its colour, ${S.scored.yellow.toFixed(1)} yellow</small></span>${bar(RK.scored ?? 0)}</div></div>
+        <p class="cap">From ${S.scored.n} local matches: every time a Goal's stack grew, the robot at that Goal gets the credit. Counts are the halves the camera can see, so they run low; compare teams with each other, not with the scoreboard.</p>` : `<p class="cap">What it scores is only read at local events with a clear stream so far.</p>`}</div>
+      <div><h4>What it carries</h4>${lead(L.goals.filter((x) => /colour|yellow|gambler/i.test(x) && !/Pin halves on Goals/.test(x)))}${cm ? `<div class="colours"><span class="c-own" style="flex:${cm.own}"></span><span class="c-yel" style="flex:${cm.yellow}"></span><span class="c-oth" style="flex:${cm.other}"></span></div>
         <div class="meters"><div class="meter"><span class="k">Its own colour</span>${bar(cm.own, "own")}</div><div class="meter"><span class="k">Yellow</span>${bar(cm.yellow, "yel")}</div><div class="meter"><span class="k">The other alliance's colour</span>${bar(cm.other, "oth")}</div></div>
         <p class="cap">A rough read of the colour on and around the robot. Plates and flags still count a little.</p>` : `<p class="cap">Not enough clear views of the robot yet.</p>`}</div>
     </section>`,

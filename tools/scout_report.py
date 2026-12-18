@@ -524,7 +524,13 @@ def ranks(out):
     rank("visits", lambda r: r["sections"]["scoring"]["visits_per_match"])
     rank("cycle", lambda r: r["sections"]["scoring"]["cycle_s"], higher=False)
     rank("trips", lambda r: r["sections"]["fight"]["trips"] if r["n"] >= 3 else None)
+    rank("scored", lambda r: r["sections"].get("scored", {}).get("pts"))
     for t, r in out.items():
+        sc = r["sections"].get("scored"); ks = r["sections"].get("ranks", {}).get("scored")
+        if sc and ks is not None:
+            word = "more than most" if ks >= 0.6 else "less than most" if ks <= 0.35 else "about as much as most"
+            r["summary"].insert(min(1, len(r["summary"])),
+                f"Puts about {sc['own']:g} of its colour and {sc['yellow']:g} yellow Pin halves on Goals a match on video ({sc['n']} local matches), {word} local teams we read.")
         k = r["sections"].get("ranks", {}).get("top_fps"); sp = r["sections"]["robot"]["top_fps"]
         if k is not None and sp:
             word = "One of the fastest robots we tracked" if k >= 0.8 else "Quicker than most robots we tracked" if k >= 0.6 else "Slower than most robots we tracked" if k <= 0.2 else "Middle of the pack for speed"
@@ -542,6 +548,7 @@ def main():
     ap.add_argument("--raw", required=True); ap.add_argument("--index", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--flips", default="data/toggle_flips.json")
     ap.add_argument("--goals", default="data/strategy/stacks.json")
+    ap.add_argument("--credit", default="data/strategy/credit.json")
     a = ap.parse_args()
     global REPLAYS
     REPLAYS = os.path.dirname(a.index)
@@ -565,8 +572,34 @@ def main():
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import goal_colours
         GH = goal_colours.habits(a.goals, a.raw)
+    CR = json.load(open(a.credit)) if os.path.exists(a.credit) else {}
+    scored = {}
+    for mid, cr in CR.items():
+        for t, o in cr.items():
+            if not t.startswith("_") and not t.startswith("#"):
+                scored.setdefault(t, []).append((mid, o))
+    def scored_sec(team, ms):
+        rows = scored.get(team)
+        if not rows or len(rows) < 3:
+            return None
+        al = {m["id"]: m["alliance"] for m in ms}
+        own = [o["r"] if al.get(mid) == "red" else o["b"] for mid, o in rows if mid in al]
+        yel = [o["y"] for mid, o in rows if mid in al]
+        if len(own) < 3:
+            return None
+        goals = {}
+        for mid, o in rows:
+            for g, v in o["by_goal"].items():
+                goals[g] = goals.get(g, 0) + sum(v)
+        top = max(goals, key=goals.get) if goals else None
+        return {"n": len(own), "own": round(sum(own) / len(own), 1), "yellow": round(sum(yel) / len(yel), 1),
+                "pts": round((5 * sum(own) + 10 * sum(yel)) / len(own), 1), "top_goal": top}
+    SCORED = {}
     for team, ms in teams.items():
         summary, sec = summarise(team, ms)
+        sc = scored_sec(team, ms)
+        if sc:
+            sec["scored"] = sc; SCORED[team] = sc
         gh = GH.get(team)
         if gh and gh["n"] >= 3:
             sec["goals"] = {k: v for k, v in gh.items() if k != "matches"}
