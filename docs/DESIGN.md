@@ -144,3 +144,6 @@ Brief: for 2360A's drive team and scouts, make the buzzer-time Toggle fight visi
 - "Speed check" tops the side column: a five-column table with numbers right-aligned and tabular, your row in gold and theirs in red, then one plain-language line. Stays inside the card at 390 wide.
 - "Robots like yours" sits last in the side column: two lists of ways of playing with the margin against ratings (gold when 2+ better, red when 2+ worse), and a collapsed "New robot? Use its numbers" form. Teams not on video get the form open.
 - Rendered at 1300 and 390 wide; the title drops to 28px on phones so four team numbers fit. Scanner: 29, the same set as before.
+
+## Dec 18: calls wording
+- The calls' verdicts now have three steps: go, close call (with the count to look for at 0:45), not worth it. The small print says the yellow counts are halves the camera can see, with a few more usually hidden inside Goals and Cups. No layout changes.

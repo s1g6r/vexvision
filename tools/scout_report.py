@@ -541,7 +541,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", required=True); ap.add_argument("--index", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--flips", default="data/toggle_flips.json")
-    ap.add_argument("--goals", default="data/strategy/goal_colours.json")
+    ap.add_argument("--goals", default="data/strategy/stacks.json")
     a = ap.parse_args()
     global REPLAYS
     REPLAYS = os.path.dirname(a.index)

@@ -93,11 +93,20 @@ OWN = {"red": {"bottom": "SW", "left": "WS"}, "blue": {"bottom": "NE", "left": "
 NEUTRAL_IN = {"SW": "SE", "WS": "WN", "NE": "NW", "EN": "ES"}   # the neutral Goal in the same quadrant
 
 def halves(v):
+    if "halves" in v:
+        return v["halves"]
     y = v["yellow"] / max(1, v["frames"])
     return 0.0 if y < MIN_PX else round(y / PX_PER_HALF * 2) / 2
 
-def habits(goal_file=OUT, raw=RAW):
-    D = json.load(open(goal_file))
+STACKS = "data/strategy/stacks.json"
+
+def from_stacks(path=STACKS):
+    """The stack reader's output (tools/stackreader: expected scoring halves per Goal, red/blue/yellow, averaged over
+    frames just after the buzzer) in this file's form."""
+    return {m: {g: {"frames": 1, "halves": round(v[2] * 2) / 2} for g, v in gs.items()} for m, gs in json.load(open(path)).items()}
+
+def habits(goal_file=STACKS, raw=RAW):
+    D = from_stacks(goal_file) if goal_file.endswith("stacks.json") else json.load(open(goal_file))
     per = {}
     for mid, goals in D.items():
         try:
@@ -105,26 +114,30 @@ def habits(goal_file=OUT, raw=RAW):
         except Exception:
             continue
         for al in ("red", "blue"):
-            if not any(goals[g]["frames"] for g in OWN[al].values()):
+            if not any(g in goals and goals[g]["frames"] for g in OWN[al].values()):
                 continue
             row = {"match": mid}
             for side, g in OWN[al].items():
+                if g not in goals or not goals[g]["frames"]:
+                    row[side] = row[side + "_stake"] = None          # that Goal wasn't seen at the buzzer
+                    continue
                 row[side] = halves(goals[g])
-                row[side + "_stake"] = row[side] + halves(goals[NEUTRAL_IN[g]])
+                row[side + "_stake"] = row[side] + (halves(goals[NEUTRAL_IN[g]]) if NEUTRAL_IN[g] in goals else 0)
             for t in teams.get(al, []):
                 per.setdefault(t, []).append(row)
     out = {}
     for t, rows in per.items():
         n = len(rows)
-        yel = [r for r in rows if r["bottom"] + r["left"] >= 1]
+        def avg(k):
+            xs = [r[k] for r in rows if r[k] is not None]
+            return round(sum(xs) / len(xs), 1) if xs else 0.0
+        yel = [r for r in rows if (r["bottom"] or 0) + (r["left"] or 0) >= 1]
         out[t] = {
             "n": n,
             "yellow_matches": len(yel),
-            "avg": round(sum(r["bottom"] + r["left"] for r in rows) / n, 1),
-            "bottom": round(sum(r["bottom"] for r in rows) / n, 1),
-            "left": round(sum(r["left"] for r in rows) / n, 1),
-            "bottom_stake": round(sum(r["bottom_stake"] for r in rows) / n, 1),
-            "left_stake": round(sum(r["left_stake"] for r in rows) / n, 1),
+            "avg": round(sum((r["bottom"] or 0) + (r["left"] or 0) for r in rows) / n, 1),
+            "bottom": avg("bottom"), "left": avg("left"),
+            "bottom_stake": avg("bottom_stake"), "left_stake": avg("left_stake"),
             "matches": [[r["match"], r["bottom"], r["left"]] for r in rows],
         }
     return out
