@@ -531,6 +531,8 @@ def ranks(out):
             word = "more than most" if ks >= 0.6 else "less than most" if ks <= 0.35 else "about as much as most"
             r["summary"].insert(min(1, len(r["summary"])),
                 f"Puts about {sc['own']:g} of its colour and {sc['yellow']:g} yellow Pin halves on Goals a match on video ({sc['n']} local matches), {word} local teams we read.")
+            if sc.get("late") is not None and sc["late"] >= 0.35:
+                r["summary"].insert(min(2, len(r["summary"])), f"Saves a lot of its scoring for the end: {round(sc['late'] * 100)}% of the Pin halves we saw it add came in the last 30 seconds.")
         k = r["sections"].get("ranks", {}).get("top_fps"); sp = r["sections"]["robot"]["top_fps"]
         if k is not None and sp:
             word = "One of the fastest robots we tracked" if k >= 0.8 else "Quicker than most robots we tracked" if k >= 0.6 else "Slower than most robots we tracked" if k <= 0.2 else "Middle of the pack for speed"
@@ -592,8 +594,12 @@ def main():
             for g, v in o["by_goal"].items():
                 goals[g] = goals.get(g, 0) + sum(v)
         top = max(goals, key=goals.get) if goals else None
+        ev = [e for mid, o in rows if mid in al for e in o.get("events", [])]
+        tot = sum(e[3] for e in ev) or 1e-9
+        late = sum(e[3] for e in ev if e[0] >= 90) / tot
         return {"n": len(own), "own": round(sum(own) / len(own), 1), "yellow": round(sum(yel) / len(yel), 1),
-                "pts": round((5 * sum(own) + 10 * sum(yel)) / len(own), 1), "top_goal": top}
+                "pts": round((5 * sum(own) + 10 * sum(yel)) / len(own), 1), "top_goal": top,
+                "late": round(late, 2) if tot > 1 else None}
     SCORED = {}
     for team, ms in teams.items():
         summary, sec = summarise(team, ms)

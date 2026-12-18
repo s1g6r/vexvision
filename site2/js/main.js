@@ -1134,6 +1134,15 @@ function stakeOf(op, side) {   // yellow halves usually left in their own quadra
   const avg = (k) => G.reduce((a, g) => a + g[k], 0) / G.length;
   return { own: avg(side), all: avg(side + "_stake"), yellow: G.reduce((a, g) => a + g.yellow_matches, 0), n: G.reduce((a, g) => a + g.n, 0), teams: G.length };
 }
+function race(me, partner, op) {
+  // Pins scored, as credited from video: which alliance usually adds more to the Goals
+  const pts = (ns) => { const xs = ns.map((n) => REP[n]?.sections?.scored?.pts).filter((x) => x != null); return xs.length === ns.length ? xs.reduce((a, b) => a + b, 0) : null; };
+  const us = pts([me, partner]), them = pts(op);
+  if (us == null || them == null) return "";
+  const d = us - them;
+  const say = Math.abs(d) < 5 ? "About even on Pins, so the Toggles and the Midfield decide it." : d > 0 ? "You usually out-score them on Pins. Keep scoring, protect your Toggles, and only go for theirs when the count says so." : "They usually out-score you on Pins. Their Toggles and the Midfield are where you make it up.";
+  return `<div><dt>Scoring race<small>Pins only, from video</small></dt><dd>${say} On video your pair adds about ${Math.round(us)} points of Pins a match, theirs about ${Math.round(them)}.<span class="sp-how">Credited stack growth at local events, with yellow counted as owned. These counts run low, so use the gap, not the totals.</span></dd></div>`;
+}
 function callSheet(me, partner, op) {
   const S = (n) => REP[n]?.sections || {};
   const p = holdRate(), tripS = 20, cost = tripS * teamScore(me) / 2 / 120;
@@ -1170,6 +1179,7 @@ function callSheet(me, partner, op) {
     <dl class="sp-rows">
       ${row("left", "Their right Toggle")}
       ${row("bottom", "Their top Toggle")}
+      ${race(me, partner, op)}
       <div><dt>When to go</dt><dd>${when}${guards ? " One of them usually sits by its own Toggles: go for the one it isn't on." : ""}</dd></div>
       <div><dt>Your Toggles</dt><dd>${myLine}</dd></div>
     </dl>
@@ -1182,7 +1192,7 @@ function callSheet(me, partner, op) {
 }
 /* ---------- Speed check: who gets where first ---------- */
 function speedCard(me, partner, op) {
-  const row = (n, k) => { const R = S_(n); return { n, k, top: R.robot?.top_fps, cru: R.robot?.cruise_fps, cyc: R.scoring?.cycle_s, vis: R.scoring?.visits_per_match }; };
+  const row = (n, k) => { const R = S_(n); return { n, k, top: R.robot?.top_fps, cru: R.robot?.cruise_fps, cyc: R.scoring?.cycle_s, vis: R.scoring?.visits_per_match, sc: R.scored ? R.scored.own + R.scored.yellow : null }; };
   const S_ = (n) => REP[n]?.sections || {};
   const rows = [row(me, "you"), row(partner, "partner"), ...op.map((n) => row(n, "op"))];
   const f = (v, d = 1) => (v == null ? "–" : (Math.round(v * 10 ** d) / 10 ** d).toFixed(d));
@@ -1197,8 +1207,8 @@ function speedCard(me, partner, op) {
     if (c != null && oc.length) { const best = Math.min(...oc); note += c <= best - 1 ? ` You also get between Goals faster than both (${f(c)} s against ${f(best)} s), so a scoring race favours you: keep scoring unless the yellow count says go.` : c >= best + 1.5 ? ` They score faster than you (${f(best)} s between Goals against your ${f(c)} s), so a straight scoring race favours them. Their Toggles are where you can make it up.` : ""; }
   }
   return `<div class="gp-card speed"><h4>Speed check<small>from tracked video</small></h4>
-    <table class="spd"><thead><tr><th></th><th>Top speed</th><th>Cruising</th><th>Between Goals</th><th>Goal visits</th></tr></thead><tbody>
-    ${rows.map((r) => `<tr class="${r.k}"><th>${esc(r.n)}</th><td>${r.top == null ? "–" : f(r.top * FT) + " ft/s"}</td><td>${r.cru == null ? "–" : f(r.cru * FT) + " ft/s"}</td><td>${r.cyc == null ? "–" : f(r.cyc) + " s"}</td><td>${r.vis == null ? "–" : f(r.vis) + " a match"}</td></tr>`).join("")}
+    <table class="spd"><thead><tr><th></th><th>Top speed</th><th>Cruising</th><th>Between Goals</th><th>Pin halves scored</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr class="${r.k}"><th>${esc(r.n)}</th><td>${r.top == null ? "–" : f(r.top * FT) + " ft/s"}</td><td>${r.cru == null ? "–" : f(r.cru * FT) + " ft/s"}</td><td>${r.cyc == null ? "–" : f(r.cyc) + " s"}</td><td>${r.sc == null ? "–" : f(r.sc) + " a match"}</td></tr>`).join("")}
     </tbody></table>${note ? `<p class="spd-note">${note}</p>` : ""}</div>`;
 }
 /* ---------- Robots like yours: what worked for robots with your speed and scoring pace ---------- */

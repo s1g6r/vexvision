@@ -56,11 +56,15 @@ def credit_match(mid):
             rises = np.diff(np.r_[iso[0], iso])
             for k in np.nonzero(rises > 0.05)[0]:
                 who = nearest(robots, g, tt[k], allowed) or "_none"
-                o = out.setdefault(who, {"r": 0.0, "b": 0.0, "y": 0.0, "by_goal": {}})
+                o = out.setdefault(who, {"r": 0.0, "b": 0.0, "y": 0.0, "by_goal": {}, "events": []})
                 o[c] += rises[k]; bg = o["by_goal"].setdefault(gname, [0.0, 0.0, 0.0]); bg[ci] += rises[k]
+                # match clock: autonomous is the first 15 s, driver control 105 s after the pause
+                tm = tt[k] if tt[k] <= 16 else 15 + (tt[k] + P["t_start"] - P["t_driver"])
+                o["events"].append([round(float(tm), 1), gname, c, round(float(rises[k]), 2)])
     for o in out.values():
         for c in "rby": o[c] = round(o[c], 2)
         o["by_goal"] = {k: [round(x, 2) for x in v] for k, v in o["by_goal"].items()}
+        o["events"].sort()
     return out
 
 if __name__ == "__main__":
