@@ -615,9 +615,9 @@ const PICK_SORTS = [["rating", "Rating"], ["avg", "Points"], ["skills", "Skills"
 const togTrips = (n) => { const F = REP[n]?.sections?.fight; return F && F.n >= 2 ? F.trips : null; };
 /* your own mix: each slider weighs one thing, compared only with the other teams at this event */
 const MIX_KEYS = [["rating", "Rating", (t) => t.rating], ["avg", "Points a match", (t) => t.avg], ["skills", "Skills", (t) => t.skills],
-  ["speed", "Speed on video", (t) => REP[t.n]?.sections?.robot?.top_fps], ["goals", "Busy at the Goals", (t) => REP[t.n]?.sections?.scoring?.visits_per_match],
+  ["speed", "Speed on video", (t) => REP[t.n]?.sections?.robot?.top_fps], ["scored", "Pins scored on video", (t) => REP[t.n]?.sections?.scored?.pts], ["goals", "Busy at the Goals", (t) => REP[t.n]?.sections?.scoring?.visits_per_match],
   ["defence", "Time on the other side", (t) => REP[t.n]?.sections?.defence?.other_side]];
-const MIX = (() => { try { return { rating: 2, avg: 2, skills: 1, speed: 1, goals: 1, defence: 0, ...JSON.parse(localStorage.getItem("vv-mix") || "{}") }; } catch { return { rating: 2, avg: 2, skills: 1, speed: 1, goals: 1, defence: 0 }; } })();
+const MIX = (() => { try { return { rating: 2, avg: 2, skills: 1, speed: 1, scored: 1, goals: 0, defence: 0, ...JSON.parse(localStorage.getItem("vv-mix") || "{}") }; } catch { return { rating: 2, avg: 2, skills: 1, speed: 1, scored: 1, goals: 0, defence: 0 }; } })();
 function mixScores(ev) {
   const pct = {};
   MIX_KEYS.forEach(([k, , f]) => {
