@@ -531,7 +531,7 @@ def ranks(out):
         if sc and ks is not None:
             word = "more than most" if ks >= 0.6 else "less than most" if ks <= 0.35 else "about as much as most"
             r["summary"].insert(min(1, len(r["summary"])),
-                f"Puts about {sc['own']:g} of its colour and {sc['yellow']:g} yellow Pin halves on Goals a match on video ({sc['n']} local matches), {word} local teams we read.")
+                f"Puts about {sc['own']:g} of its colour and {sc['yellow']:g} yellow Pin halves on Goals a match on video ({sc['n']} matches), {word} teams we read.")
             if sc.get("late") is not None and sc["late"] >= 0.35:
                 r["summary"].insert(min(2, len(r["summary"])), f"Saves a lot of its scoring for the end: {round(sc['late'] * 100)}% of the Pin halves we saw it add came in the last 30 seconds.")
         k = r["sections"].get("ranks", {}).get("top_fps"); sp = r["sections"]["robot"]["top_fps"]
@@ -619,7 +619,7 @@ def main():
         if gh and gh["n"] >= 3:
             sec["goals"] = {k: v for k, v in gh.items() if k != "matches"}
             sh = gh["yellow_matches"] / gh["n"]; side = "left" if gh["left"] >= gh["bottom"] else "bottom"
-            cnt = f"{gh['yellow_matches']} of {gh['n']} local matches"
+            cnt = f"{gh['yellow_matches']} of {gh['n']} matches"
             if sh >= 0.5:
                 txt = f"Its alliance usually ends with yellow on its own Alliance Goals ({cnt}), mostly the {side} one. Whoever holds that Toggle at the buzzer gets those points."
             elif sh >= 0.25:

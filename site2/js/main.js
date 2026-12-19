@@ -1170,10 +1170,10 @@ function callSheet(me, partner, op) {
     : wLate <= 0.12 ? ` They do most of their stacking early (only ${pct(wLate)} of their Pins in the last 30 seconds), so what you count at 0:45 is close to what they'll finish with.` : "";
   const row = (side, label) => {
     const st = stakeOf(op, side);
-    if (!st) return `<div><dt>${label}</dt><dd>We haven't seen these two at a local event with a clear view of their Goals. Use the count at 0:45 below.</dd></div>`;
+    if (!st) return `<div><dt>${label}</dt><dd>We haven't seen these two in a match where the stream shows their Goals clearly. Use the count at 0:45 below.</dd></div>`;
     const ev = p * 20 * st.all - cost;
     const verdict = st.all >= need + 1 ? (guards ? `<b>Go if it's open.</b>` : `<b>Go for it.</b>`) : st.all >= need ? `<b>Worth a look.</b>` : st.all >= need - 1 ? `<b>Close call: go if you count ${need} or more at 0:45.</b>` : `<b>Usually not worth the trip.</b>`;
-    return `<div><dt>${label}<small>their own ${side} quadrant</small></dt><dd>${verdict} They usually finish with about ${r1(st.all)} yellow halves there (${r1(st.own)} on their Alliance Goal, the rest on the neutral Goal beside it). Taking that Toggle swings about ${Math.round(20 * st.all)} points; with steals sticking about 1 time in ${oneIn}, a trip is worth about ${ev >= 0 ? "+" : "−"}${r1(Math.abs(ev))} on average.<span class="sp-how">From ${st.n} local matches of ${st.teams === 2 ? "these two" : "one of them"} where we could see the Goals at the buzzer; yellow was on their Alliance Goals in ${st.yellow}. These are the halves the camera can see; a few more usually hide inside Goals and Cups.</span></dd></div>`;
+    return `<div><dt>${label}<small>their own ${side} quadrant</small></dt><dd>${verdict} They usually finish with about ${r1(st.all)} yellow halves there (${r1(st.own)} on their Alliance Goal, the rest on the neutral Goal beside it). Taking that Toggle swings about ${Math.round(20 * st.all)} points; with steals sticking about 1 time in ${oneIn}, a trip is worth about ${ev >= 0 ? "+" : "−"}${r1(Math.abs(ev))} on average.<span class="sp-how">From ${st.n} matches of ${st.teams === 2 ? "these two" : "one of them"} where we could see the Goals at the buzzer; yellow was on their Alliance Goals in ${st.yellow}. These are the halves the camera can see; a few more usually hide inside Goals and Cups.</span></dd></div>`;
   };
   // your own quadrants: what they'd win by taking your Toggles
   const mine = [me, partner].map((n) => S(n).goals).filter(Boolean);

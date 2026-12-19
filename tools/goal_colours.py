@@ -103,7 +103,11 @@ STACKS = "data/strategy/stacks.json"
 def from_stacks(path=STACKS):
     """The stack reader's output (tools/stackreader: expected scoring halves per Goal, red/blue/yellow, averaged over
     frames just after the buzzer) in this file's form."""
-    return {m: {g: {"frames": 1, "halves": round(v[2] * 2) / 2} for g, v in gs.items()} for m, gs in json.load(open(path)).items()}
+    D = json.load(open(path))
+    sig = path.replace("stacks.json", "stacks_sig.json")            # Signature matches read on the Mac
+    if os.path.exists(sig):
+        D.update(json.load(open(sig)))
+    return {m: {g: {"frames": 1, "halves": round(v[2] * 2) / 2} for g, v in gs.items()} for m, gs in D.items()}
 
 def habits(goal_file=STACKS, raw=RAW):
     D = from_stacks(goal_file) if goal_file.endswith("stacks.json") else json.load(open(goal_file))
