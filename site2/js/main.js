@@ -1201,7 +1201,7 @@ function callSheet(me, partner, op) {
 }
 /* ---------- Speed check: who gets where first ---------- */
 function speedCard(me, partner, op) {
-  const row = (n, k) => { const R = S_(n); return { n, k, top: R.robot?.top_fps, cru: R.robot?.cruise_fps, cyc: R.scoring?.cycle_s, vis: R.scoring?.visits_per_match, sc: R.scored ? R.scored.own + R.scored.yellow : null }; };
+  const row = (n, k) => { const R = S_(n); return { n, k, top: R.robot?.top_fps, cru: R.robot?.cruise_fps, cyc: R.scoring?.cycle_s, vis: R.scoring?.visits_per_match, sc: R.scored?.pts ?? null }; };
   const S_ = (n) => REP[n]?.sections || {};
   const rows = [row(me, "you"), row(partner, "partner"), ...op.map((n) => row(n, "op"))];
   const f = (v, d = 1) => (v == null ? "–" : (Math.round(v * 10 ** d) / 10 ** d).toFixed(d));
@@ -1216,8 +1216,8 @@ function speedCard(me, partner, op) {
     if (c != null && oc.length) { const best = Math.min(...oc); note += c <= best - 1 ? ` You also get between Goals faster than both (${f(c)} s against ${f(best)} s), so a scoring race favours you: keep scoring unless the yellow count says go.` : c >= best + 1.5 ? ` They score faster than you (${f(best)} s between Goals against your ${f(c)} s), so a straight scoring race favours them. Their Toggles are where you can make it up.` : ""; }
   }
   return `<div class="gp-card speed"><h4>Speed check<small>from tracked video</small></h4>
-    <table class="spd"><thead><tr><th></th><th>Top speed</th><th>Cruising</th><th>Between Goals</th><th>Pin halves scored</th></tr></thead><tbody>
-    ${rows.map((r) => `<tr class="${r.k}"><th>${esc(r.n)}</th><td>${r.top == null ? "–" : f(r.top * FT) + " ft/s"}</td><td>${r.cru == null ? "–" : f(r.cru * FT) + " ft/s"}</td><td>${r.cyc == null ? "–" : f(r.cyc) + " s"}</td><td>${r.sc == null ? "–" : f(r.sc) + " a match"}</td></tr>`).join("")}
+    <table class="spd"><thead><tr><th></th><th>Top speed</th><th>Cruising</th><th>Between Goals</th><th>Pin points a match</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr class="${r.k}"><th>${esc(r.n)}</th><td>${r.top == null ? "–" : f(r.top * FT) + " ft/s"}</td><td>${r.cru == null ? "–" : f(r.cru * FT) + " ft/s"}</td><td>${r.cyc == null ? "–" : f(r.cyc) + " s"}</td><td>${r.sc == null ? "–" : Math.round(r.sc)}</td></tr>`).join("")}
     </tbody></table>${note ? `<p class="spd-note">${note}</p>` : ""}</div>`;
 }
 /* ---------- Robots like yours: what worked for robots with your speed and scoring pace ---------- */
