@@ -347,6 +347,10 @@ def reason(P, official=None, looks=None, hint=None):
         # a video that starts in driver control has no autonomous to see: count back from the clock
         t_start = td - 15 if td is not None else start_by_motion(tracker)
     t_driver = driver_start(overlay_reads, t_start)
+    if P.get("times"):
+        # videos with no on-screen clock (a phone at a local event): autonomous and driver starts given by hand,
+        # because robot motion alone finds them within 2 s only about a third of the time
+        t_start, t_driver = P["times"]
     t_end = t_driver + 105 + 2 if t_driver is not None else max(p[0] for tr in tracker.tracks for p in tr.history)
     paths = {tr.tid: tr.history for tr in tracker.tracks}
     alliances = {tr.tid: tr.alliance for tr in tracker.tracks}

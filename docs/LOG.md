@@ -419,3 +419,10 @@
 - Toggle names now follow one rule everywhere: name the Toggle as you see it from your side ("their right Toggle"), then say whose quadrant it guards ("their own left quadrant"). The calls already did this; the Toggle plan and the report's busiest-Goal line named it from the other side first ("their left Toggle (your right one)"), so the same Toggle had two names on one page.
 - Scoring race: when Pins on video and season ratings disagree by a lot (10+ points one way, ratings 55%+ the other), it says so instead of quietly contradicting the odds at the top: either the points come from somewhere else (Toggles, Midfield, autonomous) or the video misses some stacking.
 - Reports: where scoring is read, the weak "Busy at the Goals" meter and "One of the busiest robots at the Goals" line are dropped (Goal visits barely track scoring; 8995H read as busier than only 7% of robots while scoring more than 94% of teams).
+
+### Dec 19, evening: matches with no stream (phone videos)
+- 32 of the 68 teams registered for Great Lakes #2, Cornfield Winter and State have no report, and none of them has any unread video: they only play at events nobody films. The only way to cover them is to film those events.
+- `tools/phone_match.py VIDEO --id ... --red A,B --blue C,D --auton S --driver S` reads a clip with no overlay. `analyze.reason` takes the two start times from `P["times"]` when given.
+- Why the times are asked for: finding autonomous and driver starts from robot motion alone (tried on ~250 matches with known times, several rules and thresholds) got both within 2 s only about 32% of the time; the tracked paths are too jittery before the match and the pause length varies (10 to 18 s).
+- Check: cc-qual31 with the stream's title bar and score panel blanked out, read as a phone video with the two times: tracks match the stream reading closely (red robots about 1 cm apart on average, blue 18 to 47 cm). Names come out undecided from a single clip, as with streams; the cross-match naming step settles them.
+- `docs/FILMING.md`: how to film a match so it reads well.
