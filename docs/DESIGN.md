@@ -147,3 +147,8 @@ Brief: for 2360A's drive team and scouts, make the buzzer-time Toggle fight visi
 
 ## Dec 18: calls wording
 - The calls' verdicts now have three steps: go, close call (with the count to look for at 0:45), not worth it. The small print says the yellow counts are halves the camera can see, with a few more usually hidden inside Goals and Cups. No layout changes.
+
+## Dec 19: when a team scores
+- Report, "What it scores": a thin rounded strip split four ways (autonomous, first 45 s of driver, next 30 s, last 30 s), with a key underneath giving each share. One gold ramp from dim to full gold, so later in the match reads brighter, matching the site's gold-as-emphasis rule; autonomous is a neutral grey because it reads low on video (robots hide the Goals while they score), and the caption says so. Checked at 1280 px and 390 px; the key wraps to two lines on phones.
+- The calls, "When to go": one extra sentence only when the opponents' late share is clearly high (28%+) or low (12% or less). No new row, so the sheet stays the same length.
+- Scanner: still the same 29 findings as before; nothing new from these changes. Removed 272 dead selectors left from How it's won; full-page screenshots of the main views were identical before and after apart from the moving video.
