@@ -543,7 +543,7 @@ def ranks(out):
             r["summary"].insert(min(3, len(r["summary"])), "Gets from Goal to Goal faster than most robots.")
         elif kc is not None and kc <= 0.25:
             r["summary"].insert(min(3, len(r["summary"])), "Takes its time between Goals compared with most robots.")
-        elif kv is not None and kv >= 0.8:
+        elif kv is not None and kv >= 0.8 and not sc:      # with scoring read, Pins say more than visits
             r["summary"].insert(min(3, len(r["summary"])), "One of the busiest robots at the Goals.")
 
 def main():

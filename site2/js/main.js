@@ -966,7 +966,7 @@ function reportParts(id) {
     </section>`,
     robot: `<section class="rep-sec"><h4>The robot</h4>${fromN(n)}${lead(L.robot)}<div class="meters two">
       ${rankLine("top_fps", "Top speed", "Faster than this share of robots we tracked")}
-      ${rankLine("visits", "Busy at the Goals", "Busier than this share of robots we tracked")}
+      ${S.scored ? "" : rankLine("visits", "Busy at the Goals", "Busier than this share of robots we tracked")}
       ${rankLine("cycle", "Quick between Goals", "Quicker than this share of robots we tracked")}
       ${RB.moving != null ? `<div class="meter"><span class="k">Time spent moving<small>Share of driver control</small></span>${bar(RB.moving)}</div>` : ""}</div>
       ${RB.ft ? `<p class="cap">Drives about ${Math.round(RB.ft)} ft a match.</p>` : ""}</section>` };
