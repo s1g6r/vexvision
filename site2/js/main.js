@@ -1087,6 +1087,13 @@ function midfieldOdds(op, ourParks) {   // chance you end with more / fewer robo
   ours.forEach((pu, u) => theirs.forEach((pt, t) => { if (u > t) more += pu * pt; else if (u < t) fewer += pu * pt; }));
   return { more, fewer, rate };
 }
+// which of your Toggles these opponents come for most ("left" / "bottom"), or null when it's about even
+function hotSide(op) {
+  const thr = { bottom: 0, left: 0 };
+  for (const n of op) { const F = REP[n]?.sections?.fight, T = F?.target || {}, tot = (T.far_top || 0) + (T.far_right || 0); if (F && tot) { thr.bottom += F.trips * T.far_top / tot; thr.left += F.trips * T.far_right / tot; } }
+  const hot = thr.bottom + thr.left > 0.5 ? (thr.left > thr.bottom * 1.4 ? "left" : thr.bottom > thr.left * 1.4 ? "bottom" : null) : null;
+  return { hot, cold: hot === "left" ? "bottom" : hot === "bottom" ? "left" : null };
+}
 function scorePlan(me, partner, op) {
   const S = (n) => REP[n]?.sections || {};
   const known = op.every((n) => S(n).fight?.n >= 3), trips = op.reduce((a, n) => a + (S(n).fight?.trips || 0), 0);
@@ -1094,15 +1101,11 @@ function scorePlan(me, partner, op) {
   if (!b) return "";
   const vOpen = yellowValue(b, false), vGuard = yellowValue(b, true);
   const r1 = (v) => (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, "");
-  // which of your Toggles they come for most
-  const thr = { bottom: 0, left: 0 };
-  for (const n of op) { const F = S(n).fight, T = F?.target || {}, tot = (T.far_top || 0) + (T.far_right || 0); if (F && tot) { thr.bottom += F.trips * T.far_top / tot; thr.left += F.trips * T.far_right / tot; } }
-  const hot = thr.bottom + thr.left > 0.5 ? (thr.left > thr.bottom * 1.4 ? "left" : thr.bottom > thr.left * 1.4 ? "bottom" : null) : null;
-  const cold = hot === "left" ? "bottom" : hot === "bottom" ? "left" : null;
+  const { hot, cold } = hotSide(op);
   const showYellow = vOpen >= 6 ? "yes" : vGuard >= 6 ? "guard" : "no";
   const decision = showYellow === "yes" ? `<b>Show yellow</b> in your own quadrants: each yellow half is worth about ${r1(vOpen)} against these two, more than your colour's 5.`
-    : showYellow === "guard" ? `<b>Show your colour unless you'll guard.</b> A yellow half in your quadrants is worth about ${r1(vOpen)} against these two, less than your colour's 5. With a robot near the Toggle when they come it rises to about ${r1(vGuard)}, so show yellow only in a quadrant you'll guard${cold ? ` (your ${cold} one: they mostly come for your ${hot} Toggle)` : ""}.`
-    : `<b>Show your colour.</b> These two make ${trips.toFixed(1)} trips a match to the other alliance's Toggles between them; against pairs like that, alliances kept their own Toggle ${pct(b.kept)} of the time and lost it ${pct(b.lost)}. That makes a yellow half in your quadrants worth about ${r1(vOpen)} (about ${r1(vGuard)} even with a guard), less than your colour's sure 5.`;
+    : showYellow === "guard" ? `<b>Show your colour unless you'll guard.</b> A yellow half in your quadrants is worth about ${r1(vOpen)} against these two, ${vOpen >= 5 ? "barely more than your colour's sure 5, and it can swing to −10" : "less than your colour's sure 5"}. With a robot near the Toggle when they come it rises to about ${r1(vGuard)}, so show yellow only in a quadrant you'll guard${cold ? `. They mostly come for your ${hot} Toggle: yellow is safest in your ${cold} quadrant, and in your ${hot} one only if a robot will stay near that Toggle at the end` : ""}.`
+    : `<b>Show your colour.</b> These two make ${trips.toFixed(1)} trips a match to the other alliance's Toggles between them; against pairs like that, alliances kept their own Toggle ${pct(b.kept)} of the time and lost it ${pct(b.lost)}. That makes a yellow half in your quadrants worth about ${r1(vOpen)} (about ${r1(vGuard)} even with a guard), ${vGuard >= 5 ? "not enough above your colour's sure 5 to risk the −10" : "less than your colour's sure 5"}.`;
   const cup = showYellow === "no" ? "Put the yellow half of each Pin where the next Cup's gray side covers it, so your colour stays showing. Leave yellow/yellow Pins out of your quadrants."
     : showYellow === "guard" ? `In the quadrant you guard, hide your colour's half under the gray side and keep yellow showing; yellow/yellow Pins go there too. Everywhere else, hide yellow.`
     : "Hide your colour's half under each Cup's gray side and keep yellow showing; this is where yellow/yellow Pins pay best.";
@@ -1196,7 +1199,8 @@ function callSheet(me, partner, op) {
   const myLine = mine.length ? (() => {
     const side = mine.reduce((a, g) => a + g.left, 0) >= mine.reduce((a, g) => a + g.bottom, 0) ? "left" : "bottom";
     const h = mine.reduce((a, g) => a + g[side + "_stake"], 0) / mine.length;
-    return `You usually leave about ${r1(h)} yellow halves in your ${side} quadrant${b ? `. Against pairs that make ${trips.toFixed(1)} trips a match, alliances lost their own Toggle ${pct(b.lost)} of the time` : ""}. If you see ${need + 1} or more yellow halves showing there at 0:30, keep a robot near that Toggle until 0:05, then park.`;
+    const hs = hotSide(op).hot;
+    return `You usually leave about ${r1(h)} yellow halves in your ${side} quadrant${hs === side ? `, and that's the Toggle these two come for most` : hs ? ` (they come for your ${hs} Toggle more)` : ""}${b ? `. Against pairs that make ${trips.toFixed(1)} trips a match, alliances lost their own Toggle ${pct(b.lost)} of the time` : ""}. If you see ${need + 1} or more yellow halves showing there at 0:30, keep a robot near that Toggle until 0:05, then park.`;
   })() : `If you have ${need + 1} or more yellow halves showing in one of your quadrants at 0:30, keep a robot near that Toggle until 0:05, then park.`;
   return `<div class="gp-card sp calls"><h4>The calls</h4>
     <p class="sp-lead">Every yellow half in a quadrant is 20 points of margin to whoever holds its Toggle at the buzzer. A trip to their Toggle costs about ${tripS} seconds of scoring (about ${Math.round(cost)} points for your alliance) and sticks about 1 time in ${oneIn}, so it pays once there are about <b>${need} or more</b> yellow halves in that quadrant.</p>

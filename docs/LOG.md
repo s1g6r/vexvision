@@ -411,3 +411,8 @@
 - Still wrong sometimes: Great Lakes' wide lens puts a few robots in the wrong place on the field, so the nearest robot isn't always the one at the Goal in the picture.
 - **Credit now asks the picture first.** For each rise, the robot whose box comes closest to the Goal's base in the picture over the 8 s before (in box sizes, with a small penalty for time away from the rise) gets the credit if it is within 0.6 box sizes; otherwise it falls back to the nearest field position. Where the two disagreed (53 of 478 sampled placements), the picture was right about 5 times to the field's 2 when checked by eye, mostly at Great Lakes where the wide lens bends field positions. Teams vs season rating went 0.59 to 0.60 (halves 0.61); alliance vs official unchanged.
 - Third sample after both fixes (24 placements): 21 clearly right, 2 unclear, 1 wrong. Across the three samples, the share confirmed right by eye went from about 78% to about 88%.
+
+### Dec 19, evening: reading the Game plan as a whole
+- Read a full plan (2360A & 2360C vs 8995H & 355T) end to end. Two fixes:
+  - "What to score where" said to guard the quadrant the opponents don't come for, while the Toggle plan and "Your Toggles" said to watch the one they do. Now it says yellow is safest in the quadrant they rarely come for, and goes in the other one only if a robot will stay near that Toggle; "Your Toggles" says when your usual yellow quadrant is the one they come for most (`hotSide()` shared by both).
+  - A yellow half worth 5.9 was called "less than your colour's 5". When it is between 5 and 6 it now says "barely more than your colour's sure 5, and it can swing to −10" (the bar for recommending yellow is 6).
