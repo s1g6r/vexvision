@@ -390,3 +390,9 @@
 - Fight line (Game plan and Event prep opponent cards) now gives Pin points on the shared scale and the yellow share, instead of raw halves that weren't comparable across streams. Check: across 162 teams with a report and a season rating, scaled points vs rating r = 0.61, raw 0.61 (most of these teams are from Signatures, where the scale is the same for everyone; the scale matters for comparing Cornfield with Great Lakes teams).
 - Mac back to three workers at 12:04 UTC after an hour with no bot checks at two.
 - Pick list: new "Pins on video" sort, and a "N Pin points a match" tag on each scouted team.
+
+### Dec 19, end of the overnight run (18:15 UTC)
+- 826 of 1,004 Signature matches read on the Mac and shipped, plus the 142 local matches: 968 matches with scoring credit. Teams with a "What it scores" section: 328 (was 60 at the start of the night); teams with a yellow-per-quadrant line: 427 (was 58).
+- Credited points against season rating: 0.58 across all 442 teams with 3+ matches, 0.54 for the 384 Signature teams. Alliance credit against official scores is about 0.5. Stream scale: Cornfield 1.78, Great Lakes 1.19, Signatures 1.73.
+- Tried and dropped: a wider search for the scoring robot (10 s back, 1.5 m) cut "no robot near" from 11% to 6% but didn't improve any check, so it stayed at 8 s and 1.2 m.
+- The Mac keeps going on the last ~180 matches with three workers (no bot checks since 10:11 UTC). New readings reach the site only when a session runs `tools/stackreader/after_pull.sh` on a fresh `macjob/export.tgz`. A file named STOP in `macjob/stackjob` stops the workers.
