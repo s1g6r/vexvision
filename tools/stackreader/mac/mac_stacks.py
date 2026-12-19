@@ -60,6 +60,7 @@ def stream_url(vid):
     u = info.get("url") or info["requested_formats"][0]["url"]
     URLS[vid] = (u, time.time()); return u
 
+GAP = 25                                      # seconds between matches per worker
 FAILS = os.path.join(H, f"fails_{K}.json")          # download failures per match; given up on after 3 runs
 def fails():
     try: return json.load(open(FAILS))
@@ -88,6 +89,7 @@ for j in mine:
     mid = j["id"]; tl = os.path.join(OUT, mid + ".json"); en = os.path.join(OUT, mid + ".end.json")
     if os.path.exists(en):
         continue
+    time.sleep(GAP)                              # space out requests to YouTube
     t0 = time.time(); clip = os.path.join(TMP, mid + ".mp4")
     try:
         if not fetch(j, clip):
