@@ -606,9 +606,22 @@ def main():
         late = sum(e[3] for e in ev if e[0] >= 90) / tot
         cuts = [(-1, 15.5), (15.5, 60), (60, 90), (90, 999)]          # autonomous, first 45 s, next 30 s, last 30 s
         when = [round(sum(e[3] for e in ev if lo < e[0] <= hi) / tot, 2) for lo, hi in cuts] if tot > 3 else None
+        # matches to watch it score: its three biggest scoring matches, each from 5 s before its biggest placement
+        best = []
+        per = sorted(((sum(e[3] for e in o.get("events", [])), mid, o) for mid, o in rows if mid in al), key=lambda x: x[0], reverse=True)[:3]
+        lab = {m["id"]: m.get("match") for m in ms}
+        for tot_h, mid, o in per:
+            if tot_h < 1 or not o.get("events"):
+                continue
+            c = max(o["events"], key=lambda e: e[3])[0]
+            try:
+                P = json.load(open(os.path.join(a.raw, mid + ".json"))); drv = P["t_driver"] - P["t_start"]
+            except Exception:
+                continue
+            best.append({"id": mid, "match": lab.get(mid), "t": round(max(0, (c if c <= 15 else drv + c - 15) - 5), 1), "clock": round(c), "halves": round(tot_h, 1)})
         nm = len([1 for mid, o in rows if mid in al])
         auto = sum(e[3] for e in ev if e[0] <= 15.5) / max(nm, 1)
-        return {"when": when, "auto": round(auto, 1), "n": len(own), "own": round(sum(own) / len(own), 1), "yellow": round(sum(yel) / len(yel), 1),
+        return {"when": when, "auto": round(auto, 1), "watch": best, "n": len(own), "own": round(sum(own) / len(own), 1), "yellow": round(sum(yel) / len(yel), 1),
                 "pts": round(sum(adj) / len(adj), 1), "pts_seen": round((5 * sum(own) + 10 * sum(yel)) / len(own), 1), "top_goal": top,
                 "late": round(late, 2) if tot > 1 else None}
     SCORED = {}
