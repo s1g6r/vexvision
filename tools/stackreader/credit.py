@@ -40,10 +40,38 @@ def nearest(robots, g, t_rel, allowed, back=8.0, fwd=1.0, maxd=1200.0, dist=Fals
         if d < bd: best, bd = team, d
     return (best, bd) if dist else best
 
+from vexvision import calibrate as C
+
+class Pics:
+    """The robots' boxes in the picture (box_log, about once a second) and each frame's field fit, for asking which
+    robot was touching a Goal in the picture. Checked against video, this beats field positions where they disagree,
+    mostly because Great Lakes' wide lens bends the field positions."""
+    def __init__(self, P):
+        self.ok = bool(P.get("box_log")) and bool(P.get("cal_log"))
+        if not self.ok: return
+        self.who = {str(r["track"]): (r["team"] or f"#{r['track']}", r["alliance"]) for r in P["robots"]}
+        self.cal = P["cal_log"]; self.cts = np.array([x[0] for x in self.cal])
+        self.bl = P["box_log"]; self.bts = np.array([x[0] for x in self.bl])
+    def nearest(self, g, T, allowed, back=8.0, fwd=1.0):
+        """Robot whose box comes closest to the Goal's base in the picture, in box sizes (0 = touching), with a small
+        penalty for being further from the moment the stack grew. Returns (team, distance) per alliance."""
+        best = {}
+        for t in np.arange(T - back, T + fwd + 0.01, 1.0):
+            j = int(np.argmin(abs(self.cts - t))); b = int(np.argmin(abs(self.bts - t)))
+            if abs(self.cts[j] - t) > 2 or abs(self.bts[b] - t) > 1.5: continue
+            u, v = C.to_img(np.array(self.cal[j][1]), [[g.x, g.y]])[0]
+            for k, (x0, y0, x1, y1) in self.bl[b][1].items():
+                team, al = self.who.get(k, (None, None))
+                if team is None: continue
+                d = np.hypot(max(x0 - u, 0, u - x1), max(y0 - v, 0, v - y1)) / max(x1 - x0, y1 - y0, 1) + 0.02 * abs(t - T)
+                if al not in best or d < best[al][1]: best[al] = (team, d)
+        mine = [best[a] for a in best if allowed in (None, a)]
+        return (min(mine, key=lambda x: x[1]) if mine else (None, 9.0)), best
+
 def credit_match(mid):
     d = json.load(open(f"{TL}/{mid}.json")); P = json.load(open(f"{RAW}/{mid}.json"))
     t = np.array(d["t"]); rel = t - P["t_start"]
-    robots = robot_xy(P); out = {}
+    robots = robot_xy(P); out = {}; pics = Pics(P)
     for gname, ser in d["goals"].items():
         g = F.GOAL_BY_NAME[gname]; allowed = g.kind if g.kind in ("red", "blue") else None
         ok = np.array([v is not None for v in ser])
@@ -57,8 +85,21 @@ def credit_match(mid):
             for k in np.nonzero(rises > 0.05)[0]:
                 # a red or blue half almost always comes from that alliance's robot (each Pin's coloured half is its
                 # owner's colour; only the 4 red/blue Pins break this), so look only at that alliance for those
-                who, dw = nearest(robots, g, tt[k], allowed or (None if c == "y" else {"r": "red", "b": "blue"}[c]), dist=True)
-                if who and not allowed and c != "y":
+                need = allowed or (None if c == "y" else {"r": "red", "b": "blue"}[c])
+                if pics.ok:
+                    (pw, pd), allal = pics.nearest(g, tt[k] + P["t_start"], need)
+                    other = min((v[1] for a, v in allal.items() if need and a != need), default=9.0)
+                    if pw and pd <= 0.6 and not (need and not allowed and pd > 0.3 and other < 0.05):
+                        who = pw
+                    elif pw and need and not allowed and other < 0.05:
+                        who = None       # only the other alliance's robot is at the Goal: not a placement of ours
+                    else:
+                        who = "?"
+                else:
+                    who = "?"
+                if who == "?":
+                  who, dw = nearest(robots, g, tt[k], need, dist=True)
+                  if who and not allowed and c != "y":
                     # a robot of the other alliance right at the Goal while ours is far off: checked against video, that
                     # "rise" is usually the other robot blocking or nudging the stack, not a placement
                     _, da = nearest(robots, g, tt[k], None, dist=True)
