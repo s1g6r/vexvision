@@ -1160,9 +1160,12 @@ function race(me, partner, op) {
   const pts = (ns) => { const xs = ns.map((n) => REP[n]?.sections?.scored?.pts).filter((x) => x != null); return xs.length === ns.length ? xs.reduce((a, b) => a + b, 0) : null; };
   const us = pts([me, partner]), them = pts(op);
   if (us == null || them == null) return "";
-  const d = us - them;
-  const say = Math.abs(d) < 5 ? "About even on Pins, so the Toggles and the Midfield decide it." : d > 0 ? "You usually out-score them on Pins. Keep scoring, protect your Toggles, and only go for theirs when the count says so." : "They usually out-score you on Pins. Their Toggles and the Midfield are where you make it up.";
-  return `<div><dt>Scoring race<small>Pins only, from video</small></dt><dd>${say} Your pair adds about ${Math.round(us)} points of Pins a match, theirs about ${Math.round(them)}.<span class="sp-how">Credited stack growth on video, with yellow counted as owned. Each kind of stream misses some Pins (hidden inside Goals and behind other stacks), so counts are scaled up by how far that stream's readings fell short of official scores. Use the gap more than the totals.</span></dd></div>`;
+  const d = us - them, od = planOdds(me, partner, op);
+  const clash = od && ((d <= -10 && od.win >= 0.55) || (d >= 10 && od.win <= 0.45));
+  const say = clash ? (d < 0 ? `They put more Pins up (about ${Math.round(them)} points a match to your ${Math.round(us)}), yet season ratings still favour you. Either you win your points somewhere else (Toggles, the Midfield, autonomous) or the video misses some of your stacking; either way, don't try to out-stack them, play the Toggles.`
+      : `You put more Pins up (about ${Math.round(us)} points a match to their ${Math.round(them)}), yet season ratings favour them. Either they make it up somewhere else (Toggles, the Midfield, autonomous) or the video misses some of their stacking; either way, keep scoring and protect your Toggles.`)
+    : Math.abs(d) < 5 ? "About even on Pins, so the Toggles and the Midfield decide it." : d > 0 ? "You usually out-score them on Pins. Keep scoring, protect your Toggles, and only go for theirs when the count says so." : "They usually out-score you on Pins. Their Toggles and the Midfield are where you make it up.";
+  return `<div><dt>Scoring race<small>Pins only, from video</small></dt><dd>${say}${clash ? "" : ` Your pair adds about ${Math.round(us)} points of Pins a match, theirs about ${Math.round(them)}.`}<span class="sp-how">Credited stack growth on video, with yellow counted as owned. Each kind of stream misses some Pins (hidden inside Goals and behind other stacks), so counts are scaled up by how far that stream's readings fell short of official scores. Use the gap more than the totals.</span></dd></div>`;
 }
 function callSheet(me, partner, op) {
   const S = (n) => REP[n]?.sections || {};
