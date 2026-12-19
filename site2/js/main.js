@@ -1139,6 +1139,18 @@ function stakeOf(op, side) {   // yellow halves usually left in their own quadra
   const avg = (k) => G.reduce((a, g) => a + g[k], 0) / G.length;
   return { own: avg(side), all: avg(side + "_stake"), yellow: G.reduce((a, g) => a + g.yellow_matches, 0), n: G.reduce((a, g) => a + g.n, 0), teams: G.length };
 }
+function whoScores(op) {
+  // which opponent carries their scoring, and where it puts its Pins
+  const sc = op.map((n) => ({ n, s: REP[n]?.sections?.scored })).filter((x) => x.s && x.s.n >= 3);
+  if (sc.length < 2) return "";
+  const tot = sc[0].s.pts + sc[1].s.pts; if (tot <= 0) return "";
+  const [a, b] = sc[0].s.pts >= sc[1].s.pts ? sc : [sc[1], sc[0]];
+  const share = a.s.pts / tot;
+  const W = a.s.where, place = W ? (W.own >= 0.5 ? "mostly on its own Alliance Goals" : W.neutral >= 0.5 ? "mostly on the neutral Goals" : W.center >= 0.35 ? "a lot of it on the Center Goal" : "spread across its Alliance Goals and the neutral Goals") : "";
+  const say = share >= 0.62 ? `<b>${esc(a.n)} does most of their scoring</b>: about ${Math.round(a.s.pts)} of their ${Math.round(tot)} Pin points a match${place ? `, ${place}` : ""}. Getting in ${esc(a.n)}'s way costs them more than getting in ${esc(b.n)}'s.`
+    : `They share the scoring: ${esc(a.n)} about ${Math.round(a.s.pts)} Pin points a match, ${esc(b.n)} about ${Math.round(b.s.pts)}. Slowing down either one costs them about the same.`;
+  return `<div><dt>Who scores for them<small>Pins, from video</small></dt><dd>${say}</dd></div>`;
+}
 function race(me, partner, op) {
   // Pins scored, as credited from video: which alliance usually adds more to the Goals
   const pts = (ns) => { const xs = ns.map((n) => REP[n]?.sections?.scored?.pts).filter((x) => x != null); return xs.length === ns.length ? xs.reduce((a, b) => a + b, 0) : null; };
@@ -1191,6 +1203,7 @@ function callSheet(me, partner, op) {
       ${row("left", "Their right Toggle")}
       ${row("bottom", "Their top Toggle")}
       ${race(me, partner, op)}
+      ${whoScores(op)}
       <div><dt>When to go</dt><dd>${when}${lateLine}${guards ? " One of them usually sits by its own Toggles: go for the one it isn't on." : ""}</dd></div>
       <div><dt>Your Toggles</dt><dd>${myLine}</dd></div>
     </dl>

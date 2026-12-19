@@ -619,9 +619,22 @@ def main():
             except Exception:
                 continue
             best.append({"id": mid, "match": lab.get(mid), "t": round(max(0, (c if c <= 15 else drv + c - 15) - 5), 1), "clock": round(c), "halves": round(tot_h, 1)})
+        # where it scores, relative to its own alliance: its own Alliance Goals, neutral Goals, the Center Goal
+        KIND = {"C": "center", "NW": "neutral", "ES": "neutral", "SE": "neutral", "WN": "neutral", "NE": "blue", "EN": "blue", "SW": "red", "WS": "red"}
+        wh = {"own": 0.0, "neutral": 0.0, "center": 0.0}
+        for mid, o in rows:
+            if mid not in al:
+                continue
+            for g, v in o["by_goal"].items():
+                k = KIND.get(g)
+                if k == "center": wh["center"] += sum(v)
+                elif k == "neutral": wh["neutral"] += sum(v)
+                elif k == al[mid]: wh["own"] += sum(v)
+        wt = sum(wh.values())
+        where = {k: round(v / wt, 2) for k, v in wh.items()} if wt > 1 else None
         nm = len([1 for mid, o in rows if mid in al])
         auto = sum(e[3] for e in ev if e[0] <= 15.5) / max(nm, 1)
-        return {"when": when, "auto": round(auto, 1), "watch": best, "n": len(own), "own": round(sum(own) / len(own), 1), "yellow": round(sum(yel) / len(yel), 1),
+        return {"when": when, "where": where, "auto": round(auto, 1), "watch": best, "n": len(own), "own": round(sum(own) / len(own), 1), "yellow": round(sum(yel) / len(yel), 1),
                 "pts": round(sum(adj) / len(adj), 1), "pts_seen": round((5 * sum(own) + 10 * sum(yel)) / len(own), 1), "top_goal": top,
                 "late": round(late, 2) if tot > 1 else None}
     SCORED = {}
