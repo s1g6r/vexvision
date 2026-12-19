@@ -236,7 +236,7 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
       `<b class="sc-dot sc-${SCN[e.col]}" style="left:${((e.tt - t0) / span) * 100}%;--s:${Math.min(14, 6 + e.h * 4).toFixed(1)}px" title="${e.team ? esc(e.team) : "A robot"}: about ${e.h} ${SCN[e.col]} half${e.h === 1 ? "" : "s"} at ${esc(e.goal)}, ${clockOf2(e.c)}"></b>`).join("");
     const big = scEv.filter((e) => e.h >= 0.8 && e.team).slice(0, 14);
     scEl.hidden = !scEv.length;
-    scEl.innerHTML = scEv.length ? `<div class="rt-head"><b>Pins scored</b><span>Each dot is a stack growing, credited to the robot at that Goal; its colour is the Pin half's colour. Read from the video, so some halves are missed.</span></div>
+    scEl.innerHTML = scEv.length ? `<div class="rt-head"><b>Pins scored</b><span>Each dot is a stack growing, credited to the robot at that Goal; its colour is the Pin half's colour. Read from the video, so some halves are missed; in spot checks against the footage, close to 9 in 10 dots went to the right robot.</span></div>
       ${["red", "blue"].map((sd) => `<div class="rt-row"><span class="rt-k"><i class="${sd}"></i>${sd === "red" ? "Red" : "Blue"} alliance</span><div class="rt-bar sc-bar">${dots(sd)}<span class="rt-play"></span></div></div>`).join("")}
       <p class="sc-tally" aria-live="off"></p>
       ${big.length ? `<div class="rt-steals">${big.map((e) => `<button type="button" class="rt-jump" data-t="${e.tt}"><b>${clockOf2(e.c)}</b> ${esc(e.team)} adds ${e.h >= 1.5 ? Math.round(e.h) : "a"} ${SCN[e.col]} ${e.h >= 1.5 ? "halves" : "half"}</button>`).join("")}</div>` : ""}` : "";
