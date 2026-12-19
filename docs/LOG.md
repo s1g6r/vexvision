@@ -402,3 +402,10 @@
 - All 1,004 queued Signature matches are read (20:35 UTC); the four downloads that failed once came through on a later run. With the local matches, 1,146 matches have scoring credit. Teams with "What it scores": 351; with a yellow-per-quadrant line: 437.
 - Credited points against season rating: 0.59 over 445 teams with 3+ matches (Signature teams alone, 387: 0.55). Stream scale unchanged (Cornfield 1.78, Great Lakes 1.19, Signatures 1.73).
 - The Mac workers stop by themselves now that the queue is empty (`start_stacks.work_left()` is false), so nothing keeps running.
+
+### Dec 19, evening: checking the credit against the video
+- `tools/stackreader/audit_credit.py [n] [seed]` cuts frames 4 s before, 1 s before and 2 s after a random sample of credited placements at local events, with every tracked robot boxed and named (the credited one in white), so a person can judge each one.
+- First sample (36): about 28 clearly right, 3 clearly wrong, the rest unclear. The wrong ones shared a cause: a robot of the other alliance sitting on the Goal disturbs the reading, and since a red or blue half can only be credited to that alliance, the credit went to a teammate far away.
+- Fix in `credit.py`: for a red or blue half on a neutral Goal, if the nearest robot of the right alliance is more than 600 mm off and a robot of the other alliance is at least twice as close, nobody gets the credit. Aggregate checks barely moved (alliance vs official 0.541 to 0.542 local; teams vs rating 0.59), which fits: it removes a few wrong credits rather than shifting totals.
+- Second sample after the fix (24, different seed): about 20 clearly right, 1 clearly wrong, 3 unclear. Over both samples, roughly 4 in 5 credited placements can be confirmed by eye as the right robot and about 1 in 15 are wrong; the rest are too blurry or crowded to judge.
+- Still wrong sometimes: Great Lakes' wide lens puts a few robots in the wrong place on the field, so the nearest robot isn't always the one at the Goal in the picture.

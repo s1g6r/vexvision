@@ -30,7 +30,7 @@ def robot_xy(P):
         if len(p): out.append((r["team"] or f"#{r['track']}", r["alliance"], p))
     return out
 
-def nearest(robots, g, t_rel, allowed, back=8.0, fwd=1.0, maxd=1200.0):
+def nearest(robots, g, t_rel, allowed, back=8.0, fwd=1.0, maxd=1200.0, dist=False):
     best, bd = None, maxd
     for team, al, p in robots:
         if allowed and al != allowed: continue
@@ -38,7 +38,7 @@ def nearest(robots, g, t_rel, allowed, back=8.0, fwd=1.0, maxd=1200.0):
         if not m.any(): continue
         d = np.hypot(p[m, 1] - g.x, p[m, 2] - g.y).min()
         if d < bd: best, bd = team, d
-    return best
+    return (best, bd) if dist else best
 
 def credit_match(mid):
     d = json.load(open(f"{TL}/{mid}.json")); P = json.load(open(f"{RAW}/{mid}.json"))
@@ -57,7 +57,14 @@ def credit_match(mid):
             for k in np.nonzero(rises > 0.05)[0]:
                 # a red or blue half almost always comes from that alliance's robot (each Pin's coloured half is its
                 # owner's colour; only the 4 red/blue Pins break this), so look only at that alliance for those
-                who = nearest(robots, g, tt[k], allowed or (None if c == "y" else {"r": "red", "b": "blue"}[c])) or "_none"
+                who, dw = nearest(robots, g, tt[k], allowed or (None if c == "y" else {"r": "red", "b": "blue"}[c]), dist=True)
+                if who and not allowed and c != "y":
+                    # a robot of the other alliance right at the Goal while ours is far off: checked against video, that
+                    # "rise" is usually the other robot blocking or nudging the stack, not a placement
+                    _, da = nearest(robots, g, tt[k], None, dist=True)
+                    if dw > 600 and da < 0.5 * dw:
+                        who = None
+                who = who or "_none"
                 o = out.setdefault(who, {"r": 0.0, "b": 0.0, "y": 0.0, "by_goal": {}, "events": []})
                 o[c] += rises[k]; bg = o["by_goal"].setdefault(gname, [0.0, 0.0, 0.0]); bg[ci] += rises[k]
                 # match clock: autonomous is the first 15 s, driver control 105 s after the pause
