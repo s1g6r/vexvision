@@ -18,7 +18,7 @@ def harvest(ms, dts=(106.0,)):
             H = cal[int(np.argmin(abs(ts - t)))][1]
             for g, box in E.match_goals(E.detector()(img), H).items():
                 k = f"{m}_{g}_{dt:.1f}"
-                cv2.imwrite(f"{OUT}/img/{k}.png", strip(img, box, E.CAMS[m[:2]]))
+                cv2.imwrite(f"{OUT}/img/{k}.png", strip(img, box, E.cam_v(m)))
                 idx[k] = {"match": m, "goal": g, "dt": dt, "box": [round(x, 1) for x in box]}
     json.dump(idx, open(f"{OUT}/index.json", "w"))
     return idx

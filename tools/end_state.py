@@ -10,11 +10,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from vexvision import field as F, calibrate as C, readers
 
 RAW = "/home/claude/work/raw"
-CLIPS = ["/home/claude/work/cc/clips", "/home/claude/work/gl/clips"]
+CLIPS = ["/home/claude/work/cc/clips", "/home/claude/work/gl/clips", "/home/claude/work/sig/clips", "/mnt/user-data/uploads/vexvisionstuff/videos"]
 OUT = "data/strategy/end_state.json"
 W, H_ = 1280, 720
 NB = 6                                  # height bands above a Goal, each one Goal-box tall
 CAMS = {"cc": (636, 705), "gl": (640, 1200)}   # point tall things lean away from, measured from standing stacks
+SIDE_ON = (640, 1500)                           # Signature broadcasts: side-on like Great Lakes, a little less lean
+def cam_v(mid):
+    return CAMS.get(mid[:2], SIDE_ON)
 KIND_OK = {"red": "red", "blue": "blue", "neutral": "neutral", "center": "center"}
 _DET = None
 def detector():
@@ -143,7 +146,7 @@ def read_match(mid, t_from=105.2, t_len=3.0, fps=2):
     raw = subprocess.run(cmd, capture_output=True).stdout
     n = len(raw) // (W * H_ * 3)
     goals = {g.name: {"z": np.zeros((NB, 3)), "frames": 0, "covered": 0.0, "box_h": 0.0} for g in F.GOALS}
-    V = CAMS[mid[:2]]
+    V = cam_v(mid)
     togs = {q: np.zeros(3) for q in TPTS}
     om = overlay_mask(mid)
     for k in range(n):
