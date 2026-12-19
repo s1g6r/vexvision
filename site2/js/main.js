@@ -1162,6 +1162,12 @@ function callSheet(me, partner, op) {
   const when = retakes != null && retakes >= 0.5 ? `They take lost Toggles back (${back} of ${lost}${fast.length ? `, often within ${Math.round(Math.min(...fast))} s` : ""}), so get there in the last 25 seconds, when a taken Toggle came back only ${pct(RL[2]?.back ?? 0.06)} of the time here.`
     : retakes != null && retakes <= 0.34 ? `They rarely take a lost Toggle back (${back} of ${lost}), so you can go as early as 0:45 and get back to scoring.`
     : `Decide at 0:45 and be on it by 0:30. Earlier than that, taken Toggles came back ${pct(RL[0]?.back ?? 0.57)} of the time here; in the last 20 seconds only ${pct(RL[2]?.back ?? 0.06)}.`;
+  // when they put Pins on: if they stack late, a quadrant keeps growing after the 0:45 count
+  const W = op.map((n) => S(n).scored).filter((x) => x?.when && x.n >= 3);
+  const wTot = W.reduce((a, x) => a + x.own + x.yellow, 0);
+  const wLate = wTot > 0 ? W.reduce((a, x) => a + (x.own + x.yellow) * x.when[3], 0) / wTot : null;
+  const lateLine = wLate == null ? "" : wLate >= 0.28 ? ` They keep stacking late: about ${pct(wLate)} of the Pins we saw them add came in the last 30 seconds, so a quadrant usually grows after you count. On a close call, lean toward going.`
+    : wLate <= 0.12 ? ` They do most of their stacking early (only ${pct(wLate)} of their Pins in the last 30 seconds), so what you count at 0:45 is close to what they'll finish with.` : "";
   const row = (side, label) => {
     const st = stakeOf(op, side);
     if (!st) return `<div><dt>${label}</dt><dd>We haven't seen these two at a local event with a clear view of their Goals. Use the count at 0:45 below.</dd></div>`;
@@ -1183,7 +1189,7 @@ function callSheet(me, partner, op) {
       ${row("left", "Their right Toggle")}
       ${row("bottom", "Their top Toggle")}
       ${race(me, partner, op)}
-      <div><dt>When to go</dt><dd>${when}${guards ? " One of them usually sits by its own Toggles: go for the one it isn't on." : ""}</dd></div>
+      <div><dt>When to go</dt><dd>${when}${lateLine}${guards ? " One of them usually sits by its own Toggles: go for the one it isn't on." : ""}</dd></div>
       <div><dt>Your Toggles</dt><dd>${myLine}</dd></div>
     </dl>
     <div class="calls-check"><b>At 0:45, look up and count</b><ol>
