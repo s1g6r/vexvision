@@ -131,7 +131,29 @@ def flips(perc, robots, split_end=frozenset(), driver=15.0, bad=frozenset(), obs
     return sorted(out, key=lambda e: e["t"])
 
 
-def series(perc, obs, driver, bad):
+def settle_times(ser, q, seen_rel, fl, robots):
+    """A Toggle's new colour is only read once robots have moved away from it, so a change shows up late. Checked
+    against the video (Dec 19), about a quarter of changes were already visible 3 s before their recorded time. Move
+    each change back to when it most likely happened: a flip seen at that Toggle in the unread stretch, otherwise
+    the first moment in that stretch a robot was touching the Toggle."""
+    tx, ty = F.TOGGLES[q]; out = [list(ser[0])]
+    for t, c in ser[1:]:
+        before = [x for x in seen_rel if x < t - 0.05]
+        t0 = before[-1] if before else None
+        nt = t
+        if t0 is not None and t - t0 > 1.5:
+            f = [e["t"] for e in fl if e.get("type") == "flip" and e.get("q") == q and e.get("to") == c and t0 - 0.5 <= e["t"] <= t]
+            if f:
+                nt = min(f)
+            else:
+                for a in np.arange(t0, t, 0.5):
+                    if any((p := _pos(r["path"], a)) is not None and np.hypot(p[0] - tx, p[1] - ty) < TOUCH for r in robots):
+                        nt = a; break
+        out.append([round(float(max(nt, out[-1][0] + 0.1)), 1), c])
+    return out
+
+
+def series(perc, obs, driver, bad, fl=(), robots=()):
     """Who each Toggle showed through the match, for the replay's Toggle strip: {wall: [[t, colour], ...]}
     (t as in the replay, colour red/blue/yellow/split). Only walls read often enough, and not misread."""
     ts = perc.get("t_start")
@@ -147,7 +169,8 @@ def series(perc, obs, driver, bad):
             continue
         ser = E.stable_series(seen, 1.5)
         if ser:
-            out[q] = [[round(t - ts, 1), c] for t, c in ser]
+            ser = [[round(t - ts, 1), c] for t, c in ser]
+            out[q] = settle_times(ser, q, [t - ts for t, c in span if c], fl, robots) if robots else ser
     return out
 
 
@@ -218,7 +241,7 @@ def main(raw, rdir, out_path):
         # the old colour-change events were unreliable and unused; flips replace them
         R["events"] = [e for e in R["events"] if e.get("type") not in ("toggle", "flip", "half")] + fl
         R["events"].sort(key=lambda e: e["t"])
-        R["toggles"] = series(P, unblocked(P, O, R["robots"]), R.get("driver") or 15.0, bad)
+        R["toggles"] = series(P, unblocked(P, O, R["robots"]), R.get("driver") or 15.0, bad, fl, R["robots"])
         json.dump(R, open(f, "w"), separators=(",", ":"))
         allf[mid] = fl; n += sum(e["type"] == "flip" for e in fl)
     json.dump(allf, open(out_path, "w"), indent=0)

@@ -1,69 +1,125 @@
 {
  "guard": {
   "open_quiet": {
-   "n": 103,
-   "lost": 0.058
+   "n": 106,
+   "lost": 0.057
   },
   "guarded_threat": {
-   "n": 121,
-   "lost": 0.116
+   "n": 118,
+   "lost": 0.085
   },
   "open_threat": {
-   "n": 105,
-   "lost": 0.219
+   "n": 98,
+   "lost": 0.204
   },
   "guarded_quiet": {
-   "n": 61,
-   "lost": 0.164
+   "n": 62,
+   "lost": 0.129
   }
  },
  "midfield": {
   "more": {
    "n": 391,
    "won": 0.535,
-   "expected": 0.507,
-   "vs_rating": 3.4
+   "expected": 0.503,
+   "vs_rating": 3.8
   },
   "tie": {
    "n": 196,
    "won": 0.495,
    "expected": 0.5,
-   "vs_rating": 0.0
+   "vs_rating": -0.0
   },
   "fewer": {
    "n": 391,
    "won": 0.458,
-   "expected": 0.493,
-   "vs_rating": -3.4
+   "expected": 0.497,
+   "vs_rating": -3.8
   },
   "none": {
    "n": 746,
    "won": 0.493,
    "expected": 0.5,
-   "vs_rating": 0.0
+   "vs_rating": -0.0
   }
  },
  "retakes": [
   {
    "label": "More than 0:45 left",
-   "n": 206,
-   "back": 0.621,
-   "secs": 27.1
+   "n": 233,
+   "back": 0.597,
+   "secs": 26.0
   },
   {
    "label": "0:45 to 0:20 left",
    "n": 142,
-   "back": 0.479,
-   "secs": 14.3
+   "back": 0.437,
+   "secs": 15.0
   },
   {
    "label": "Last 20 seconds",
-   "n": 128,
-   "back": 0.102,
-   "secs": 12.0
+   "n": 101,
+   "back": 0.079,
+   "secs": 11.4
   }
  ],
  "plays": [
+  {
+   "id": "e64557-2-r162-1",
+   "event": "One World Signature",
+   "match": "R16 2-1",
+   "red": [
+    "295Y",
+    "3946E"
+   ],
+   "blue": [
+    "29712C",
+    "95071V"
+   ],
+   "rs": 123,
+   "bs": 113,
+   "strength": 263.7,
+   "steals": [
+    {
+     "t": 84.0,
+     "clock": 72.0,
+     "wall": "red's bottom",
+     "by": "blue",
+     "who": null,
+     "held": true
+    },
+    {
+     "t": 114.0,
+     "clock": 102.0,
+     "wall": "red's left",
+     "by": "blue",
+     "who": null,
+     "held": true
+    }
+   ],
+   "toggles": {
+    "S": [
+     [
+      7.7,
+      "red"
+     ],
+     [
+      72.0,
+      "blue"
+     ]
+    ],
+    "W": [
+     [
+      9.7,
+      "red"
+     ],
+     [
+      102.0,
+      "blue"
+     ]
+    ]
+   }
+  },
   {
    "id": "e64557-2-sf2-1",
    "event": "One World Signature",
@@ -78,7 +134,7 @@
    ],
    "rs": 109,
    "bs": 131,
-   "strength": 264.3,
+   "strength": 262.3,
    "steals": [
     {
      "t": 65.7,
@@ -120,11 +176,11 @@
    ],
    "rs": 107,
    "bs": 28,
-   "strength": 253.7,
+   "strength": 259.2,
    "steals": [
     {
-     "t": 121.3,
-     "clock": 110.0,
+     "t": 119.3,
+     "clock": 108.0,
      "wall": "blue's bottom",
      "by": "red",
      "who": null,
@@ -138,64 +194,8 @@
       "blue"
      ],
      [
-      110.0,
+      108.0,
       "red"
-     ]
-    ]
-   }
-  },
-  {
-   "id": "e64557-2-r162-1",
-   "event": "One World Signature",
-   "match": "R16 2-1",
-   "red": [
-    "295Y",
-    "3946E"
-   ],
-   "blue": [
-    "29712C",
-    "95071V"
-   ],
-   "rs": 123,
-   "bs": 113,
-   "strength": 227.0,
-   "steals": [
-    {
-     "t": 84.0,
-     "clock": 72.0,
-     "wall": "red's bottom",
-     "by": "blue",
-     "who": null,
-     "held": true
-    },
-    {
-     "t": 122.0,
-     "clock": 110.0,
-     "wall": "red's left",
-     "by": "blue",
-     "who": null,
-     "held": true
-    }
-   ],
-   "toggles": {
-    "S": [
-     [
-      7.7,
-      "red"
-     ],
-     [
-      72.0,
-      "blue"
-     ]
-    ],
-    "W": [
-     [
-      9.7,
-      "red"
-     ],
-     [
-      110.0,
-      "blue"
      ]
     ]
    }
@@ -214,7 +214,7 @@
    ],
    "rs": 81,
    "bs": 103,
-   "strength": 191.9,
+   "strength": 216.6,
    "steals": [
     {
      "t": 59.0,
@@ -272,30 +272,30 @@
    ],
    "rs": 78,
    "bs": 93,
-   "strength": 155.6,
+   "strength": 160.6,
    "steals": [
     {
-     "t": 73.5,
-     "clock": 59.5,
+     "t": 71.5,
+     "clock": 57.5,
      "wall": "blue's left",
      "by": "red",
      "who": "2360C",
      "held": false
     },
     {
-     "t": 115.5,
-     "clock": 101.5,
-     "wall": "blue's left",
-     "by": "red",
-     "who": "2360C",
-     "held": true
-    },
-    {
-     "t": 131.5,
-     "clock": 117.5,
+     "t": 103.5,
+     "clock": 89.5,
      "wall": "red's left",
      "by": "blue",
      "who": "2827S or 2827A",
+     "held": true
+    },
+    {
+     "t": 113.5,
+     "clock": 99.5,
+     "wall": "blue's left",
+     "by": "red",
+     "who": "2360C",
      "held": true
     }
    ],
@@ -306,7 +306,7 @@
       "blue"
      ],
      [
-      59.5,
+      57.5,
       "red"
      ],
      [
@@ -314,7 +314,7 @@
       "blue"
      ],
      [
-      101.5,
+      99.5,
       "red"
      ]
     ],
@@ -324,73 +324,7 @@
       "red"
      ],
      [
-      117.5,
-      "blue"
-     ]
-    ]
-   }
-  },
-  {
-   "id": "cc-sf2-1",
-   "event": "Illini Cornfield Clash Jr. (Fall 2026)",
-   "match": "SF 2-1",
-   "red": [
-    "8995H",
-    "2360A"
-   ],
-   "blue": [
-    "2827S",
-    "2827A"
-   ],
-   "rs": 52,
-   "bs": 100,
-   "strength": 175.9,
-   "steals": [
-    {
-     "t": 97.5,
-     "clock": 78.5,
-     "wall": "red's left",
-     "by": "blue",
-     "who": "2827S",
-     "held": true
-    },
-    {
-     "t": 116.5,
-     "clock": 97.5,
-     "wall": "blue's left",
-     "by": "red",
-     "who": "8995H",
-     "held": false
-    }
-   ],
-   "toggles": {
-    "E": [
-     [
-      17.5,
-      "blue"
-     ],
-     [
-      97.5,
-      "red"
-     ],
-     [
-      112.5,
-      "blue"
-     ]
-    ],
-    "S": [
-     [
-      3.5,
-      "red"
-     ]
-    ],
-    "W": [
-     [
-      6.5,
-      "red"
-     ],
-     [
-      78.5,
+      89.5,
       "blue"
      ]
     ]
@@ -410,11 +344,11 @@
    ],
    "rs": 0,
    "bs": 17,
-   "strength": 173.5,
+   "strength": 193.1,
    "steals": [
     {
-     "t": 80.5,
-     "clock": 61.5,
+     "t": 79.5,
+     "clock": 60.5,
      "wall": "red's left",
      "by": "blue",
      "who": null,
@@ -438,11 +372,93 @@
       "red"
      ],
      [
-      61.5,
+      60.5,
       "blue"
      ],
      [
-      82.5,
+      81.5,
+      "red"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "cc-qf4-1",
+   "event": "Illini Cornfield Clash Jr. (Fall 2026)",
+   "match": "QF 4-1",
+   "red": [
+    "2360S",
+    "499R"
+   ],
+   "blue": [
+    "2827S",
+    "2827A"
+   ],
+   "rs": 66,
+   "bs": 80,
+   "strength": 182.6,
+   "steals": [
+    {
+     "t": 61.5,
+     "clock": 51.5,
+     "wall": "red's left",
+     "by": "blue",
+     "who": "2827S",
+     "held": false
+    },
+    {
+     "t": 66.5,
+     "clock": 56.5,
+     "wall": "blue's left",
+     "by": "red",
+     "who": "2360S",
+     "held": true
+    },
+    {
+     "t": 91.5,
+     "clock": 81.5,
+     "wall": "red's bottom",
+     "by": "blue",
+     "who": "2827A",
+     "held": true
+    }
+   ],
+   "toggles": {
+    "E": [
+     [
+      17.5,
+      "blue"
+     ],
+     [
+      56.5,
+      "red"
+     ]
+    ],
+    "S": [
+     [
+      1.5,
+      "blue"
+     ],
+     [
+      66.5,
+      "red"
+     ],
+     [
+      81.5,
+      "blue"
+     ]
+    ],
+    "W": [
+     [
+      -0.5,
+      "yellow"
+     ],
+     [
+      51.5,
+      "blue"
+     ],
+     [
+      86.5,
       "red"
      ]
     ]
@@ -453,34 +469,34 @@
   {
    "strong": "home",
    "weak": "home",
-   "n": 171,
-   "won": 0.427,
-   "expected": 0.484,
-   "vs_rating": -9.6
+   "n": 175,
+   "won": 0.457,
+   "expected": 0.494,
+   "vs_rating": -7.3
   },
   {
    "strong": "home",
    "weak": "travels",
-   "n": 215,
-   "won": 0.521,
-   "expected": 0.523,
-   "vs_rating": 1.3
+   "n": 208,
+   "won": 0.49,
+   "expected": 0.509,
+   "vs_rating": 0.0
   },
   {
    "strong": "travels",
    "weak": "travels",
-   "n": 100,
-   "won": 0.55,
-   "expected": 0.487,
-   "vs_rating": 9.4
+   "n": 106,
+   "won": 0.538,
+   "expected": 0.476,
+   "vs_rating": 9.5
   },
   {
    "strong": "travels",
    "weak": "home",
-   "n": 107,
-   "won": 0.411,
-   "expected": 0.458,
-   "vs_rating": -5.1
+   "n": 113,
+   "won": 0.398,
+   "expected": 0.456,
+   "vs_rating": -3.2
   }
  ],
  "risk": [
@@ -670,86 +686,86 @@
   "local": [
    {
     "label": "More than 0:45 left",
-    "n": 74,
-    "back": 0.568
+    "n": 86,
+    "back": 0.512
    },
    {
     "label": "0:45 to 0:20 left",
-    "n": 53,
-    "back": 0.415
+    "n": 50,
+    "back": 0.4
    },
    {
     "label": "Last 20 seconds",
-    "n": 36,
-    "back": 0.056
+    "n": 27,
+    "back": 0.074
    }
   ],
   "signature": [
    {
     "label": "More than 0:45 left",
-    "n": 132,
-    "back": 0.652
+    "n": 147,
+    "back": 0.646
    },
    {
     "label": "0:45 to 0:20 left",
-    "n": 89,
-    "back": 0.517
+    "n": 92,
+    "back": 0.457
    },
    {
     "label": "Last 20 seconds",
-    "n": 92,
-    "back": 0.12
+    "n": 74,
+    "back": 0.081
    }
   ]
  },
- "points_per_rating": 1.28,
- "win_slope": 0.0391,
- "favourite_wins": 0.724,
+ "points_per_rating": 1.22,
+ "win_slope": 0.0365,
+ "favourite_wins": 0.707,
  "official_matches": 878,
  "toggles": {
   "kept": {
    "n": 289,
    "won": 0.578,
-   "expected": 0.552,
-   "vs_rating": 8.5
+   "expected": 0.546,
+   "vs_rating": 9.4
   },
   "stolen": {
    "n": 146,
    "won": 0.308,
-   "expected": 0.429,
-   "vs_rating": -20.3
+   "expected": 0.441,
+   "vs_rating": -22.0
   },
   "neutral": {
    "n": 59,
    "won": 0.407,
-   "expected": 0.491,
-   "vs_rating": -5.3
+   "expected": 0.488,
+   "vs_rating": -4.2
   }
  },
  "steal_timing": [
   1,
-  2,
+  3,
+  9,
+  9,
   8,
-  8,
-  10,
-  10,
-  14,
+  18,
+  18,
   23,
-  22,
-  16,
-  32,
-  34
+  25,
+  18,
+  28,
+  20
  ],
- "steals_last20": 0.367,
+ "steals_last20": 0.267,
  "habits": [
   {
    "key": "trips",
    "name": "Trips to the other alliance's Toggles",
    "unit": "per trip",
    "how": "per match",
-   "points": 1.2,
-   "lo": -0.3,
-   "hi": 2.7,
+   "points": 1.4,
+   "lo": 0.0,
+   "hi": 3.0,
    "common": 1.689,
    "teams": 274
   },
@@ -758,9 +774,9 @@
    "name": "Trips to their Toggles in the last 25 s",
    "unit": "per trip",
    "how": "per match",
-   "points": 2.2,
+   "points": 2.6,
    "lo": -0.9,
-   "hi": 5.2,
+   "hi": 5.8,
    "common": 0.456,
    "teams": 252
   },
@@ -770,8 +786,8 @@
    "unit": "ending there",
    "how": "of matches",
    "points": -3.8,
-   "lo": -10.2,
-   "hi": 2.6,
+   "lo": -10.5,
+   "hi": 2.4,
    "common": 0.168,
    "teams": 196
   },
@@ -780,8 +796,8 @@
    "name": "Time sitting on your own Toggles",
    "unit": "per 10% of driver control",
    "how": "of driver control",
-   "points": -1.5,
-   "lo": -2.5,
+   "points": -1.6,
+   "lo": -2.6,
    "hi": -0.5,
    "common": 0.216,
    "teams": 274
@@ -791,9 +807,9 @@
    "name": "Ending on your own Toggle",
    "unit": "ending there",
    "how": "of matches",
-   "points": -10.6,
-   "lo": -17.1,
-   "hi": -4.4,
+   "points": -11.2,
+   "lo": -17.7,
+   "hi": -4.1,
    "common": 0.19,
    "teams": 206
   },
@@ -802,9 +818,9 @@
    "name": "Parking in the Midfield",
    "unit": "ending there",
    "how": "of matches",
-   "points": 2.5,
-   "lo": -3.4,
-   "hi": 8.6,
+   "points": 2.1,
+   "lo": -3.9,
+   "hi": 8.0,
    "common": 0.151,
    "teams": 178
   },
@@ -813,9 +829,9 @@
    "name": "Time at your own Alliance Goals",
    "unit": "per 10% of driver control",
    "how": "of driver control",
-   "points": -2.4,
-   "lo": -4.0,
-   "hi": -0.5,
+   "points": -2.9,
+   "lo": -4.5,
+   "hi": -1.0,
    "common": 0.12,
    "teams": 272
   },
@@ -824,9 +840,9 @@
    "name": "Time on the other side",
    "unit": "per 10% of driver control",
    "how": "of driver control",
-   "points": 0.6,
-   "lo": -0.2,
-   "hi": 1.4,
+   "points": 0.8,
+   "lo": 0.0,
+   "hi": 1.6,
    "common": 0.394,
    "teams": 274
   }
@@ -836,71 +852,71 @@
    "setup": "raider + raider",
    "n": 30,
    "won": 0.6,
-   "expected": 0.407,
-   "vs_rating": 19.0
+   "expected": 0.429,
+   "vs_rating": 16.2
   },
   {
    "setup": "raider + scorer",
    "n": 149,
    "won": 0.503,
-   "expected": 0.51,
+   "expected": 0.515,
    "vs_rating": 7.6
   },
   {
    "setup": "locker + raider",
    "n": 88,
    "won": 0.545,
-   "expected": 0.47,
-   "vs_rating": 6.0
+   "expected": 0.482,
+   "vs_rating": 4.3
   },
   {
    "setup": "locker + scorer",
    "n": 213,
    "won": 0.516,
-   "expected": 0.525,
-   "vs_rating": 3.7
-  },
-  {
-   "setup": "scorer + scorer",
-   "n": 89,
-   "won": 0.517,
    "expected": 0.522,
-   "vs_rating": 3.6
+   "vs_rating": 3.9
   },
   {
    "setup": "locker + locker",
    "n": 53,
    "won": 0.547,
-   "expected": 0.527,
-   "vs_rating": 3.2
+   "expected": 0.523,
+   "vs_rating": 3.6
+  },
+  {
+   "setup": "scorer + scorer",
+   "n": 89,
+   "won": 0.517,
+   "expected": 0.525,
+   "vs_rating": 3.4
   },
   {
    "setup": "guard + raider",
    "n": 114,
    "won": 0.553,
-   "expected": 0.528,
-   "vs_rating": 2.6
+   "expected": 0.529,
+   "vs_rating": 2.2
   },
   {
    "setup": "guard + scorer",
    "n": 194,
    "won": 0.474,
-   "expected": 0.517,
-   "vs_rating": -5.1
+   "expected": 0.51,
+   "vs_rating": -3.8
   },
   {
    "setup": "guard + locker",
    "n": 149,
    "won": 0.436,
-   "expected": 0.498,
-   "vs_rating": -9.6
+   "expected": 0.495,
+   "vs_rating": -9.3
   },
   {
    "setup": "guard + guard",
    "n": 72,
    "won": 0.458,
-   "expected": 0.484,
-   "vs_rating": -11.6
+   "expected": 0.493,
+   "vs_rating": -13.7
   }
  ],
  "robot_matches": 2369
