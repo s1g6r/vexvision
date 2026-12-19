@@ -426,3 +426,4 @@
 - Why the times are asked for: finding autonomous and driver starts from robot motion alone (tried on ~250 matches with known times, several rules and thresholds) got both within 2 s only about 32% of the time; the tracked paths are too jittery before the match and the pause length varies (10 to 18 s).
 - Check: cc-qual31 with the stream's title bar and score panel blanked out, read as a phone video with the two times: tracks match the stream reading closely (red robots about 1 cm apart on average, blue 18 to 47 cm). Names come out undecided from a single clip, as with streams; the cross-match naming step settles them.
 - `docs/FILMING.md`: how to film a match so it reads well.
+- Event prep: a "No usable video yet" box lists the teams at the event we have nothing on (13 of 36 at Great Lakes #2), with a one-line filming ask. Scanner still 29.

@@ -753,6 +753,13 @@ function evPick(ev, eid, me) {
     <div class="scroll" id="pick-wrap" data-ev="${esc(eid)}" data-me="${esc(me || "")}">${pickList(ev, me, "rating")}</div>
     <button type="button" class="btn ghost pick-csv" style="margin-top:16px">Download the pick list as a spreadsheet</button>`;
 }
+// teams at this event we have no video of: the ones worth filming
+function noVideo(ev, me) {
+  const none = ev.teams.filter((t) => t.n !== me && !REP[t.n]).sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
+  if (!none.length) return "";
+  return `<div class="novid"><b>No usable video yet of ${none.length} of the ${ev.teams.length} teams here,</b> so there's nothing to scout them from. Most of them only play at events nobody streams. If you can film their matches at a league night (one phone, up high, whole field in view, one clip per match), they can be read like any streamed match.
+    <span class="novid-list">${none.slice(0, 24).map((t) => `<a href="#team-${esc(t.n)}">${esc(t.n)}</a>`).join("")}${none.length > 24 ? `<span>and ${none.length - 24} more</span>` : ""}</span></div>`;
+}
 function showEvent(eid, me) {
   const ev = OFF.events[eid], out = $("#prep-out");
   if (!ev) { out.innerHTML = `<div class="empty"><p><b>We don't have that event yet.</b></p></div>`; return; }
@@ -767,6 +774,7 @@ function showEvent(eid, me) {
     + (!mine.length && known.length ? `<h4 class="disp" style="font-size:34px;margin:30px 0 4px">Teams to know</h4>
       <p class="scout-note">The strongest teams here that we've watched, so you know their autons before the schedule comes out.</p>
       <div class="pm-grid know">${known.map((t) => teamCard(t.n, "", ev, here ? me : null, false)).join("")}</div>` : "")
+    + noVideo(ev, me)
     + evPick(ev, eid, me);
   alt("prep")?.after?.(out, ev, me, mine);
 }
