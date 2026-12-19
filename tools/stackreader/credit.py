@@ -55,7 +55,9 @@ def credit_match(mid):
             iso = isotonic(sm[:, ci])
             rises = np.diff(np.r_[iso[0], iso])
             for k in np.nonzero(rises > 0.05)[0]:
-                who = nearest(robots, g, tt[k], allowed) or "_none"
+                # a red or blue half almost always comes from that alliance's robot (each Pin's coloured half is its
+                # owner's colour; only the 4 red/blue Pins break this), so look only at that alliance for those
+                who = nearest(robots, g, tt[k], allowed or (None if c == "y" else {"r": "red", "b": "blue"}[c])) or "_none"
                 o = out.setdefault(who, {"r": 0.0, "b": 0.0, "y": 0.0, "by_goal": {}, "events": []})
                 o[c] += rises[k]; bg = o["by_goal"].setdefault(gname, [0.0, 0.0, 0.0]); bg[ci] += rises[k]
                 # match clock: autonomous is the first 15 s, driver control 105 s after the pause

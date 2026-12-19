@@ -10,4 +10,5 @@ python3 tools/stackreader/check_sig.py 2>/dev/null | tail -3
 python3 tools/stackreader/credit.py | tail -1
 python3 tools/stackreader/check_credit.py 2>/dev/null | tail -2
 python3 tools/stackreader/source_scale.py 2>/dev/null | tail -3
+python3 tools/stackreader/scoring_site.py
 timeout 590 python3 -m tools.scout_report --raw /home/claude/work/raw --index site2/data/replays/index.json --out site2/data/reports.json | tail -1

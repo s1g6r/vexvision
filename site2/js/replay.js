@@ -31,7 +31,7 @@ async function loadData(url) {
   return (await PACKS.get(file))[id];
 }
 
-export async function mountReplay(root, url, { reduced = false, autoplay = false, start = null, names = {} } = {}) {
+export async function mountReplay(root, url, { reduced = false, autoplay = false, start = null, names = {}, scoring = null } = {}) {
   const R = await loadData(url);
   root.dispatchEvent(new CustomEvent("replay-meta", { detail: R, bubbles: true }));
   const $ = (s) => root.querySelector(s);
@@ -227,7 +227,34 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
     togEl.querySelectorAll(".rt-jump").forEach((b) => b.addEventListener("click", () => { t = Math.max(t0, +b.dataset.t - 4); setPlaying(true); }));
     togEl.querySelectorAll(".rt-bar").forEach((b) => b.addEventListener("click", (ev) => { const r = b.getBoundingClientRect(); t = t0 + ((ev.clientX - r.left) / r.width) * span; }));
   }
-  const togPlays = togEl ? [...togEl.querySelectorAll(".rt-play")] : [];
+  // Pins scored: every time a Goal's stack grew, the robot that was at it gets the credit (data/scoring.json)
+  const scEl = $(".rp-score"), SCN = { r: "red", b: "blue", y: "yellow" };
+  const scEv = (scoring || []).map(([c, team, side, goal, col, h]) => ({ tt: c <= AUTON ? c : DRV + (c - AUTON), c, team, side, goal, col, h }));
+  if (scEl) {
+    const clockOf2 = (c) => { const k = Math.max(0, Math.round(c)); return `${Math.floor(k / 60)}:${String(k % 60).padStart(2, "0")}`; };
+    const dots = (side) => scEv.filter((e) => e.side === side && e.tt >= t0 && e.tt <= t1).map((e) =>
+      `<b class="sc-dot sc-${SCN[e.col]}" style="left:${((e.tt - t0) / span) * 100}%;--s:${Math.min(14, 6 + e.h * 4).toFixed(1)}px" title="${e.team ? esc(e.team) : "A robot"}: about ${e.h} ${SCN[e.col]} half${e.h === 1 ? "" : "s"} at ${esc(e.goal)}, ${clockOf2(e.c)}"></b>`).join("");
+    const big = scEv.filter((e) => e.h >= 0.8 && e.team).slice(0, 14);
+    scEl.hidden = !scEv.length;
+    scEl.innerHTML = scEv.length ? `<div class="rt-head"><b>Pins scored</b><span>Each dot is a stack growing, credited to the robot at that Goal; its colour is the Pin half's colour. Read from the video, so some halves are missed.</span></div>
+      ${["red", "blue"].map((sd) => `<div class="rt-row"><span class="rt-k"><i class="${sd}"></i>${sd === "red" ? "Red" : "Blue"} alliance</span><div class="rt-bar sc-bar">${dots(sd)}<span class="rt-play"></span></div></div>`).join("")}
+      <p class="sc-tally" aria-live="off"></p>
+      ${big.length ? `<div class="rt-steals">${big.map((e) => `<button type="button" class="rt-jump" data-t="${e.tt}"><b>${clockOf2(e.c)}</b> ${esc(e.team)} adds ${e.h >= 1.5 ? Math.round(e.h) : "a"} ${SCN[e.col]} ${e.h >= 1.5 ? "halves" : "half"}</button>`).join("")}</div>` : ""}` : "";
+    scEl.querySelectorAll(".rt-jump").forEach((b) => b.addEventListener("click", () => { t = Math.max(t0, +b.dataset.t - 5); setPlaying(true); }));
+    scEl.querySelectorAll(".rt-bar").forEach((b) => b.addEventListener("click", (ev) => { const r = b.getBoundingClientRect(); t = t0 + ((ev.clientX - r.left) / r.width) * span; }));
+  }
+  const scTally = scEl ? scEl.querySelector(".sc-tally") : null;
+  let scLast = "";
+  const tally = () => {
+    if (!scTally) return;
+    const sum = { red: { own: 0, y: 0 }, blue: { own: 0, y: 0 } };
+    for (const e of scEv) { if (e.tt > t || !sum[e.side]) continue; if (e.col === "y") sum[e.side].y += e.h; else if (SCN[e.col] === e.side) sum[e.side].own += e.h; }
+    const f1 = (v) => Math.round(v);
+    const txt = `So far on video: red about ${f1(sum.red.own)} red and ${f1(sum.red.y)} yellow halves, blue about ${f1(sum.blue.own)} blue and ${f1(sum.blue.y)} yellow.`;
+    if (txt !== scLast) { scTally.textContent = txt; scLast = txt; }
+  };
+  queueMicrotask(tally);
+  const togPlays = [...(togEl ? togEl.querySelectorAll(".rt-play") : []), ...(scEl ? scEl.querySelectorAll(".rt-play") : [])];
   const range = $(".rp-range");
   range.min = t0; range.max = t1; range.step = 0.1;
 
@@ -293,6 +320,7 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
     range.value = t;
     $(".rp-fill").style.width = `${((t - t0) / span) * 100}%`;
     for (const h of togPlays) h.style.left = `${((t - t0) / span) * 100}%`;
+    tally();
 
     // robots and trails
     robots.forEach((r, i) => {

@@ -1433,7 +1433,8 @@ async function loadReplay(id, autoplay, start = null) {
   showReal(false);
   const yt = IDX.find((x) => x.id === id)?.yt;
   const rb = rpRoot.querySelector(".rp-real"); rb.hidden = !yt; rb.dataset.yt = yt ? JSON.stringify(yt) : "";
-  current = await mountReplay(rpRoot, pk ? `data/replays/pack/${pk}.json#${id}` : `data/replays/${id}.json`, { reduced, autoplay, start, names: Object.fromEntries(Object.entries(OFF.teams || {}).map(([k, v]) => [k, v.name])) });
+  const SCORING = await (window.__scoring ??= fetch("data/scoring.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+  current = await mountReplay(rpRoot, pk ? `data/replays/pack/${pk}.json#${id}` : `data/replays/${id}.json`, { reduced, autoplay, start, scoring: SCORING[id] || null, names: Object.fromEntries(Object.entries(OFF.teams || {}).map(([k, v]) => [k, v.name])) });
 }
 Promise.resolve(IDX).then((idx) => {
   const good = idx.filter((x) => !x.error && x.replay !== false && x.calibrated >= 0.6 && x.seen >= 0.6);
