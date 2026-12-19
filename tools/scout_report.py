@@ -597,7 +597,9 @@ def main():
         ev = [e for mid, o in rows if mid in al for e in o.get("events", [])]
         tot = sum(e[3] for e in ev) or 1e-9
         late = sum(e[3] for e in ev if e[0] >= 90) / tot
-        return {"n": len(own), "own": round(sum(own) / len(own), 1), "yellow": round(sum(yel) / len(yel), 1),
+        cuts = [(-1, 15.5), (15.5, 60), (60, 90), (90, 999)]          # autonomous, first 45 s, next 30 s, last 30 s
+        when = [round(sum(e[3] for e in ev if lo < e[0] <= hi) / tot, 2) for lo, hi in cuts] if tot > 3 else None
+        return {"when": when, "n": len(own), "own": round(sum(own) / len(own), 1), "yellow": round(sum(yel) / len(yel), 1),
                 "pts": round((5 * sum(own) + 10 * sum(yel)) / len(own), 1), "top_goal": top,
                 "late": round(late, 2) if tot > 1 else None}
     SCORED = {}
