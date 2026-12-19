@@ -559,7 +559,7 @@ function togglePlan(me, partner, op) {
   const fav = { left: 0, bottom: 0 };
   for (const n of op) for (const [g, k] of S(n).scoring?.favourites || []) { if (/its own left Alliance Goal/.test(g)) fav.left += k; else if (/its own bottom Alliance Goal/.test(g)) fav.bottom += k; }
   const target = fav.left + fav.bottom >= 1 ? (fav.left >= fav.bottom ? "right" : "top") : null;   // their left Toggle is our right one
-  const targetWhy = target ? `${target === "right" ? "Their left" : "Their bottom"} Alliance Goal is where ${op.filter((n) => (S(n).scoring?.favourites || []).some(([g]) => target === "right" ? /own left Alliance/.test(g) : /own bottom Alliance/.test(g))).join(" and ") || "they"} score most` : "";
+  const targetWhy = target ? `The Alliance Goal in that quadrant is where ${op.filter((n) => (S(n).scoring?.favourites || []).some(([g]) => target === "right" ? /own left Alliance/.test(g) : /own bottom Alliance/.test(g))).join(" and ") || "they"} score most` : "";
   // who should travel: the weaker robot by rating keeps the stronger scorer on the Goals (both travelling late did best)
   const us = [me, partner].filter(Boolean);
   const rt = (n) => OFF.teams[n]?.season?.rating ?? null;
@@ -599,7 +599,7 @@ function togglePlan(me, partner, op) {
   </svg>`;
   const steps = [
     `<li><b>Autonomous:</b> set both of your Toggles.${mine && (a.set || a.neutral) ? ` ${esc(me)} has set its own ${a.set || 0} of ${(a.set || 0) + (a.neutral || 0) + (a.wrong || 0)} times we could read.` : ""} Yellow you score in autonomous only counts toward the 12-point Bonus if that quadrant's Toggle is set to your colour when autonomous ends, and Center Goal yellow doesn't count at all then. A Toggle set in autonomous was still yours at the buzzer 69% of the time, against 48% when left yellow.</li>`,
-    target ? `<li><b>${goAt}:</b> ${esc(go)} goes for their ${target === "right" ? "left" : "bottom"} Toggle (your ${target} one). ${esc(targetWhy)}, so it decides their yellows.${answer}${stays ? ` ${esc(stays)} keeps scoring and joins if the steal turns into a fight.` : ""}</li>` : "",
+    target ? `<li><b>${goAt}:</b> ${esc(go)} goes for their ${target} Toggle as you look at the field (in their own ${target === "right" ? "left" : "bottom"} quadrant). ${esc(targetWhy)}, so it decides their yellows.${answer}${stays ? ` ${esc(stays)} keeps scoring and joins if the steal turns into a fight.` : ""}</li>` : "",
     totalThreat >= 0.6 ? `<li><b>Watch your ${threat.left >= threat.bottom ? "left" : "bottom"} Toggle:</b> ${esc((threat.left >= threat.bottom ? who.left : who.bottom).join(" and ") || op.join(" and "))} come${(threat.left >= threat.bottom ? who.left : who.bottom).length === 1 ? "s" : ""} for it about ${Math.max(threat.left, threat.bottom).toFixed(1)} times a match.${when}${lateBack != null ? ` A Toggle taken in the last 20 seconds came back only ${Math.round(lateBack * 100)}% of the time (${Math.round(earlyBack * 100)}% earlier), so ${stays ? `${esc(stays)} should be scoring near it by 0:25` : "have a robot near it by 0:25"}${STRAT.guard?.open_threat && STRAT.guard?.guarded_threat ? `; with a robot near, a Toggle under attack was lost ${Math.round(STRAT.guard.guarded_threat.lost * 100)}% of the time instead of ${Math.round(STRAT.guard.open_threat.lost * 100)}%` : ""}.` : " Retake it after their last visit, not during it."}</li>`
       : `<li><b>Your Toggles:</b> these opponents rarely come for them (${totalThreat.toFixed(1)} trips a match between them), so keep both robots scoring until the raid.</li>`,
     `<li><b>Last 5 to 2 seconds:</b> ${stays ? esc(stays) : "the robot that isn't raiding"} drives into the Midfield unless it's still fighting for a Toggle. A Toggle can be worth far more than parking's 8 points, so the Toggles come first; parking is the last move.${parkLine}</li>`,
@@ -823,7 +823,7 @@ function fightTips(S) {
   else if (F.lost_during >= 3 && F.retook * 3 <= F.lost_during) out.push(`Rarely takes a lost Toggle back (${F.retook} of ${F.lost_during}), so an earlier steal can stick.`);
   if ((F.ends?.mid || 0) * 2 >= n && n >= 2) out.push("Parks in the Midfield at the end. That leaves its Toggles open in the last seconds, and you need as many robots in the Midfield to keep the Center Goal's yellows from going its way.");
   const b = busiestToggle(S);
-  if (b) out.push(`Its busiest Goal is ${b.goal}. Take its ${b.theirs} Toggle (your ${b.yours} one) and its yellows there are yours.`);
+  if (b) out.push(`Its busiest Goal is ${b.goal}. Take its ${b.yours} Toggle as you look at the field (its own ${b.theirs} one) and its yellows there are yours.`);
   const a = F.auton || {};
   if ((a.neutral || 0) + (a.wrong || 0) >= 2 && (a.neutral || 0) + (a.wrong || 0) >= (a.set || 0)) out.push("Often leaves its own Toggles unset in autonomous.");
   return out;
