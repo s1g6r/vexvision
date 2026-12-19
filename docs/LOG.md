@@ -397,3 +397,8 @@
 - Tried and dropped: a wider search for the scoring robot (10 s back, 1.5 m) cut "no robot near" from 11% to 6% but didn't improve any check, so it stayed at 8 s and 1.2 m.
 - The Mac keeps going on the last ~180 matches with three workers (no bot checks since 10:11 UTC). New readings reach the site only when a session runs `tools/stackreader/after_pull.sh` on a fresh `macjob/export.tgz`. A file named STOP in `macjob/stackjob` stops the workers.
 - **Calls: "Who scores for them".** When both opponents have scoring read, the Game plan says whether one of them carries the Pins (62%+ of the pair's points), and where it puts them (own Alliance Goals, neutral Goals, Center), so you know whose way to get in. Reports carry `scored.where` (share of credited halves on own Alliance Goals, neutral Goals and Center).
+
+### Dec 19, afternoon: all Signature matches read
+- All 1,004 queued Signature matches are read (20:35 UTC); the four downloads that failed once came through on a later run. With the local matches, 1,146 matches have scoring credit. Teams with "What it scores": 351; with a yellow-per-quadrant line: 437.
+- Credited points against season rating: 0.59 over 445 teams with 3+ matches (Signature teams alone, 387: 0.55). Stream scale unchanged (Cornfield 1.78, Great Lakes 1.19, Signatures 1.73).
+- The Mac workers stop by themselves now that the queue is empty (`start_stacks.work_left()` is false), so nothing keeps running.
