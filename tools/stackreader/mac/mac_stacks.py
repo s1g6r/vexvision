@@ -60,8 +60,13 @@ def stream_url(vid):
     u = info.get("url") or info["requested_formats"][0]["url"]
     URLS[vid] = (u, time.time()); return u
 
+FAILS = os.path.join(H, f"fails_{K}.json")          # download failures per match; given up on after 3 runs
+def fails():
+    try: return json.load(open(FAILS))
+    except Exception: return {}
 def fetch(job, dst):
     for attempt in range(3):
+        bot = False
         try:
             u = stream_url(job["yt"])
             r = subprocess.run([FF, "-nostdin", "-v", "error", "-y", "-ss", str(job["start"]), "-t", str(job["len"]), "-i", u,
@@ -69,8 +74,9 @@ def fetch(job, dst):
             if r.returncode == 0 and os.path.getsize(dst + ".part") > 1e6:
                 os.replace(dst + ".part", dst); return True
         except Exception as e:
-            log(job["id"], "download try", attempt + 1, "failed:", e)
-        URLS.pop(job["yt"], None); time.sleep(10)
+            log(job["id"], "download try", attempt + 1, "failed:", e); bot = "not a bot" in str(e)
+        # YouTube's "not a bot" check means we're asking too often: back off for minutes, not seconds
+        URLS.pop(job["yt"], None); time.sleep(150 * (attempt + 1) if bot else 10)
     return False
 
 jobs = json.load(open(os.path.join(H, "stack_jobs.json")))
@@ -85,7 +91,15 @@ for j in mine:
     t0 = time.time(); clip = os.path.join(TMP, mid + ".mp4")
     try:
         if not fetch(j, clip):
-            json.dump({"error": "download failed"}, open(en, "w")); continue
+            F = fails(); F[mid] = F.get(mid, 0) + 1; json.dump(F, open(FAILS, "w"))
+            total = 0
+            for f in os.listdir(H):
+                if f.startswith("fails_") and f.endswith(".json"):
+                    try: total += json.load(open(os.path.join(H, f))).get(mid, 0)
+                    except Exception: pass
+            if total >= 3:
+                json.dump({"error": "download failed"}, open(en, "w"))
+            continue
         raw = {k: j[k] for k in ("t_start", "t_driver", "cal_log", "box_log", "final_state")}
         json.dump(raw, open(os.path.join(TMP, mid + ".json"), "w"))
         if not os.path.exists(tl):

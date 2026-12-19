@@ -1,4 +1,4 @@
-"""Called by pending.py every 5 minutes: keeps two stack-reading workers running while stack_jobs.json has matches
+"""Called by pending.py every 5 minutes: keeps four stack-reading workers running while stack_jobs.json has matches
 left, and says whether there's work (so the Mac stays awake). Delete stack_jobs.json or add a STOP file to stop."""
 import os, sys, json, subprocess
 H = os.path.dirname(os.path.abspath(__file__))
@@ -12,8 +12,14 @@ def work_left():
     if not os.path.exists(p) or os.path.exists(os.path.join(H, "STOP")):
         return False
     done = set(f[:-9] for f in os.listdir(os.path.join(H, "out")) if f.endswith(".end.json")) if os.path.isdir(os.path.join(H, "out")) else set()
+    for f in os.listdir(H):                     # matches whose download failed in 3 runs count as done
+        if f.startswith("fails_") and f.endswith(".json"):
+            try:
+                done |= {k for k, v in json.load(open(os.path.join(H, f))).items() if v >= 3}
+            except Exception:
+                pass
     return any(j["id"] not in done for j in json.load(open(p)))
-def ensure(n=2):
+def ensure(n=4):
     if not work_left():
         return False
     for k in range(n):
