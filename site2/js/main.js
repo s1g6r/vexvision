@@ -294,6 +294,14 @@ const yt = (id) => `https://www.youtube.com/watch?v=${id}`;
 const rank = (m) => { const x = (m || "").match(/^(R16|QF|SF|Final) (\d+)-(\d+)/); if (x) return { R16: 1, QF: 2, SF: 3, Final: 4 }[x[1]] * 1000 + +x[2] * 10 + +x[3]; const q = (m || "").match(/Qual (\d+)/); return q ? -1000 + +q[1] : 900; };
 const tlink = (t, me) => `<a href="#team-${t}"${t === me ? ' style="color:var(--gold)"' : ""}>${t}</a>`;
 const pct = (v) => `${Math.round(v * 100)}%`;
+/* autonomous bonus from the official results: AP is 12 per bonus won (6 for a tie), counted over qualification matches */
+const autonShare = (n) => {
+  let ap = 0, q = 0;
+  for (const e of OFF.teams?.[n]?.events || []) { const k = (e.played || 0) - (e.elim_played || 0); if (e.ap != null && k > 0) { ap += e.ap; q += k; } }
+  return q >= 4 ? { share: Math.min(1, ap / (12 * q)), n: q } : null;
+};
+let AUTON_ALL = null;
+const autonRank = (v) => { AUTON_ALL ??= Object.keys(OFF.teams || {}).map(autonShare).filter(Boolean).map((x) => x.share).sort((a, b) => a - b); const below = AUTON_ALL.filter((x) => x < v).length; return AUTON_ALL.length > 1 ? below / (AUTON_ALL.length - 1) : null; };
 /* ---------- your own notes, kept on this device ---------- */
 const NOTES = (() => { try { return JSON.parse(localStorage.getItem("vv-notes") || "{}"); } catch { return {}; } })();
 const saveNotes = () => { try { localStorage.setItem("vv-notes", JSON.stringify(NOTES)); } catch {} };
@@ -663,7 +671,7 @@ function pickTable(ev, me, key) {
   let rank = 0;
   return `<table class="pick"><thead><tr><th class="n">#</th><th>Team</th><th class="n">Rating</th><th class="n">Record</th><th class="n">Points</th><th class="n">Skills</th>${MS ? '<th class="n">Mix</th>' : ""}<th>How it plays</th>${me && REP[me] ? "<th>With you</th>" : ""}<th><span class="sr">Picked</span></th></tr></thead><tbody>
     ${list.map((t) => { const f = pickFit(me, t.n), gone = tk.has(t.n); return `<tr data-pick-n="${esc(t.n)}" class="${t.n === me ? "me" : ""}${gone ? " taken" : ""}"><td class="n">${gone ? "–" : ++rank}</td><td><b><a href="#team-${esc(t.n)}">${esc(t.n)}</a></b><small style="display:block;color:var(--mute)">${esc(t.name || "")}</small></td><td class="n">${t.rating != null ? Math.round(t.rating) : "–"}</td><td class="n">${esc(t.record || "–")}</td><td class="n">${t.avg != null ? Math.round(t.avg) : "–"}</td><td class="n">${t.skills ?? "–"}</td>${MS ? `<td class="n">${MS[t.n].score >= 0 ? Math.round(MS[t.n].score * 100) + (MS[t.n].part ? "<small>*</small>" : "") : "–"}</td>` : ""}
-      <td>${REP[t.n] ? `<div class="tags">${(REP[t.n].tags.length ? REP[t.n].tags : ["Scouted"]).map((x) => `<span class="tag">${esc(x)}</span>`).join("")}${REP[t.n]?.sections?.scored ? `<span class="tag tog">${Math.round(REP[t.n].sections.scored.pts)} Pin points a match</span>` : ""}${togTrips(t.n) != null ? `<span class="tag tog">${togTrips(t.n).toFixed(1)} Toggle trips a match</span>` : ""}</div>` : `<span class="role" style="color:var(--mute);font-size:13px">Not on video yet</span>`}</td>${me && REP[me] ? `<td>${f ? `<span class="fit ${f.ok ? "ok" : "no"}">${f.text}</span>` : `<span class="role" style="color:var(--mute);font-size:13px">–</span>`}</td>` : ""}<td>${t.n === me ? "" : `<button type="button" class="take" data-n="${esc(t.n)}" aria-pressed="${gone}">${gone ? "Picked" : "Mark picked"}</button>`}</td></tr>`; }).join("")}
+      <td>${REP[t.n] ? `<div class="tags">${(REP[t.n].tags.length ? REP[t.n].tags : ["Scouted"]).map((x) => `<span class="tag">${esc(x)}</span>`).join("")}${autonShare(t.n) ? `<span class="tag">Auton bonus ${pct(autonShare(t.n).share)}</span>` : ""}${REP[t.n]?.sections?.scored ? `<span class="tag tog">${Math.round(REP[t.n].sections.scored.pts)} Pin points a match</span>` : ""}${togTrips(t.n) != null ? `<span class="tag tog">${togTrips(t.n).toFixed(1)} Toggle trips a match</span>` : ""}</div>` : `<span class="role" style="color:var(--mute);font-size:13px">Not on video yet</span>`}</td>${me && REP[me] ? `<td>${f ? `<span class="fit ${f.ok ? "ok" : "no"}">${f.text}</span>` : `<span class="role" style="color:var(--mute);font-size:13px">–</span>`}</td>` : ""}<td>${t.n === me ? "" : `<button type="button" class="take" data-n="${esc(t.n)}" aria-pressed="${gone}">${gone ? "Picked" : "Mark picked"}</button>`}</td></tr>`; }).join("")}
     </tbody></table>`;
 }
 document.addEventListener("click", (e) => {
@@ -933,6 +941,7 @@ function reportParts(id) {
       <ol class="steps"><li>Starts at ${esc(r.steps.start)}</li>${r.steps.moved_m < 0.6 ? "<li>Barely moves</li>" : r.steps.stops.map(([t, p]) => `<li>Stops at ${esc(p)} <small>${t.toFixed(0)} s</small></li>`).join("") + `<li>Ends at ${esc(r.steps.end)}</li>`}${r.steps.crosses ? "<li>Crosses the Autonomous Line</li>" : ""}</ol>
       <div class="watches">${r.members.map((mid) => byId[mid] ? watchBtn(byId[mid], -1, mLabel(byId[mid])) : "").join("")}</div></div>`).join("") : "";
   // the auton sentence just restates Route A, so say how often instead
+  const AS = autonShare(id);
   const autonLead = A ? [A.seen === 1 ? "Seen once." : A.routes[0].count >= 2 ? `Runs Route ${A.routes[0].label} in ${A.routes[0].count} of them.` : "Ran a different autonomous every time."] : [];
   const kinds = SC.by_kind || {}, ktot = Object.values(kinds).reduce((a, v) => a + v, 0) || 1;
   const KN = { own: "Its own Alliance Goals", neutral: "Neutral Goals", center: "Center Goal", opp: "The other alliance's Goals" };
@@ -944,12 +953,12 @@ function reportParts(id) {
     st?.midfield != null ? ["In the Midfield", st.midfield, "Inside the diamond"] : null,
     ["Ends in the Midfield", S.endgame?.midfield ?? avg((m) => (m.midfield_end ? 1 : 0)), "Share of matches, last 10 seconds"],
   ].filter(Boolean);
-  return { R, n, A, cov, events, cards, autonLead, kinds, ktot, fight: fightPart(id, S, n),
+  return { R, n, A, AS, cov, events, cards, autonLead, kinds, ktot, fight: fightPart(id, S, n),
     basis: `<section class="rep-sec basis-sec"><h4>What this is based on</h4>${cov.html}
       <details class="used"><summary>The ${n} match${n === 1 ? "" : "es"} used${events.length ? `, at ${events.map((e) => esc(shortEv(e))).join(", ")}` : ""}</summary><ul class="ml cards">${cards}</ul></details>
       <p class="cap">Everything below comes from where the robot drove and what it carried in these matches, so it mostly says how ${esc(id)} plays. Scoring is read only where the stream shows the Goals clearly.</p></section>`,
     auton: A ? `<section class="rep-sec rep-grid">
-      <div><h4>Autonomous</h4>${fromN(A.seen, "matches where we saw it")}${lead(autonLead)}<canvas class="heat auton big" width="360" height="360" data-team="${esc(id)}" aria-label="${esc(id)}'s autonomous routes"></canvas>
+      <div><h4>Autonomous</h4>${fromN(A.seen, "matches where we saw it")}${lead(autonLead)}${AS ? `<div class="meters"><div class="meter"><span class="k">Its alliance wins the autonomous bonus<small>${pct(AS.share)} of its ${AS.n} qualification matches, ties counted as half (official results)</small></span>${bar(autonRank(AS.share) ?? 0)}</div></div><p class="cap">The bar is the share of teams this season it beats at that.</p>` : ""}<canvas class="heat auton big" width="360" height="360" data-team="${esc(id)}" aria-label="${esc(id)}'s autonomous routes"></canvas>
         <p class="cap">Its own side is at the bottom left. A filled dot is where it starts.${st?.auton_ft ? ` Moves about ${Math.round(st.auton_ft)} ft in the first 15 seconds.` : ""}</p></div>
       <div class="variants">${autonHtml}</div>
     </section>` : "",
@@ -1151,6 +1160,18 @@ function stakeOf(op, side) {   // yellow halves usually left in their own quadra
   const avg = (k) => G.reduce((a, g) => a + g[k], 0) / G.length;
   return { own: avg(side), all: avg(side + "_stake"), yellow: G.reduce((a, g) => a + g.yellow_matches, 0), n: G.reduce((a, g) => a + g.n, 0), teams: G.length };
 }
+function autonRow(me, partner, op) {
+  // the 12-point autonomous bonus, from official results: how often each team's alliances won it
+  const sh = (n) => autonShare(n);
+  const all = [me, partner, ...op].map((n) => [n, sh(n)]);
+  if (all.some(([, x]) => !x)) return "";
+  const us = (all[0][1].share + all[1][1].share) / 2, them = (all[2][1].share + all[3][1].share) / 2;
+  const each = all.map(([n, x]) => `${esc(n)} ${pct(x.share)}`).join(", ");
+  const say = us - them >= 0.15 ? "Your autons win the bonus more often. Run your best routine and don't take risks for it."
+    : them - us >= 0.15 ? "Their autons win the bonus more often. Don't chase it: a safe routine that sets both your Toggles is worth more than a risky one that loses the bonus anyway."
+    : "About even on the bonus, so it comes down to which autons run clean on the day.";
+  return `<div><dt>Autonomous bonus<small>12 points, official results</small></dt><dd>${say} Share of qualification matches each team's alliance won it: ${each}.</dd></div>`;
+}
 function whoScores(op) {
   // which opponent carries their scoring, and where it puts its Pins
   const sc = op.map((n) => ({ n, s: REP[n]?.sections?.scored })).filter((x) => x.s && x.s.n >= 3);
@@ -1218,6 +1239,7 @@ function callSheet(me, partner, op) {
     <dl class="sp-rows">
       ${row("left", "Their right Toggle")}
       ${row("bottom", "Their top Toggle")}
+      ${autonRow(me, partner, op)}
       ${race(me, partner, op)}
       ${whoScores(op)}
       <div><dt>When to go</dt><dd>${when}${lateLine}${guards ? " One of them usually sits by its own Toggles: go for the one it isn't on." : ""}</dd></div>
