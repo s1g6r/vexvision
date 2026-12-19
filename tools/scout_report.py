@@ -28,6 +28,7 @@ AUTON = 15.0
 
 FLIPS = {}   # match id -> Toggle flips, from tools/toggle_flips.py
 REPLAYS = ""  # replay folder: each replay carries "toggles", the colour each readable Toggle showed (tools/toggle_flips.py)
+SCALE = {}  # Pin undercount per kind of stream (data/strategy/credit_scale.json, tools/stackreader/source_scale.py)
 
 # The Toggle fight. Walls in each team's own frame: own Toggles bottom (S) and left (W), far ones top (N) and right (E).
 TOG_NEAR = 650.0         # mm, robot centre to the Toggle's centre: at the Toggle
@@ -575,6 +576,8 @@ def main():
         import goal_colours
         GH = goal_colours.habits(a.goals, a.raw)
     CR = json.load(open(a.credit)) if os.path.exists(a.credit) else {}
+    sp = os.path.join(os.path.dirname(a.credit), "credit_scale.json")
+    SCALE.update(json.load(open(sp)) if os.path.exists(sp) else {})
     scored = {}
     for mid, cr in CR.items():
         for t, o in cr.items():
@@ -589,6 +592,10 @@ def main():
         yel = [o["y"] for mid, o in rows if mid in al]
         if len(own) < 3:
             return None
+        # each camera misses a different share of Pins (cc overhead hides lower halves, Signature side-on hides stacks
+        # behind stacks); points are put on one scale so teams from different streams can be compared
+        sk = lambda mid: SCALE.get(mid[:2] if mid[:2] in ("cc", "gl") else "sig", 1.0)
+        adj = [sk(mid) * (5 * (o["r"] if al[mid] == "red" else o["b"]) + 10 * o["y"]) for mid, o in rows if mid in al]
         goals = {}
         for mid, o in rows:
             for g, v in o["by_goal"].items():
@@ -600,7 +607,7 @@ def main():
         cuts = [(-1, 15.5), (15.5, 60), (60, 90), (90, 999)]          # autonomous, first 45 s, next 30 s, last 30 s
         when = [round(sum(e[3] for e in ev if lo < e[0] <= hi) / tot, 2) for lo, hi in cuts] if tot > 3 else None
         return {"when": when, "n": len(own), "own": round(sum(own) / len(own), 1), "yellow": round(sum(yel) / len(yel), 1),
-                "pts": round((5 * sum(own) + 10 * sum(yel)) / len(own), 1), "top_goal": top,
+                "pts": round(sum(adj) / len(adj), 1), "pts_seen": round((5 * sum(own) + 10 * sum(yel)) / len(own), 1), "top_goal": top,
                 "late": round(late, 2) if tot > 1 else None}
     SCORED = {}
     for team, ms in teams.items():

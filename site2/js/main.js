@@ -1144,7 +1144,7 @@ function race(me, partner, op) {
   if (us == null || them == null) return "";
   const d = us - them;
   const say = Math.abs(d) < 5 ? "About even on Pins, so the Toggles and the Midfield decide it." : d > 0 ? "You usually out-score them on Pins. Keep scoring, protect your Toggles, and only go for theirs when the count says so." : "They usually out-score you on Pins. Their Toggles and the Midfield are where you make it up.";
-  return `<div><dt>Scoring race<small>Pins only, from video</small></dt><dd>${say} On video your pair adds about ${Math.round(us)} points of Pins a match, theirs about ${Math.round(them)}.<span class="sp-how">Credited stack growth at local events, with yellow counted as owned. These counts run low, so use the gap, not the totals.</span></dd></div>`;
+  return `<div><dt>Scoring race<small>Pins only, from video</small></dt><dd>${say} Your pair adds about ${Math.round(us)} points of Pins a match, theirs about ${Math.round(them)}.<span class="sp-how">Credited stack growth on video, with yellow counted as owned. Each kind of stream misses some Pins (hidden inside Goals and behind other stacks), so counts are scaled up by how far that stream's readings fell short of official scores. Use the gap more than the totals.</span></dd></div>`;
 }
 function callSheet(me, partner, op) {
   const S = (n) => REP[n]?.sections || {};
