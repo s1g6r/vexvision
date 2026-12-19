@@ -15,6 +15,8 @@ for f in glob.glob(f"{SRC}/*.end.json"):
         continue
     if "error" in e or not os.path.exists(tf):
         continue
+    if not os.path.exists(f"{RAW}/{mid}.json"):
+        continue                               # no match reading here (e.g. after a workspace reset): nothing to line up with
     P = json.load(open(f"{RAW}/{mid}.json"))
     off = max(0.0, P["t_start"] - 3)          # the Mac's clip started 3 s before autonomous
     t = json.load(open(tf)); t["t"] = [round(x + off, 2) for x in t["t"]]

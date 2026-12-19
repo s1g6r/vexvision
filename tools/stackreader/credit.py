@@ -123,4 +123,8 @@ if __name__ == "__main__":
         mid = os.path.basename(f)[:-5]
         try: res[mid] = credit_match(mid)
         except Exception as e: print(mid, e)
-    json.dump(res, open(OUT, "w")); print(len(res), "matches")
+    # keep earlier credit for matches whose timeline or reading isn't here (after a workspace reset, say)
+    old = json.load(open(OUT)) if os.path.exists(OUT) else {}
+    kept = {m: v for m, v in old.items() if m not in res}
+    res.update(kept)
+    json.dump(res, open(OUT, "w")); print(len(res), "matches", f"({len(kept)} kept from before)" if kept else "")
