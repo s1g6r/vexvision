@@ -611,7 +611,7 @@ function togglePlan(me, partner, op) {
     <p class="role">From these teams' tracked matches: trips are visits to the other alliance's Toggles. Your side is bottom left.</p></div></div>`;
 }
 /* ---------- pick list ---------- */
-const PICK_SORTS = [["rating", "Rating"], ["avg", "Points"], ["skills", "Skills"], ["video", "Most on video"], ["tog", "Toggle trips"], ["fit", "Fits with you"], ["mix", "Your mix"]];
+const PICK_SORTS = [["rating", "Rating"], ["avg", "Points"], ["skills", "Skills"], ["video", "Most on video"], ["tog", "Toggle trips"], ["pins", "Pins on video"], ["fit", "Fits with you"], ["mix", "Your mix"]];
 const togTrips = (n) => { const F = REP[n]?.sections?.fight; return F && F.n >= 2 ? F.trips : null; };
 /* your own mix: each slider weighs one thing, compared only with the other teams at this event */
 const MIX_KEYS = [["rating", "Rating", (t) => t.rating], ["avg", "Points a match", (t) => t.avg], ["skills", "Skills", (t) => t.skills],
@@ -657,13 +657,13 @@ function pickTable(ev, me, key) {
   const tk = new Set(TAKEN[evId(ev)] || []);
   const val = { rating: (t) => t.rating ?? -1, avg: (t) => t.avg ?? -1, skills: (t) => t.skills ?? -1, video: (t) => REP[t.n] ? (REP[t.n].n ?? 0) : -1,
     fit: (t) => { if (t.n === me) return -1e9; const f = pickFit(me, t.n); return (f ? (f.ok ? 2 : 0.5) : REP[t.n] ? 1 : 0) * 1000 + (t.rating ?? 0); },
-    tog: (t) => togTrips(t.n) ?? -1, mix: (t) => MS[t.n].score }[key];
+    tog: (t) => togTrips(t.n) ?? -1, pins: (t) => REP[t.n]?.sections?.scored?.pts ?? -1, mix: (t) => MS[t.n].score }[key];
   const MS = key === "mix" ? mixScores(ev) : null;
   const list = [...ev.teams].sort((a, b) => tk.has(a.n) - tk.has(b.n) || val(b) - val(a));
   let rank = 0;
   return `<table class="pick"><thead><tr><th class="n">#</th><th>Team</th><th class="n">Rating</th><th class="n">Record</th><th class="n">Points</th><th class="n">Skills</th>${MS ? '<th class="n">Mix</th>' : ""}<th>How it plays</th>${me && REP[me] ? "<th>With you</th>" : ""}<th><span class="sr">Picked</span></th></tr></thead><tbody>
     ${list.map((t) => { const f = pickFit(me, t.n), gone = tk.has(t.n); return `<tr data-pick-n="${esc(t.n)}" class="${t.n === me ? "me" : ""}${gone ? " taken" : ""}"><td class="n">${gone ? "–" : ++rank}</td><td><b><a href="#team-${esc(t.n)}">${esc(t.n)}</a></b><small style="display:block;color:var(--mute)">${esc(t.name || "")}</small></td><td class="n">${t.rating != null ? Math.round(t.rating) : "–"}</td><td class="n">${esc(t.record || "–")}</td><td class="n">${t.avg != null ? Math.round(t.avg) : "–"}</td><td class="n">${t.skills ?? "–"}</td>${MS ? `<td class="n">${MS[t.n].score >= 0 ? Math.round(MS[t.n].score * 100) + (MS[t.n].part ? "<small>*</small>" : "") : "–"}</td>` : ""}
-      <td>${REP[t.n] ? `<div class="tags">${(REP[t.n].tags.length ? REP[t.n].tags : ["Scouted"]).map((x) => `<span class="tag">${esc(x)}</span>`).join("")}${togTrips(t.n) != null ? `<span class="tag tog">${togTrips(t.n).toFixed(1)} Toggle trips a match</span>` : ""}</div>` : `<span class="role" style="color:var(--mute);font-size:13px">Not on video yet</span>`}</td>${me && REP[me] ? `<td>${f ? `<span class="fit ${f.ok ? "ok" : "no"}">${f.text}</span>` : `<span class="role" style="color:var(--mute);font-size:13px">–</span>`}</td>` : ""}<td>${t.n === me ? "" : `<button type="button" class="take" data-n="${esc(t.n)}" aria-pressed="${gone}">${gone ? "Picked" : "Mark picked"}</button>`}</td></tr>`; }).join("")}
+      <td>${REP[t.n] ? `<div class="tags">${(REP[t.n].tags.length ? REP[t.n].tags : ["Scouted"]).map((x) => `<span class="tag">${esc(x)}</span>`).join("")}${REP[t.n]?.sections?.scored ? `<span class="tag tog">${Math.round(REP[t.n].sections.scored.pts)} Pin points a match</span>` : ""}${togTrips(t.n) != null ? `<span class="tag tog">${togTrips(t.n).toFixed(1)} Toggle trips a match</span>` : ""}</div>` : `<span class="role" style="color:var(--mute);font-size:13px">Not on video yet</span>`}</td>${me && REP[me] ? `<td>${f ? `<span class="fit ${f.ok ? "ok" : "no"}">${f.text}</span>` : `<span class="role" style="color:var(--mute);font-size:13px">–</span>`}</td>` : ""}<td>${t.n === me ? "" : `<button type="button" class="take" data-n="${esc(t.n)}" aria-pressed="${gone}">${gone ? "Picked" : "Mark picked"}</button>`}</td></tr>`; }).join("")}
     </tbody></table>`;
 }
 document.addEventListener("click", (e) => {

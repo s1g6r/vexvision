@@ -389,3 +389,4 @@
 - **Report: "Watch it score".** Under the timing strip, up to three buttons open the replay of a team's biggest scoring matches, 5 s before its biggest placement (`scored.watch` in reports.json: match, replay time, match clock, halves).
 - Fight line (Game plan and Event prep opponent cards) now gives Pin points on the shared scale and the yellow share, instead of raw halves that weren't comparable across streams. Check: across 162 teams with a report and a season rating, scaled points vs rating r = 0.61, raw 0.61 (most of these teams are from Signatures, where the scale is the same for everyone; the scale matters for comparing Cornfield with Great Lakes teams).
 - Mac back to three workers at 12:04 UTC after an hour with no bot checks at two.
+- Pick list: new "Pins on video" sort, and a "N Pin points a match" tag on each scouted team.
