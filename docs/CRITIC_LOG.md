@@ -343,3 +343,4 @@ tips. Print checks keep the one-page plan on one page.
      WebKit (iPhone engine) check, replay links and Watch buttons landing on the field itself on phones, relative
      "checked" times for event day, a clickable ticker. Live site re-checked.
 121. Event with no wifi: checked that after one visit the site works offline (Event prep, team pages, Game plan all drew with the network cut). The offline copy now also keeps the hero picture, the frame list and the replay scoring file from the first visit.
+122. Plans with teams that have little or no video: read cleanly (they say what isn't known). Caught my own round-68 slip: "2.4 yellow halfs"; now "halves" again, with the singular kept for exactly one.
