@@ -66,3 +66,5 @@ an empty clock pill.
 15. Phone user, replay: an empty clock pill showed before the match loaded; now hidden until it has a time.
 16. Captain on a phone, pick list: nine sort buttons took four rows; now one scrolling row that fades at the edge
     to show there's more. The forecast line no longer mentions a "column" phones don't have.
+17. Rookie, Event prep for Cornfield Clash Winter (2360A's next event): solid; 2360A is top-rated there. A team with
+    no skills runs showed "0" as its best skills score; now "–".
