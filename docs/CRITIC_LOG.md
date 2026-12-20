@@ -292,3 +292,5 @@ camera can tell" or give counts).
 Goal check after 90 rounds: on target. 81-90 were about picking partners: a Shortlist that stays on top and feeds
 the forecast and the copied notes, a row-list pick list below 900 px, and more small-sample honesty in the plan
 tips. Print checks keep the one-page plan on one page.
+91. Someone whose team isn't at any of our events: Teams and Event prep opened on a November event that's long over,
+    titled as if it were next. They now open on the next event coming up.

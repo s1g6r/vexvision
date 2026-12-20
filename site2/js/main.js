@@ -490,7 +490,9 @@ const cornfield = (() => {
   let me = "2360A"; try { me = localStorage.getItem("vv-me") || me; } catch {}
   const today = new Date().toISOString().slice(0, 10);
   const mine = evList.filter(([, e]) => e.teams.some((t) => t.n === me)).sort((a, b) => a[1].date.localeCompare(b[1].date));
-  return mine.find(([, e]) => e.date >= today) || mine[mine.length - 1] || evList.find(([, e]) => /Cornfield/.test(e.short) && e.matches.length);
+  // a team at none of our events: the next event coming up (the biggest if two share a date), else the latest one
+  const next = evList.filter(([, e]) => e.date >= today).sort((a, b) => a[1].date.localeCompare(b[1].date) || b[1].teams.length - a[1].teams.length)[0];
+  return mine.find(([, e]) => e.date >= today) || mine[mine.length - 1] || next || [...evList].sort((a, b) => b[1].date.localeCompare(a[1].date))[0];
 })();
 if (cornfield) $("#prep-ev").value = cornfield[0];
 $("#prep-team").value = (() => { try { return localStorage.getItem("vv-me") || "2360A"; } catch { return "2360A"; } })();
