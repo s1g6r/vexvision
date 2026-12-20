@@ -110,6 +110,21 @@ async def main():
                 await pg.close()
             await ctx.close()
         await b.close()
+        # a phone or browser that can't start WebGL still has to get the scouting (Dec 20: one WebGL failure used to stop the whole site)
+        b = await p.chromium.launch(executable_path=os.environ.get("CHROME") or None, args=["--disable-webgl", "--disable-webgl2", "--disable-3d-apis"])
+        ctx = await b.new_context(viewport={"width": 390, "height": 844}, service_workers="block")
+        for name, h, sel in [("event prep", "#event-64351-2360A", "#prep-out .pm-sec"), ("team", "#team-2360C", "#result"), ("plan", "#plan-2360A-2360C-355T-321H", "#plan-out")]:
+            pg = await ctx.new_page(); errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            await pg.goto(SITE + h)
+            try:
+                await pg.wait_for_function(f"(document.querySelector('{sel}')?.innerText || '').length > 200", timeout=30000)
+            except Exception:
+                problems.append(f"no WebGL {name}: the page stayed empty")
+            problems.extend(f"no WebGL {name}: {e[:200]}" for e in errs)
+            print(f"  no WebGL {name}: {'ok' if not errs else f'{len(errs)} errors'}")
+            await pg.close()
+        await b.close()
 
 asyncio.run(main())
 compare_with_live()

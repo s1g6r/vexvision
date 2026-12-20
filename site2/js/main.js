@@ -39,9 +39,11 @@ const getJSON = (u, d) => fetch(u).then((r) => (r.ok ? r.json() : d)).catch(() =
 // all the data files start downloading together, before any of them is waited for
 const P_OFF = getJSON("data/official.json", null), P_TH = getJSON("data/thumbs.json", null), P_IDX = getJSON("data/replays/index.json", []),
   P_REP = getJSON("data/reports.json", {}), P_STRAT = getJSON("data/strategy.json", {});
-// team_stats.json (the biggest file the pages use) loads in the background: the pages draw without it, then redraw
-// once it lands (see TS_READY below), so a slow connection doesn't hold up the first screen
-const P_TS = getJSON("data/team_stats.json", {});
+// team_stats.json (347 KB compressed) is only read by team pages, so nothing else waits for it: it starts at once when
+// the site opens on a team page, otherwise after the reports have landed (see TS_READY below), so on a slow connection
+// it doesn't share the line with the files Event prep and Game plan need first
+let P_TS = null;
+const TEAMISH = (h) => /^(team-.|report-.)/.test(h);
 const [frames, videos] = await Promise.all([
   fetch("data/frames.json").then((r) => r.json()),
   fetch("data/videos.json").then((r) => r.json()).catch(() => []),
@@ -77,7 +79,14 @@ const LG = (() => { const T = STRAT.trip_success; const tripIn = T && T.took ? M
   return { tripIn, holdWord: h >= 0.6 ? "most" : h >= 0.4 ? "about half" : "fewer than half" }; })();
 
 /* ---------- a field view with an orbit you can drag ---------- */
+// some phones and browsers can't start WebGL (old hardware, GPU blocked, too many 3D views open). The scouting must still
+// work there: the 3D views become a do-nothing stand-in and the page keeps the broadcast photos instead
+const NOOP = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : typeof k === "symbol" || k === "then" ? undefined : k === "length" ? 0 : NOOP), apply: () => NOOP, set: () => true });
+function no3d(e) { console.warn("3D view unavailable:", e?.message || e); document.documentElement.classList.add("no3d"); return NOOP; }
 function stageField(canvas, marks, frame, opts = {}) {
+  try { return stageField3d(canvas, marks, frame, opts); } catch (e) { return no3d(e); }
+}
+function stageField3d(canvas, marks, frame, opts = {}) {
   const F = createField(canvas, { twin: true, ...opts });
   const { THREE } = F;
   // a single frame isn't read for Toggles, so they're drawn grey (unknown) rather than as unset yellow
@@ -1826,7 +1835,7 @@ function rememberPlace(h) {
 }
 { try { const L = JSON.parse(localStorage.getItem("vv-last") || "null"); const el = document.getElementById("h-resume");
   if (L && el) { el.innerHTML = `Pick up where you left off: <a href="#${esc(L.h)}">${esc(L.lab)}</a>`; el.hidden = false; } } catch {} }
-var tsWaiting = false;
+var tsWaiting = false, statsWaiting = false;
 // a title per page, so browser tabs, history and shared links say what they are
 function pageTitle(h) {
   const base = "vexvision";
@@ -1848,6 +1857,11 @@ function route() {
     if (out) out.innerHTML = `<p class="scout-note">Loading the scouting data…</p>`;
     return;
   }
+  if (!window.__statsReady && TEAMISH(h)) {   // team pages also read team_stats.json
+    statsWaiting = true; loadTS();
+    $("#result").innerHTML = `<p class="scout-note">Loading the scouting data…</p>`;
+    return;
+  }
   document.body.dataset.print = h.startsWith("event-") ? "prep" : h.startsWith("team-") || h.startsWith("report-") ? "teams" : h.startsWith("plan-") ? "plan" : "";
   if (h.startsWith("watch=")) { const w = watchOf(h); if (w) { setTimeout(toStage, 300); if (rpReady) loadReplay(w.id, false, w.t); return; } }
   if (h.startsWith("plan-")) { const [a, b, c, d] = h.slice(5).toUpperCase().split("-"); showPlan(a, b, c, d); land(document.getElementById("plan")); return; }
@@ -1866,13 +1880,24 @@ function route() {
   fillEvents(); if (cornfield && !location.hash.startsWith("#event-")) $("#prep-ev").value = cornfield[0];
 }
 addEventListener("hashchange", () => { route(); setTimeout(markHeading, 0); }); route(); setTimeout(markHeading, 0);
+// team stats: fill TS in place (other modules hold the same object), then redraw a team page that was waiting for it
+function loadTS() {
+  if (P_TS) return P_TS;
+  return (P_TS = getJSON("data/team_stats.json", {}).then((d) => {
+    Object.assign(TS, d || {}); window.__statsReady = true;
+    if (statsWaiting && window.__tsReady) { statsWaiting = false; route(); setTimeout(markHeading, 0); }
+    return d;
+  }));
+}
+if (TEAMISH(decodeURIComponent(location.hash.slice(1)))) loadTS();
 // TS_READY: fill TS in place (other modules hold the same object), then redraw a page that uses it, keeping the scroll
-Promise.all([P_TS, P_REP]).then(([d, r]) => {
+P_REP.then((r) => {
   if (!r || !Object.keys(r).length) {   // no reports at all (offline on a first visit): say so instead of drawing every team as unscouted
     for (const el of [$("#result"), $("#prep-out"), document.getElementById("plan-out")]) if (el && /Loading the scouting/.test(el.textContent)) el.innerHTML = `<p class="scout-note">Couldn't load the scouting data. Check the connection and reload the page.</p>`;
     return;
   }
-  Object.assign(TS, d || {}); Object.assign(REP, r || {}); window.__tsReady = true; PREC.clear(); VREC.clear();
+  Object.assign(REP, r || {}); window.__tsReady = true; PREC.clear(); VREC.clear();   // __tsReady: the reports are in
+  setTimeout(loadTS, 1500);
   { const dl = document.getElementById("plan-teams"); if (dl) dl.innerHTML = [...new Set([...Object.keys(OFF.teams || {}), ...Object.keys(REP)])].sort().map((n) => `<option value="${esc(n)}">`).join(""); }
   if (tsWaiting) { tsWaiting = false; route(); setTimeout(markHeading, 0); }
   // the Event prep page drawn at load for your next event: draw it again now that the data is all here
@@ -2081,7 +2106,9 @@ async function loadReplay(id, autoplay, start = null) {
   const yt = IDX.find((x) => x.id === id)?.yt;
   const rb = rpRoot.querySelector(".rp-real"); rb.hidden = !yt; rb.dataset.yt = yt ? JSON.stringify(yt) : "";
   const SCORING = await (window.__scoring ??= fetch("data/scoring.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
-  current = await mountReplay(rpRoot, pk ? `data/replays/pack/${pk}.json#${id}` : `data/replays/${id}.json`, { reduced, autoplay, start, scoring: SCORING[id] || null, names: Object.fromEntries(Object.entries(OFF.teams || {}).map(([k, v]) => [k, v.name])) });
+  const no3dNote = () => { const st = rpRoot.querySelector(".rp-stage"); if (st && !st.querySelector(".rp-no3d")) st.insertAdjacentHTML("afterbegin", `<p class="rp-no3d">This browser couldn't start the 3D field, so replays can't play here. Everything else on the site works.</p>`); };
+  if (document.documentElement.classList.contains("no3d")) return no3dNote();
+  try { current = await mountReplay(rpRoot, pk ? `data/replays/pack/${pk}.json#${id}` : `data/replays/${id}.json`, { reduced, autoplay, start, scoring: SCORING[id] || null, names: Object.fromEntries(Object.entries(OFF.teams || {}).map(([k, v]) => [k, v.name])) }); } catch (e) { if (!/webgl/i.test(String(e?.message || e))) throw e; current = null; no3d(e); no3dNote(); return; }
 }
 Promise.resolve(IDX).then((idx) => {
   const good = idx.filter((x) => !x.error && x.replay !== false && x.calibrated >= 0.6 && x.seen >= 0.6);
@@ -2113,5 +2140,11 @@ Promise.resolve(IDX).then((idx) => {
   }
 });
 watchSpr(document);
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
+// the offline copy is saved only once the page has what it needs: installing it downloads every data file again, which on a
+// first visit over slow wifi would compete with the files the page is still waiting for
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  const reg = () => navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (navigator.serviceWorker.controller) reg();   // already installed: just check for an update
+  else P_REP.then(() => setTimeout(() => (P_TS || Promise.resolve()).then(() => setTimeout(reg, 1000)), 2500));
+}
 window.__ready = true; window.done = true;
