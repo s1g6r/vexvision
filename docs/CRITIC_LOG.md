@@ -259,3 +259,7 @@ camera can tell" or give counts).
     match seen".
 79. Same sweep over 40 random team reports: "kept its own Toggles 0 of 1 times" and "about 1 halves" on the
     Watch-it-score buttons. Both read right now.
+80. Goal check after 80 rounds: on target. 71-80: history on "Teams to know", both big data files load in the
+    background (pages that need them wait and say so instead of drawing gaps), live-site checks after deploys, role
+    names explained, and text sweeps over 50 pages for broken grammar or empty values. Next: phone sweep of Event
+    prep and pick list text; look for any place a team with little data gets a confident line.
