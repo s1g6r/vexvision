@@ -266,3 +266,5 @@ camera can tell" or give counts).
 81. Skeptic on Game plan opponent tips: a team tracked in one match got "Comes for your Toggles: 2.0 trips a match",
     stated as a habit. Tips from one or two tracked matches now end with "(From its one tracked match.)" or "(From
     just 2 tracked matches.)", matching the watch-for lines.
+82. Follow-up on round 74: the event-day refresh could redraw a page before the scouting data had loaded (if the
+    tab came back into view in the first seconds). It now waits for the data too.

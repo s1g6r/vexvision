@@ -1730,6 +1730,7 @@ Promise.all([P_TS, P_REP]).then(([d, r]) => { Object.assign(TS, d || {}); Object
   // only for the event on screen, and only around its date (a league stays "live" for months)
   const live = () => { const e = OFF.events[$("#prep-ev")?.value]; return !!e && (e.status === "live" || e.status === "upcoming") && Math.abs(new Date(e.date) - Date.now()) < 2 * 864e5; };
   async function freshen() {
+    if (!window.__tsReady) return;   // the pages it redraws need the scouting data
     if (busy || document.visibilityState !== "visible" || document.body.dataset.view !== "prep" || !live()) return;
     busy = true;
     try {
