@@ -1733,11 +1733,14 @@ const viewOf = (h) => /^(plan)(-|$)/.test(h) ? "plan" : /^(event-|prep$)/.test(h
 function markHeading(v = document.body.dataset.view) {
   document.querySelectorAll("[data-h1]").forEach((h) => { h.removeAttribute("aria-level"); h.removeAttribute("role"); h.removeAttribute("data-h1"); });
   if (v === "home") return;
-  const sec = document.getElementById(v), cands = sec ? [...sec.querySelectorAll(".head h2, #result .tname, .ev-title")] : [];
+  const sec = document.getElementById(v), cands = sec ? [...sec.querySelectorAll(".head h2, #result .tname, .ev-title, .gp-top > h3")] : [];
   const h = cands.find((x) => x.offsetParent !== null);
   if (h) { h.setAttribute("role", "heading"); h.setAttribute("aria-level", "1"); h.setAttribute("data-h1", ""); }
   // under that, the page's own headings step down one level at a time (h3 → 2, h4 → 3), so a screen reader's outline has no gaps
-  if (h && sec) { sec.querySelectorAll("h3:not([data-h1])").forEach((x) => x.setAttribute("aria-level", "2")); sec.querySelectorAll("h4").forEach((x) => x.setAttribute("aria-level", "3")); }
+  if (h && sec) {
+    if (h.tagName === "H3") { sec.querySelectorAll("h3:not([data-h1])").forEach((x) => x.setAttribute("aria-level", "2")); sec.querySelectorAll("h4").forEach((x) => x.setAttribute("aria-level", "2")); }
+    else { sec.querySelectorAll("h3:not([data-h1])").forEach((x) => x.setAttribute("aria-level", "2")); sec.querySelectorAll("h4").forEach((x) => x.setAttribute("aria-level", "3")); }
+  }
 }
 function setView(v) {
   if (document.body.dataset.view === v) return;
