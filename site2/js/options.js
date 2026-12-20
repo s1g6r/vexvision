@@ -302,9 +302,11 @@ reg("read", "b", () => {
 reg("read", "c", () => {
   const sec = $("#read"), wrap = sec.querySelector(".wrap");
   const t = document.createElement("div"); t.className = "read-teaser";
-  t.innerHTML = `<h2 class="disp">Try it on one frame</h2><p>Pick a broadcast screenshot, or drop in your own, and flip between the camera and the field rebuilt from it.</p><button type="button" class="btn ghost">Open the frame reader</button><p class="scout-note">Reading your own screenshot downloads the vision models (about 25 MB) the first time.</p>`;
+  t.innerHTML = `<h2 class="disp">Try it on one frame</h2><p>Pick a broadcast screenshot, or drop in your own, and flip between the camera and the field rebuilt from it.</p><div class="rt-frames">${V.frames.slice(1, 5).map((f, k) => `<button type="button" class="rt-f" data-i="${k + 1}"><img src="${esc(f.img)}" alt="" loading="lazy" width="320" height="180"><span>${esc(f.match)}<small>${esc(String(f.event || "").replace(/ Signature( Event)?$/, ""))}</small></span></button>`).join("")}</div><button type="button" class="btn ghost rt-open">Open the frame reader</button><p class="scout-note">Pick a frame above to start with it. Reading your own screenshot downloads the vision models (about 25 MB) the first time.</p>`;
   wrap.prepend(t); sec.classList.add("folded");
-  t.querySelector("button").addEventListener("click", () => { sec.classList.remove("folded"); t.remove(); dispatchEvent(new Event("resize")); V.pickMatch(1); });
+  const open = (i) => { sec.classList.remove("folded"); t.remove(); dispatchEvent(new Event("resize")); V.pickMatch(i); };
+  t.querySelector(".rt-open").addEventListener("click", () => open(1));
+  t.querySelectorAll(".rt-f").forEach((b) => b.addEventListener("click", () => open(+b.dataset.i)));
 });
 
 /* ---------- Event list B: played events and coming-up events in their own groups ---------- */
