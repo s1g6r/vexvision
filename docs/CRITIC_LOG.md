@@ -386,3 +386,4 @@ tips. Print checks keep the one-page plan on one page.
      and no-video teams with their matches to watch, shortlist marks on cards, the home "At an event" steps, design
      scanner back to only older findings. Keep going until the window ends.
 151. iPhone engine (WebKit, touch): shortlisting from the phone pick list and adding a quick note on an Event prep card both work and save.
+152. Teams page list marks teams you've written a note on ("your note"), like the pick list.
