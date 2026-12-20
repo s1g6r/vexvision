@@ -214,3 +214,6 @@ first-screen clutter on phones. Next: a last pass on what a returning user sees 
     out), the same list as the Game plan's "Played before".
 63. Coach on an opponent's team page: "have we played them?" meant going to Game plan. Team pages (other than your
     own) now have an "Against 2360A" section with your record against them and each meeting, with replays.
+64. Captain at alliance selection: you've already played alongside some of these teams, and how that went is a real
+    signal. The pick list's "With you" column now adds "Partners before: 3–1" from every official match, on the
+    phone list too.

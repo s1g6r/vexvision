@@ -772,6 +772,19 @@ document.addEventListener("click", (e) => {
     PICK_ALL.add(w.dataset.ev); w.innerHTML = pickList(OFF.events[w.dataset.ev], w.dataset.me || null, curSort()); undo = w.dataset.ev; });
   addEventListener("afterprint", () => { const w = document.getElementById("pick-wrap"); if (!w || undo == null) return;
     PICK_ALL.delete(undo); undo = null; w.innerHTML = pickList(OFF.events[w.dataset.ev], w.dataset.me || null, curSort()); }); }
+// how your team did when it was on the same alliance as each team, from every official match
+var PREC = new Map();
+function partnerRec(me) {
+  if (PREC.has(me)) return PREC.get(me);
+  const out = new Map();
+  for (const e of Object.values(OFF.events || {})) for (const m of e.matches || []) {
+    if (m.rs == null || (!m.rs && !m.bs) || m.rs === m.bs) continue;
+    const al = m.r.includes(me) ? m.r : m.b.includes(me) ? m.b : null; if (!al) continue;
+    const won = al === m.r ? m.rs > m.bs : m.bs > m.rs;
+    for (const t of al) if (t !== me) { const v = out.get(t) || [0, 0]; v[won ? 0 : 1]++; out.set(t, v); }
+  }
+  PREC.set(me, out); return out;
+}
 function pickTable(ev, me, key) {
   const tk = new Set(TAKEN[evId(ev)] || []);
   const SN = !evStarted(ev), D = draftForecast(ev, me, tk);
@@ -788,7 +801,7 @@ function pickTable(ev, me, key) {
   return `${draftLine(D, me, ev)}<table class="pick"><thead><tr><th class="n">#</th><th>Team</th><th class="n">Rating</th><th class="n">${SN ? "Season record" : "Record"}</th><th class="n" ${SN ? 'title="Average alliance score over the events it has played this season"' : ""}>Points</th><th class="n">${SN ? "Best skills" : "Skills"}</th>${D && D.cap >= 0.3 ? '<th class="n" title="Chance it is still available when you choose, from the rankings">Still there</th>' : ""}${MS ? '<th class="n">Mix</th>' : ""}<th class="n" title="How often its alliance won the autonomous bonus (official results)">Auton</th><th class="n" title="Pin points a match on video, scaled across streams">Pins</th><th class="n" title="Trips to the other alliance's Toggles a match">Trips</th><th>How it plays</th>${me && REP[me] ? "<th>With you</th>" : ""}<th><span class="sr">Picked</span></th></tr></thead><tbody>
     ${list.map((t) => { const f = pickFit(me, t.n), gone = tk.has(t.n), rn = rowNums(ev, t); return `<tr data-pick-n="${esc(t.n)}" class="${t.n === me ? "me" : ""}${gone ? " taken" : ""}"><td class="n">${gone ? "–" : ++rank}</td><td><b><a href="#team-${esc(t.n)}">${esc(t.n)}</a></b><small style="display:block;color:var(--mute)">${esc(t.name || "")}</small>${NOTES[t.n] ? `<small class="pt-note" title="${esc(NOTES[t.n])}">${esc(NOTES[t.n].length > 60 ? NOTES[t.n].slice(0, 57) + "…" : NOTES[t.n])}</small>` : ""}</td><td class="n">${t.rating != null ? Math.round(t.rating) : "–"}</td><td class="n">${esc(rn.record || "–")}</td><td class="n">${rn.avg != null ? Math.round(rn.avg) : "–"}</td><td class="n">${rn.skills || "–"}</td>${D && D.cap >= 0.3 ? `<td class="n">${t.n === me || gone || D.there.get(t.n) == null ? "–" : D.there.get(t.n) < 0.03 ? `<span class="still gone">Gone</span>` : `<span class="still" style="--v:${D.there.get(t.n).toFixed(2)}">${pct(D.there.get(t.n))}</span>`}</td>` : ""}${MS ? `<td class="n">${MS[t.n].score >= 0 ? Math.round(MS[t.n].score * 100) + (MS[t.n].part ? "<small>*</small>" : "") : "–"}</td>` : ""}
       <td class="n">${autonShare(t.n) ? pct(autonShare(t.n).share) : "–"}</td><td class="n">${REP[t.n]?.sections?.scored ? Math.round(REP[t.n].sections.scored.pts) : "–"}</td><td class="n">${togTrips(t.n) != null ? togTrips(t.n).toFixed(1) : "–"}</td>
-      <td>${REP[t.n] ? `<div class="tags">${(REP[t.n].tags.length ? REP[t.n].tags : ["Scouted"]).slice(0, 1).map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : `<span class="role" style="color:var(--mute);font-size:13px">Not on video yet</span>`}</td>${me && REP[me] ? `<td>${f ? `<span class="fit ${f.ok ? "ok" : "no"}">${f.text}</span>` : `<span class="role" style="color:var(--mute);font-size:13px">–</span>`}</td>` : ""}<td>${t.n === me ? "" : `<button type="button" class="take" data-n="${esc(t.n)}" aria-pressed="${gone}">${gone ? "Picked" : "Mark picked"}</button>`}</td></tr>`; }).join("")}
+      <td>${REP[t.n] ? `<div class="tags">${(REP[t.n].tags.length ? REP[t.n].tags : ["Scouted"]).slice(0, 1).map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : `<span class="role" style="color:var(--mute);font-size:13px">Not on video yet</span>`}</td>${me && REP[me] ? `<td>${f ? `<span class="fit ${f.ok ? "ok" : "no"}">${f.text}</span>` : `<span class="role" style="color:var(--mute);font-size:13px">–</span>`}${(() => { const pr = partnerRec(me).get(t.n); return pr ? `<small class="pt-rec">Partners before: ${pr[0]}–${pr[1]}</small>` : ""; })()}</td>` : ""}<td>${t.n === me ? "" : `<button type="button" class="take" data-n="${esc(t.n)}" aria-pressed="${gone}">${gone ? "Picked" : "Mark picked"}</button>`}</td></tr>`; }).join("")}
     </tbody></table>${full ? "" : `<button type="button" class="btn ghost pick-all">Show all ${all.length} teams</button>`}`;
 }
 document.addEventListener("click", (e) => {
