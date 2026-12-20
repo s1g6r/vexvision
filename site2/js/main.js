@@ -1512,7 +1512,7 @@ function compareTeams(ids, me) {
     ["Kept its own Toggles at the buzzer", own],
     ["Partnered with " + me, (n) => { const r = partnerRec(me).get(n); return r ? `${r[0]}–${r[1]}` : null; }],
     [me + " against it", (n) => { const r = vsRec(me).get(n); return r ? `${r[0]}–${r[1]}` : null; }],
-    ["How its losses went", (n) => { const L = lossesBlock(n); if (!L) return null; return `${L.tally.lost} of ${L.tally.read} losses ended with a Toggle of its own in the other colour`; }],
+    ["How its losses went", (n) => { const L = lossesBlock(n); if (!L) return null; return L.tally.read ? `${L.tally.lost} of the ${L.tally.read} losses with Toggles read ended with one of its own in the other colour` : `${L.n} loss${L.n === 1 ? "" : "es"} on video, Toggles not read`; }],
     ["Your note", (n) => NOTES[n] ? esc(NOTES[n]) : null],
   ];
   out.innerHTML = `<h3 class="tname disp" style="font-size:clamp(44px,7vw,84px)">${ids.map(esc).join(" · ")}</h3>
