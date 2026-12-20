@@ -1522,7 +1522,7 @@ function compareTeams(ids, me) {
     ["Your note", (n) => NOTES[n] ? esc(NOTES[n]) : null],
   ];
   out.innerHTML = `<h3 class="tname disp" style="font-size:clamp(44px,7vw,84px)">${ids.map(esc).join(" · ")}</h3>
-    <p class="scout-note">Side by side for a pick. Video numbers come from the matches on video (counts shown); records are official results.</p>
+    <p class="scout-note">Side by side for a pick. Video numbers come from the matches on video (counts shown); records are official results.${(() => { const u = ids.filter((n) => !OFF.teams?.[n] && !REP[n]); return u.length ? ` We don't have ${u.map(esc).join(" or ")} in this season's results; check the number.` : ""; })()}</p>
     <div class="tcmp-wrap"><table class="tcmp"><thead><tr><th></th>${ids.map((n) => `<th><a href="#team-${esc(n)}">${esc(n)}</a><small>${esc(OFF.teams?.[n]?.name || "")}</small></th>`).join("")}</tr></thead>
     <tbody>${rows.map(([k, f]) => `<tr><th>${esc(k)}</th>${ids.map((n) => `<td>${typeof cell(n, f) === "string" && /<|&/.test(String(cell(n, f))) ? cell(n, f) : esc(String(cell(n, f)))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
