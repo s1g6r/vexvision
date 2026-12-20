@@ -183,9 +183,12 @@ const heroRest = { az: -0.62, el: 0.4, dist: 6.4 };
 $("#h-now").innerHTML = `On the field: <b>${esc(heroFrame.match)}, ${esc(heroFrame.event)}</b>, with ${esc(heroFrame.clock)} left. <span class="r">${heroFrame.red.join(" &amp; ")}</span> vs <span class="b">${heroFrame.blue.join(" &amp; ")}</span>`;
 
 let timers = [];
+let quick = SKIP || document.documentElement.classList.contains("seen");
 function intro() {
   timers.forEach(clearTimeout); timers = [];
-  const T = (ms, f) => timers.push(setTimeout(f, reduced || SKIP ? 0 : ms));
+  document.documentElement.dataset.hero = 1;
+  const now = quick; quick = false;
+  const T = (ms, f) => timers.push(setTimeout(f, reduced || now ? 0 : ms));
   hero.classList.remove("rest");
   photo.style.opacity = 1; hcanvas.style.transition = "none"; hcanvas.style.opacity = 0;
   H.snapPhoto(); H.setLabelMode("photo"); H.F.lineMat.opacity = 0;
@@ -196,7 +199,7 @@ function intro() {
   T(1300, () => { hcanvas.style.transition = "opacity .7s ease"; hcanvas.style.opacity = 1; });
   T(1700, () => { photo.style.opacity = 0; boxes.forEach((b) => b.classList.remove("on")); fadeLines(0, 600); });
   T(1900, () => {
-    H.toRest(reduced || SKIP ? 0 : 1900, () => { H.setLabelMode("three"); boxes.forEach((b) => b.classList.add("on")); }, { ...heroRest });
+    H.toRest(reduced || now ? 0 : 1900, () => { H.setLabelMode("three"); boxes.forEach((b) => b.classList.add("on")); try { localStorage.setItem("vv-seen", "1"); } catch {} }, { ...heroRest });
     hero.classList.add("rest");
   });
 }
@@ -207,7 +210,7 @@ function fadeLines(to, ms) {
 }
 const startIntro = () => { H.placeLabels("photo"); intro(); };
 if (photo.complete) startIntro(); else photo.addEventListener("load", startIntro, { once: true });
-$("#h-replay").addEventListener("click", intro);
+$("#h-replay").addEventListener("click", () => { document.documentElement.classList.remove("seen"); intro(); });
 
 // nav background after the hero
 const nav = $("#nav");

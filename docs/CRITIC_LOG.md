@@ -100,3 +100,8 @@ Goal check after 30 rounds: still on target. Since round 20: the Toggle reader r
 (the biggest accuracy gain of the night), printing made usable for drive teams and coaches, accessibility and
 tablet/phone layout fixes. Open: Signature Toggle re-read (needs the user to double-click Re-read Toggles.command on
 the Mac), team_stats.json still loads up front (2.8 MB raw).
+31. Skeptic, first look at the home page: the headline and buttons stayed hidden until about 1.3 MB of data had
+    downloaded and the 4-second intro had played, so on bad event wifi the page was an empty field with no words.
+    Now the intro plays once per browser; returning visitors (and anyone whose page hasn't started the intro within
+    2.5 s) see the words straight away. The hero picture loads from the HTML instead of waiting on the scripts.
+    The "Replay intro" chip sat on top of the phone menu row; hidden on phones.
