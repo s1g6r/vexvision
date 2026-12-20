@@ -286,3 +286,9 @@ camera can tell" or give counts).
 88. Live site check after the pick-list changes: passes.
 89. Scout sharing notes with the captain: "Copy my notes for this event" now starts with the shortlist, and shows
     up once you have a shortlist even before any notes.
+90. Phone scout: Event prep hid its whole button row on phones, so "Copy my notes for this event" (the way a scout
+    hands notes to the captain) was laptop-only. Phones now show it; Print stays laptop-only.
+
+Goal check after 90 rounds: on target. 81-90 were about picking partners: a Shortlist that stays on top and feeds
+the forecast and the copied notes, a row-list pick list below 900 px, and more small-sample honesty in the plan
+tips. Print checks keep the one-page plan on one page.
