@@ -419,3 +419,4 @@ tips. Print checks keep the one-page plan on one page.
 182. Coach reviewing an event afterwards: each played match in Event prep now starts with what the camera saw at the buzzer for your alliance ("your left Toggle ended blue, taken with 0:13 left; you held their bottom Toggle; Midfield at the end: you 1, them 1") and a button that jumps the replay to just before the Toggle changed.
 183. The recap's Watch button is left out of printouts.
 184. "Pick up where you left off" also covers the compare page.
+185. Text sweep over 15 random played team/event pairs (five matches each, with the new buzzer recap) and three compare pages: clean.
