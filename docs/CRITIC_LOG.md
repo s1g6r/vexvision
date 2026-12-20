@@ -206,3 +206,7 @@ checking claims for small samples.
 Goal check after 60 rounds: on target. 51-60 built the "how its losses went" thread end to end (buzzer summaries,
 team section, league baseline 54% vs 25%, plan and Event prep lines, strategy doc rev 103) and kept trimming
 first-screen clutter on phones. Next: a last pass on what a returning user sees first on each page, DESIGN.md notes.
+61. Driver planning a match against teams we've met: nothing on the Game plan said "we've played them before, and
+    here's how it went". New "Played before" card beside the plan: every official match where your team met either
+    opponent, newest first, with your partner then, the result, your record against them, and a Watch button when
+    the match is on video. Left off the one-page print to keep it one page.

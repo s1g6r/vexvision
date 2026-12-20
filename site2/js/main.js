@@ -1406,6 +1406,23 @@ function callSheet(me, partner, op) {
       <li>The score. Behind by less than the yellow in one of their quadrants: that Toggle is your way back.</li>
     </ol></div></div>`;
 }
+/* ---------- Played before: every official match where you met these opponents, newest first ---------- */
+function metBefore(me, partner, op) {
+  const opp = new Set(op.filter(Boolean)), rows = [];
+  const rp = new Map(IDX.map((x) => [`${evKey(x.event)}|${x.match}`, x]));
+  for (const [, e] of Object.entries(OFF.events || {})) for (const m of e.matches || []) {
+    const side = m.r.includes(me) ? "r" : m.b.includes(me) ? "b" : null; if (!side) continue;
+    const them = side === "r" ? m.b : m.r, vs = them.filter((t) => opp.has(t)); if (!vs.length) continue;
+    const done = m.rs != null && (m.rs || m.bs), my = side === "r" ? m.rs : m.bs, th = side === "r" ? m.bs : m.rs;
+    rows.push({ e, m, vs, done, my, th, mates: (side === "r" ? m.r : m.b).filter((t) => t !== me), x: rp.get(`${evKey(e.short)}|${m.m}`) });
+  }
+  if (!rows.length) return "";
+  rows.sort((a, b) => b.e.date.localeCompare(a.e.date) || rank(b.m.m) - rank(a.m.m));
+  const played = rows.filter((r) => r.done), w = played.filter((r) => r.my > r.th).length;
+  return `<div class="gp-card met"><h4>Played before<small>official results</small></h4>
+    ${played.length ? `<p class="sp-lead">${esc(me)} is ${w}–${played.length - w} against ${[...opp].filter((t) => rows.some((r) => r.vs.includes(t))).map(esc).join(" and ")} in matches already played.</p>` : ""}
+    <ul class="met-list">${rows.slice(0, 6).map((r) => `<li><b>${esc(evName(r.e.short).replace(/ Signature$/, ""))} ${esc(r.m.m)}</b> <span class="mute">with ${esc(r.mates.join(" & ") || "–")}, against ${esc(r.vs.join(" & "))}</span>${r.done ? ` <span class="rp-res ${r.my > r.th ? "w" : r.my < r.th ? "l" : ""}">${r.my > r.th ? "Won" : r.my < r.th ? "Lost" : "Tied"} ${r.my}–${r.th}</span>` : " <span class=\"mute\">not played yet</span>"}${r.x && r.x.replay !== false ? ` ${watchBtn(r.x, null, "Watch")}` : ""}</li>`).join("")}</ul></div>`;
+}
 /* ---------- Speed check: who gets where first ---------- */
 function speedCard(me, partner, op) {
   const row = (n, k) => { const R = S_(n); return { n, k, top: R.robot?.top_fps, cru: R.robot?.cruise_fps, cyc: R.scoring?.cycle_s, vis: R.scoring?.visits_per_match, sc: R.scored?.pts ?? null }; };
@@ -1587,7 +1604,7 @@ function showPlan(me, partner, op1, op2) {
   const addWhy = (h) => foldWhy(h);
   out.innerHTML = `<div class="gp-top"><h3>${esc(me)} &amp; ${esc(partner)} vs ${esc(op1)} &amp; ${esc(op2)}</h3>${odds ? `<span class="gp-odds">Going by season ratings: <b>${Math.round(odds.win * 100)}%</b> to win, about ${odds.pts >= 0 ? "+" : "−"}${Math.abs(Math.round(odds.pts))} points</span>` : ""}</div>
     ${planBrief()}<div class="gp"><div class="gp-main">${addWhy(calls)}${addWhy(sp) || `<div class="gp-card"><p class="scout-note">There aren't enough tracked matches of these opponents to say what to score where. The rules below still apply.</p></div>`}${tp ? `<div class="gp-card tp-card">${foldWhy(tp)}</div>` : ""}${planBlock(me, partner, op)}</div>
-    <div class="gp-side">${speedCard(me, partner, op)}<h4 class="disp" style="font-size:26px;margin:6px 0 0">Who you're up against</h4>${op.map((n) => planCard(n, "op")).join("")}
+    <div class="gp-side">${speedCard(me, partner, op)}${metBefore(me, partner, op)}<h4 class="disp" style="font-size:26px;margin:6px 0 0">Who you're up against</h4>${op.map((n) => planCard(n, "op")).join("")}
       <h4 class="disp" style="font-size:26px;margin:6px 0 0">Your partner</h4>${planCard(partner, "partner")}<div class="like-slot">${likeCard(me)}</div></div></div>
     ${planRules()}
     <div class="gp-acts"><button type="button" class="btn ghost" onclick="print()">Print the one-page plan</button><button type="button" class="btn ghost gp-copy">Copy a link to this plan</button></div>`;
