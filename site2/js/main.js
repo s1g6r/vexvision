@@ -33,11 +33,14 @@ const getJSON = (u, d) => fetch(u).then((r) => (r.ok ? r.json() : d)).catch(() =
 // all the data files start downloading together, before any of them is waited for
 const P_OFF = getJSON("data/official.json", null), P_TH = getJSON("data/thumbs.json", null), P_IDX = getJSON("data/replays/index.json", []),
   P_REP = getJSON("data/reports.json", {}), P_STRAT = getJSON("data/strategy.json", {});
-const [frames, videos, TS] = await Promise.all([
+// team_stats.json (the biggest file the pages use) loads in the background: the pages draw without it, then redraw
+// once it lands (see TS_READY below), so a slow connection doesn't hold up the first screen
+const P_TS = getJSON("data/team_stats.json", {});
+const [frames, videos] = await Promise.all([
   fetch("data/frames.json").then((r) => r.json()),
   fetch("data/videos.json").then((r) => r.json()).catch(() => []),
-  fetch("data/team_stats.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
 ]);
+const TS = {};
 const OFF = (await P_OFF) || { matches: {}, teams: {}, events: {} };
 const TH = await P_TH;
 const thumb = (id) => {
@@ -1684,9 +1687,17 @@ function setView(v) {
     if (row && cur) row.scrollLeft = Math.max(0, cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2); }
   window.scrollTo(0, 0);
 }
+var tsWaiting = false;
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   setView(viewOf(h));
+  // team, event and plan pages read team_stats.json: until it lands, say so rather than draw a page with gaps
+  if (!window.__tsReady && /^(team-.|report-.|event-|plan-)/.test(h)) {
+    tsWaiting = true;
+    const out = h.startsWith("event-") ? $("#prep-out") : h.startsWith("plan-") ? document.getElementById("plan-out") : $("#result");
+    if (out) out.innerHTML = `<p class="scout-note">Loading the scouting data…</p>`;
+    return;
+  }
   document.body.dataset.print = h.startsWith("event-") ? "prep" : h.startsWith("team-") || h.startsWith("report-") ? "teams" : h.startsWith("plan-") ? "plan" : "";
   if (h.startsWith("watch=")) { const w = watchOf(h); if (w) { setTimeout(() => { const st = rpRoot.querySelector(".rp-stage") || rpRoot; scrollTo({ top: st.getBoundingClientRect().top + scrollY - 90, behavior: "instant" }); }, 300); if (rpReady) loadReplay(w.id, false, w.t); return; } }
   if (h.startsWith("plan-")) { const [a, b, c, d] = h.slice(5).toUpperCase().split("-"); showPlan(a, b, c, d); land(document.getElementById("plan")); return; }
@@ -1704,6 +1715,10 @@ function route() {
   fillEvents(); if (cornfield && !location.hash.startsWith("#event-")) $("#prep-ev").value = cornfield[0];
 }
 addEventListener("hashchange", () => { route(); setTimeout(markHeading, 0); }); route(); setTimeout(markHeading, 0);
+// TS_READY: fill TS in place (other modules hold the same object), then redraw a page that uses it, keeping the scroll
+P_TS.then((d) => { Object.assign(TS, d || {}); window.__tsReady = true; if (tsWaiting) { tsWaiting = false; route(); setTimeout(markHeading, 0); }
+  // the Event prep page drawn at load for your next event: draw it again now that the data is all here
+  else if (!location.hash.startsWith("#event-") && cornfield && !(document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) { const y = scrollY; let me = "2360A"; try { me = localStorage.getItem("vv-me") || me; } catch {} showEvent(cornfield[0], me); if (document.body.dataset.view === "prep") scrollTo({ top: y, behavior: "instant" }); } });
 /* on event day: while Event prep is open, pick up new official results (the site refreshes them about every 20 minutes)
    and redraw the page in place, keeping where you were scrolled and anything marked as picked */
 {

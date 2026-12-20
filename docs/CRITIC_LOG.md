@@ -237,3 +237,8 @@ re-checked. Still nothing shown as known that isn't (records are official result
 camera can tell" or give counts).
 71. Event prep before the schedule: the "Teams to know" cards now say how you've done with and against each team
     ("Partnered with 2360A: 3–1 · 2360A against it: 0–1"), from official results.
+72. Phone on bad event wifi: every page waited for team_stats.json (2.8 MB, 355 KB gzipped) before drawing anything.
+    It now loads in the background: the home page, replay, Teams list and Read a frame don't wait for it; team,
+    event and plan pages say "Loading the scouting data…" until it lands, then draw, instead of drawing with gaps
+    (a first try redrew in place and briefly said "No scouting for 2360A yet", which is the kind of wrong negative
+    the site must not show, so it waits instead). The Event prep page drawn at load is redrawn once the data is in.
