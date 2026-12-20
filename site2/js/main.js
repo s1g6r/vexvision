@@ -1743,8 +1743,66 @@ function likeCard(me, ov) {
       : `<p class="spd-note"><b>${esc(best.name)}</b> came out ahead and <b>${esc(worst.name.toLowerCase())}</b> behind, but a ${Math.round(best.m - worst.m)}-point gap over this many matches could easily be luck (it would need to be about ${Math.round(2 * Math.hypot(best.se, worst.se))}), so treat it as a hint, not a rule.</p>`) : `<p class="spd-note">No way of playing clearly beat the others for robots like yours, so go with the calls above.</p>`}
     <details class="like-new"><summary>New robot? Use its numbers</summary>${form}</details></div>`;
 }
+/* ---------- Robot Lab: your robot as the video measures it, next to teams a level above ----------
+   The model check (tools/lab/model_check.py) found these measures explain about 29% of rating differences on teams it never
+   saw, but its weights mix cause and effect (weaker teams park more), so nothing here uses them. Instead: compare with teams
+   rated 5–20 points higher, and only put points on a gap where the arithmetic is direct (Goal visits × your points per visit). */
+const RL_M = [
+  { k: "vis", name: "Goal visits a match", get: (S) => S.scoring?.visits_per_match, fmt: (v) => v.toFixed(1) },
+  { k: "ppv", name: "Points each Goal visit", get: (S) => (S.scored?.pts != null && S.scoring?.visits_per_match > 0 ? S.scored.pts / S.scoring.visits_per_match : null), fmt: (v) => v.toFixed(1) },
+  { k: "cyc", name: "Seconds between Goals", get: (S) => S.scoring?.cycle_s, fmt: (v) => v.toFixed(1) + " s", low: true },
+  { k: "top", name: "Top speed", get: (S) => S.robot?.top_fps, fmt: (v) => (v * FT).toFixed(1) + " ft/s" },
+  { k: "mov", name: "Time spent moving", get: (S) => S.robot?.moving, fmt: (v) => Math.round(v * 100) + "%" },
+];
+const rlMed = (a) => { const b = [...a].sort((x, y) => x - y), q = (p) => b[Math.min(b.length - 1, Math.max(0, Math.round(p * (b.length - 1))))]; return { m: q(0.5), lo: q(0.25), hi: q(0.75) }; };
+function robotLab(me) {
+  const S = REP[me]?.sections, n = REP[me]?.n || 0, rt = seasonRating(me);
+  if (rt == null) return `<p class="scout-note">${esc(me)} has no season rating yet, so there's no "level above" to compare with. Try another team number.</p>`;
+  const pool = Object.entries(REP).filter(([t, r]) => t !== me && (r.n || 0) >= 6 && seasonRating(t) != null && r.sections?.scored?.pts != null && RL_M.every((m) => m.get(r.sections) != null));
+  let up = pool.filter(([t]) => seasonRating(t) >= rt + 5 && seasonRating(t) <= rt + 20), top = false;
+  if (up.length < 15) { up = pool.filter(([t]) => seasonRating(t) > rt).sort((a, b) => seasonRating(b[0]) - seasonRating(a[0])).slice(0, 15); top = true; }
+  if (up.length < 8) return `<p class="scout-note">${esc(me)} is rated near the top of everyone on video, so there's no clear level above to compare with. What's left is driving, strategy and partners, which Game plan covers.</p>`;
+  const rs = up.map(([t]) => seasonRating(t)), lo = Math.round(Math.min(...rs)), hi = Math.round(Math.max(...rs));
+  const ptsU = rlMed(up.map(([, r]) => r.sections.scored.pts));
+  if (!S || n < 3 || RL_M.some((m) => m.get(S) == null))
+    return `<p class="sp-lead">We don't have ${esc(me)} on video yet${n ? ` (only ${n} match${n === 1 ? "" : "es"})` : ""}, so there's nothing to measure. For reference, teams rated ${lo}–${hi} score about <b>${Math.round(ptsU.m)} Pin points a match</b>, with ${RL_M.map((m) => `${m.name.toLowerCase()} around ${m.fmt(rlMed(up.map(([, r]) => m.get(r.sections))).m)}`).join(", ")}.</p>`;
+  const vis = S.scoring.visits_per_match, ppv = S.scored?.pts != null && vis > 0 ? S.scored.pts / vis : null;
+  const rows = RL_M.map((m) => {
+    const you = m.get(S), d = rlMed(up.map(([, r]) => m.get(r.sections))), spread = Math.max(1e-6, d.hi - d.lo);
+    const behind = (m.low ? you - d.m : d.m - you) / spread; // in "middle half of the next level" widths
+    const below = m.low ? you > d.hi + 0.05 * spread : you < d.lo - 0.05 * spread; // worse than three quarters of the next level
+    return { ...m, you, d, behind, below };
+  });
+  const pts = (r) => {
+    if (ppv == null) return null;
+    if (r.k === "vis") return (r.d.m - r.you) * ppv;
+    if (r.k === "cyc") return vis * (r.you / r.d.m - 1) * ppv;
+    if (r.k === "ppv") return (r.d.m - r.you) * vis;
+    return null;
+  };
+  const why = {
+    vis: (r, p) => `The next level makes <b>${r.fmt(r.d.m)}</b> Goal visits a match; you make ${r.fmt(r.you)}.${p >= 1 ? ` At your ${ppv.toFixed(1)} points a visit, that's about <b>+${Math.round(p)} points a match</b>.` : ""} Usually a faster intake or shorter routes between Goals.`,
+    cyc: (r, p) => `They take <b>${r.fmt(r.d.m)}</b> from one Goal to the next; you take ${r.fmt(r.you)}.${p >= 1 ? ` Matching that, with everything else the same, is about <b>+${Math.round(p)} points a match</b>.` : ""} Look at how long the robot sits at a Goal versus driving between them.`,
+    ppv: (r, p) => `Each time they reach a Goal they score about <b>${r.fmt(r.d.m)}</b> points; you score ${r.fmt(r.you)}.${p >= 1 ? ` At your ${vis.toFixed(1)} visits a match, that's about <b>+${Math.round(p)} points a match</b>.` : ""} Usually carrying more per trip, or fewer misses at the Goal.`,
+    top: (r) => `Their top speed is <b>${r.fmt(r.d.m)}</b>; yours is ${r.fmt(r.you)}. Speed doesn't score by itself, but it cuts the time between Goals. Usually a drive gearing or wheel change.`,
+    mov: (r) => `They're moving <b>${r.fmt(r.d.m)}</b> of the match; you're moving ${r.fmt(r.you)}. Time standing still usually means waiting on the intake, lining up, or waiting on a partner.`,
+  };
+  // gaps we can put points on come first, biggest points first; the rest (speed, time moving) by how far behind
+  const targets = rows.filter((r) => r.below).map((r) => ({ ...r, p: pts(r) })).sort((a, b) => (b.p ?? -1e9) - (a.p ?? -1e9) || b.behind - a.behind).slice(0, 3);
+  const watch = (r) => [...up].sort((a, b) => (r.low ? 1 : -1) * (r.get(a[1].sections) - r.get(b[1].sections))).slice(0, 3).map(([t]) => `<a href="#report-${esc(t)}">${esc(t)}</a>`).join(", ");
+  const bare = (t) => t.replace(/ (s|ft\/s)$/, "");
+  const sheet = `<table class="rl-sheet"><thead><tr><th>What the video measures</th><th class="num">${esc(me)}</th><th class="num">Next level</th></tr></thead><tbody>
+    <tr><td>Pin points a match</td><td class="num ${S.scored.pts < ptsU.lo ? "gap" : S.scored.pts >= ptsU.m ? "ahead" : ""}">${Math.round(S.scored.pts)}</td><td class="num">${Math.round(ptsU.m)} <small>(${Math.round(ptsU.lo)}–${Math.round(ptsU.hi)})</small></td></tr>
+    ${rows.map((r) => `<tr><td>${esc(r.name)}</td><td class="num ${r.below ? "gap" : r.behind <= 0 ? "ahead" : ""}">${r.fmt(r.you)}</td><td class="num">${r.fmt(r.d.m)} <small>(${bare(r.fmt(r.d.lo))}–${bare(r.fmt(r.d.hi))})</small></td></tr>`).join("")}
+    </tbody></table>`;
+  const lead = `<p class="sp-lead">${top ? `The ${up.length} highest-rated teams on video (rated ${lo}–${hi})` : `${up.length} teams rated ${lo}–${hi}, a level above ${esc(me)}'s ${Math.round(rt)}`}, compared on what the video measures. The middle half of them falls in the brackets; red means you're below three quarters of them.${n < 6 ? ` <b>${esc(me)} has only ${n} matches on video, so treat these as rough.</b>` : ""}</p>`;
+  const tg = targets.length
+    ? `<h4 class="disp rl-h">Your targets for the next build</h4><ol class="rl-targets">${targets.map((r, i) => `<li><b class="rl-t"><span class="rl-n">${i + 1}</span>${esc(r.name)}</b><p>${why[r.k](r, r.p)}</p><p class="scout-note">Teams at the next level who do this best: ${watch(r)}.</p></li>`).join("")}</ol>`
+    : `<p class="spd-note">${esc(me)} is at or above the next level on everything the video measures. The gap is in driving, strategy and partners, which Game plan covers.</p>`;
+  return lead + sheet + tg + `<p class="scout-note">This compares what robots do, not how they're built, and robot ability explains only part of why teams win. Toggle trips and parking are strategy calls, so they're in Game plan.</p>`;
+}
 /* ---------- Labs: the experimental tools, one page ---------- */
-const LABS = [["lab-like", "Robots like yours"], ["lab-bracket", "Title odds by partner"], ["lab-clock", "Auton clock"], ["read", "Read a frame"]];
+const LABS = [["lab-like", "Robot Lab"], ["lab-bracket", "Title odds by partner"], ["lab-clock", "Auton clock"], ["read", "Read a frame"]];
 let labsTeam = null;
 function labsPage() {
   const idx = document.getElementById("lab-index");
@@ -1754,7 +1812,8 @@ function labsPage() {
   const me = labsTeam || (() => { try { return localStorage.getItem("vv-me") || "2360A"; } catch { return "2360A"; } })();
   const inp = document.getElementById("lab-like-in"); if (inp && !inp.value) inp.value = me;
   const draw = (ov) => {
-    out.innerHTML = likeCard(me, ov);
+    const keep = out.querySelector(".rl-more")?.open;
+    out.innerHTML = robotLab(me) + `<details class="rl-more"${keep || ov ? " open" : ""}><summary>How robots like ${esc(me)}'s play</summary>${likeCard(me, ov)}</details>`;
     out.querySelectorAll(".like-form").forEach((f) => f.addEventListener("submit", (e) => {
       e.preventDefault(); const fd = new FormData(f), cyc = parseFloat(fd.get("cyc")), top = parseFloat(fd.get("top"));
       draw({ cyc: isFinite(cyc) ? cyc : undefined, top: isFinite(top) ? top / FT : undefined });
@@ -2045,7 +2104,7 @@ function showPlan(me, partner, op1, op2) {
   out.innerHTML = `<div class="gp-top"><h3>${esc(me)} &amp; ${esc(partner)} vs ${esc(op1)} &amp; ${esc(op2)}</h3>${odds ? `<span class="gp-odds">Going by season ratings: <b>${Math.round(odds.win * 100)}%</b> to win, about ${odds.pts >= 0 ? "+" : "−"}${Math.abs(Math.round(odds.pts))} points</span>` : ""}</div>
     ${schedLine}${planBrief()}<div class="gp"><div class="gp-main">${addWhy(calls)}${addWhy(sp) || `<div class="gp-card"><p class="scout-note">There aren't enough tracked matches of these opponents to say what to score where. The rules below still apply.</p></div>`}${tp ? `<div class="gp-card tp-card">${foldWhy(tp)}</div>` : ""}${planBlock(me, partner, op)}</div>
     <div class="gp-side">${speedCard(me, partner, op)}${metBefore(me, partner, op)}<h4 class="disp" style="font-size:26px;margin:6px 0 0">Who you're up against</h4>${op.map((n) => planCard(n, "op")).join("")}
-      <h4 class="disp" style="font-size:26px;margin:6px 0 0">Your partner</h4>${planCard(partner, "partner")}<p class="scout-note like-ptr">How robots like ${esc(me)}'s did with each way of playing: <a href="#labs">Robots like yours, in Labs</a>.</p></div></div>
+      <h4 class="disp" style="font-size:26px;margin:6px 0 0">Your partner</h4>${planCard(partner, "partner")}<p class="scout-note like-ptr">What teams a level above ${esc(me)} do better, and how robots like it play: <a href="#labs">Robot Lab, in Labs</a>.</p></div></div>
     ${planRules()}
     <div class="gp-acts"><button type="button" class="btn ghost" onclick="print()">Print the one-page plan</button><button type="button" class="btn ghost gp-copy">${CAN_SHARE ? "Send this plan" : "Copy a link to this plan"}</button></div>`;
   drawNew();

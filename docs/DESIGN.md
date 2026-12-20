@@ -201,3 +201,12 @@ Brief: for 2360A's drive team and scouts, make the buzzer-time Toggle fight visi
 - Labs holds the experimental tools, each with an "Experimental" pill and a plain line on what it's based on: Robots like yours (moved from Game plan, where a pointer stays), Title odds by partner (new), Auton clock (new), Read a frame (moved from the main bar). Each tool sits in a rounded panel; a row of chips at the top jumps between them.
 - Phones: all five tabs fit from 360 px up (tighter chips; no fade mask when they fit). The auton clock's route grid scrolls inside its own box.
 - Scanner: the same five findings as before (side-tab, border-accent-on-rounded, Geist, s-photo without src until shown, ticker marquee), all decided earlier. Nothing new.
+
+## Dec 20, late: Robot Lab replaces "Robots like yours" in Labs
+
+- First, a model check (tools/lab/model_check.py; results are in model_check.json). On 246 teams with 6+ tracked matches, what the video measures (speed, time between Goals, visits, autons, trips, parking) explains about 29% of season-rating differences on held-out teams. That's real, but small.
+- Its weights mix cause and effect: parking in the Midfield and playing on their side look "bad" only because weaker teams do them more. So the tool never uses those weights.
+- What it does instead: compares the robot with teams rated 5–20 points higher (or the top 15 if there aren't enough above it), on six measures: Pin points, Goal visits, points per visit, seconds between Goals, top speed, and time moving.
+- Targets are the measures where you're below three quarters of that group, up to 3. Points are shown only where the arithmetic is direct (visits × points per visit). Speed and time moving get a plain explanation, no points.
+- Strategy (Toggle trips, parking) stays in Game plan. The old analysis lives on under a "How robots like X's play" disclosure.
+- Left out on purpose, to keep it simple: the "what do you struggle with" tap, CAD/Onshape, and the talk box.

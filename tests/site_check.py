@@ -78,12 +78,12 @@ async def main():
                     sw = await pg.evaluate("document.documentElement.scrollWidth")
                     if sw > st["w"] + 1:
                         problems.append(f"{screen} home: the game plan makes the page {sw} px wide")
-                    # Labs: the Robots-like-yours tool draws, and the frame reader sits under it
+                    # Labs: Robot Lab draws its spec sheet and the Robots-like-yours analysis under it, and the frame reader sits below
                     await pg.evaluate("location.hash = 'labs'")
                     try:
-                        await pg.wait_for_function("!!document.querySelector('#lab-like-out .like-cols') && !!document.querySelector('#read')", timeout=20000)
+                        await pg.wait_for_function("document.querySelectorAll('#lab-like-out .rl-sheet tbody tr').length >= 5 && !!document.querySelector('#lab-like-out .like-cols') && !!document.querySelector('#read')", timeout=20000)
                     except Exception:
-                        problems.append(f"{screen} labs: Robots like yours didn't draw")
+                        problems.append(f"{screen} labs: Robot Lab didn't draw")
                     try:   # the two newer tools: title odds (a row per partner) and the auton clock (a field and a verdict)
                         await pg.wait_for_function("document.querySelectorAll('#lab-br-out .br-tab tbody tr').length >= 2 && !!document.querySelector('#ck-field') && /collision|Close|Clear/.test(document.getElementById('lab-ck-out').innerText)", timeout=20000)
                     except Exception:
