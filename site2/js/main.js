@@ -702,14 +702,16 @@ function pickFit(me, n) {
   if (!me || n === me) return null;
   const a = autonGoals(me), b = autonGoals(n);
   if (!a || !b) return null;
-  if (a.start === b.start) return { ok: false, text: "Same start tile" };
-  if (a.moved >= 0.6 && b.moved >= 0.6 && [...a.goals].some((g) => b.goals.has(g))) return { ok: false, text: "Same auton Goals" };
+  // either most-run auton ran only once: the auton part is a first read, not a habit
+  const thin = [me, n].some((x) => (REP[x]?.sections?.auton?.routes?.[0]?.count ?? 0) < 2) ? " (autons not settled yet)" : "";
+  if (a.start === b.start) return { ok: false, text: "Same start tile" + thin };
+  if (a.moved >= 0.6 && b.moved >= 0.6 && [...a.goals].some((g) => b.goals.has(g))) return { ok: false, text: "Same auton Goals" + thin };
   const tm = togTrips(me), tn = togTrips(n);
   const tog = tm != null && tn != null ? (tn >= 2 && tm < 1.8 ? " · goes for Toggles while you score" : tn < 1 && tm < 1 ? " · neither of you goes for Toggles" : "") : "";
   const parkRate = (x) => { const F = REP[x]?.sections?.fight; return F && F.n >= 4 ? (F.ends?.mid || 0) / F.n : null; };
   const pm = parkRate(me), pn = parkRate(n);
   const park = pm != null && pn != null && !tog ? (pn >= 0.4 && pm < 0.25 ? " · parks at the end, which you rarely do" : pn < 0.15 && pm < 0.15 ? " · neither of you parks" : "") : "";
-  return { ok: true, text: "Autons fit" + tog + park };
+  return { ok: true, text: "Autons fit" + thin + tog + park };
 }
 /* season numbers, for events that haven't started: record and best skills from the season table, points as the average over every event played */
 const seasonOf = (n) => OFF.teams?.[n]?.season || null;
