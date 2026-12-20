@@ -57,3 +57,5 @@ an empty clock pill.
     the first match. On phones, once an event or plan is showing, the intro paragraph and the print button hide and
     the page title shrinks; the match tabs are now on the first screen (658 px down). The phone's row of page links
     also scrolls so the current page is visible (Event prep was cut off at the right edge).
+12. Skeptic, Read a frame with your own screenshot: works (4 robots, field lined up, 9.5 s in a headless browser).
+    Robots whose alliance colour wasn't read said "Robot 1" twice; the label now says the colour wasn't read.

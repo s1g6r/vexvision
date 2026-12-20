@@ -230,7 +230,7 @@ function pickMatch(i) {
   $("#s-tag").textContent = `${f.event} · ${f.match}${f.clock ? " · " + f.clock + " left" : ""}`;
   $("#s-vs").innerHTML = f.red.length || f.blue.length
     ? `<span class="r">${f.red.map(esc).join(" &amp; ")}</span><span class="m">vs</span><span class="b">${f.blue.map(esc).join(" &amp; ")}</span>` : "";
-  $("#s-facts").innerHTML = f.robots.map((r, k) => `<div class="fact" style="--c:var(--${r.side || "mute"})"><div class="k"><i></i>${r.side ? (r.side === "red" ? "Red" : "Blue") + " alliance" : "Robot " + (k + 1)}</div><b>${esc(r.team || "Robot " + (k + 1))}</b><span>${where(r)}</span></div>`).join("");
+  $("#s-facts").innerHTML = f.robots.map((r, k) => `<div class="fact" style="--c:var(--${r.side || "mute"})"><div class="k"><i></i>${r.side ? (r.side === "red" ? "Red" : "Blue") + " alliance" : "Alliance colour not read"}</div><b>${esc(r.team || "Robot " + (k + 1))}</b><span>${where(r)}</span></div>`).join("");
   requestAnimationFrame(() => S.placeLabels("photo"));
 }
 function setMode(m, instant) {
