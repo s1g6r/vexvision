@@ -1042,7 +1042,7 @@ function fightPart(id, S, n) {
   const a = F.auton || {}, aN = (a.set || 0) + (a.neutral || 0) + (a.wrong || 0);
   const rk = S.ranks?.trips;
   const lines = [
-    R[top] * 2 > n ? `Usually a ${ROLE_N[top].toLowerCase()} (${R[top]} of ${n} matches): it ${ROLE_D[top]}.` : n === 1 ? `A ${ROLE_N[top].toLowerCase()} in the one match seen: it ${ROLE_D[top]}.` : `No single role: ${roles.sort((x, y) => R[y] - R[x]).map((k) => `${ROLE_N[k].toLowerCase()} in ${R[k]}`).join(", ")} of ${n} matches.`,
+    n === 1 ? `A ${ROLE_N[top].toLowerCase()} in the one match seen: it ${ROLE_D[top]}.` : R[top] * 2 > n ? `Usually a ${ROLE_N[top].toLowerCase()} (${R[top]} of ${n} matches): it ${ROLE_D[top]}.` : n === 1 ? `A ${ROLE_N[top].toLowerCase()} in the one match seen: it ${ROLE_D[top]}.` : `No single role: ${roles.sort((x, y) => R[y] - R[x]).map((k) => `${ROLE_N[k].toLowerCase()} in ${R[k]}`).join(", ")} of ${n} matches.`,
     `Goes for the other alliance's Toggles ${F.trips.toFixed(1)} times a match${rk != null ? `, more than ${pct(rk)} of robots we tracked` : ""}${F.late >= 0.3 ? `, ${F.late.toFixed(1)} a match in the last 25 seconds` : ""}.`,
   ];
   const ends = Object.entries(F.ends || {}).sort((x, y) => y[1] - x[1]);

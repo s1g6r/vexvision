@@ -254,3 +254,6 @@ camera can tell" or give counts).
     what it means ("Scorer in 5 of 5: stayed home and scored"; likewise Locker, Guard, Raider).
     (Also checked: the clips still on the Mac (Cornfield Clash and Great Lakes) were all re-read with the new Toggle
     reader already; the remaining ~900 Signature matches still need the download the Mac's own Terminal can do.)
+78. Text sweep across 11 pages with every section open, looking for "1 matches", "undefined", "NaN", doubled spaces
+    and empty brackets: one hit, "Usually a guard (1 of 1 matches)" for a team seen once, now "A guard in the one
+    match seen".
