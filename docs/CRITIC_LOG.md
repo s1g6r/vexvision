@@ -395,3 +395,4 @@ tips. Print checks keep the one-page plan on one page.
 158. Browser tabs, history and shared links all said "vexvision". Each page now has its own title ("8995H · vexvision", "2360A & 2360C vs 8995H & 355T · Game plan", "Great Lakes #1 for 2360S · Event prep").
 159. Links pasted into Discord or a text showed a bare URL. Added link-preview tags (title, one-line description, the hero picture), so a sent plan or replay link shows a card.
 160. Goal check after 160 rounds: on target. 151-160: WebKit touch checks, Teams list note marks, auton-clash honesty ("hasn't run the same auton twice yet", "autons not settled"), partner clash in the plan card's Auton line, a click-through smoke test, replay fitting sideways phones, page titles and link previews for shared links.
+161. Screen readers: the note box on Event prep cards hid its label with display:none, which can drop the box's name. The label is now visually hidden but still read out.

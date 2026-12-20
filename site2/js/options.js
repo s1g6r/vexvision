@@ -386,7 +386,7 @@ css.textContent = `
 .rp-res{font-size:12.5px;color:var(--mute)}.rp-res .r{color:var(--red);font-style:normal}.rp-res .b{color:var(--blue);font-style:normal}.rp-res.w{color:#5fd08a}.rp-res.l{color:#e58a8a}
 .loss-list{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:10px}.loss-list li{padding:10px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.5}.loss-list .watch{margin-left:6px}
 .pc-queue{margin-left:10px;color:var(--gold);font-size:13.5px;font-weight:600}
-.tc-notes{margin-top:8px}.tc-notes > summary{cursor:pointer;font-size:13.5px;color:var(--gold);list-style:none}.tc-notes > summary::-webkit-details-marker{display:none}.tc-notes .notes{margin:8px 0 0}.tc-notes .notes label{display:none}
+.tc-notes{margin-top:8px}.tc-notes > summary{cursor:pointer;font-size:13.5px;color:var(--gold);list-style:none}.tc-notes > summary::-webkit-details-marker{display:none}.tc-notes .notes{margin:8px 0 0}.tc-notes .notes label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tc-notes:not([open]) > summary::after{content:""}
 .tf-all{display:flex;justify-content:flex-end;margin:4px 0 -2px}
 @media print{.tf-all,.th-acts,.loss-list .watch{display:none}}
