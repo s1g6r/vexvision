@@ -365,3 +365,4 @@ tips. Print checks keep the one-page plan on one page.
 135. "Results checked …" was wrong when nothing new had come in: the site's data only changes (and gets its time) when a result, schedule or rating changes, though the check runs every 20 minutes around events. It now says "Results updated …", which is what the time means.
 136. Event day: the 4-minute results refresh redrew Event prep with new scores but kept the earlier "partners before" and "against" records it had worked out. It now recomputes them with the new results.
 137. Scout in the stands on Event prep: writing a note meant leaving for the team page. Every team card in Event prep (match by match and Teams to know) now has "Add a note" / "Your note" that opens the note box with the quick-note buttons right there; notes with text print with the cards.
+138. "…but only 0 of its 3 wins" now reads "but in none of its 3 wins" (opponent lines and the team section).
