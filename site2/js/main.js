@@ -29,13 +29,17 @@ const where = (r) => {
   return `${zone} · ${ft(d)} ft from centre`;
 };
 
+const getJSON = (u, d) => fetch(u).then((r) => (r.ok ? r.json() : d)).catch(() => d);
+// all the data files start downloading together, before any of them is waited for
+const P_OFF = getJSON("data/official.json", null), P_TH = getJSON("data/thumbs.json", null), P_IDX = getJSON("data/replays/index.json", []),
+  P_REP = getJSON("data/reports.json", {}), P_STRAT = getJSON("data/strategy.json", {});
 const [frames, videos, TS] = await Promise.all([
   fetch("data/frames.json").then((r) => r.json()),
   fetch("data/videos.json").then((r) => r.json()).catch(() => []),
   fetch("data/team_stats.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
 ]);
-const OFF = await fetch("data/official.json").then((r) => (r.ok ? r.json() : null)).catch(() => null) || { matches: {}, teams: {}, events: {} };
-const TH = await fetch("data/thumbs.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const OFF = (await P_OFF) || { matches: {}, teams: {}, events: {} };
+const TH = await P_TH;
 const thumb = (id) => {
   const t = TH?.map?.[id];
   if (!t) return `<img src="data/thumbs/${id}.jpg" alt="" loading="lazy">`;
@@ -56,10 +60,10 @@ const watchSpr = () => { if (!sprPending) { sprPending = true; requestAnimationF
 addEventListener("scroll", watchSpr, { capture: true, passive: true });
 addEventListener("resize", watchSpr);
 new MutationObserver(watchSpr).observe(document.body, { childList: true, subtree: true });
-const IDX = await fetch("data/replays/index.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+const IDX = await P_IDX;
 const NOREP = new Set(IDX.filter((x) => x.replay === false).map((x) => x.id));
-const REP = await fetch("data/reports.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-const STRAT = await fetch("data/strategy.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+const REP = await P_REP;
+const STRAT = await P_STRAT;
 const LG = (() => { const T = STRAT.trip_success; const tripIn = T && T.took ? Math.round(T.trips / T.took) : null, h = T && T.took ? T.held / T.took : 0.5;
   return { tripIn, holdWord: h >= 0.6 ? "most" : h >= 0.4 ? "about half" : "fewer than half" }; })();
 
