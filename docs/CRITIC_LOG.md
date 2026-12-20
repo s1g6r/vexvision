@@ -351,3 +351,6 @@ tips. Print checks keep the one-page plan on one page.
 127. Same for "Copy my notes for this event" on phones: it opens the share sheet with the notes as text, so a scout can send them straight to the captain.
 128. On phones those buttons now say what they do: "Send this plan", "Send my notes for this event".
 129. Phone user coming back between matches: the home page now offers "Pick up where you left off" with the last plan, event or team page opened.
+130. Goal check after 130 rounds: on target. 121-130: offline use verified (works with the network cut after one
+     visit), text sweeps over 50 random plans and event pages with a site-check guard, render speed on a slow
+     phone, share sheet on phones for plans/notes/replays, and "pick up where you left off".
