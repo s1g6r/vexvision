@@ -31,6 +31,7 @@ const where = (r) => {
   return `${zone} · ${ft(d)} ft from centre`;
 };
 
+const CAN_SHARE = !!navigator.share && matchMedia("(pointer: coarse)").matches;   // phones: buttons open the share sheet
 const getJSON = (u, d) => fetch(u).then((r) => (r.ok ? r.json() : d)).catch(() => d);
 // all the data files start downloading together, before any of them is waited for
 const P_OFF = getJSON("data/official.json", null), P_TH = getJSON("data/thumbs.json", null), P_IDX = getJSON("data/replays/index.json", []),
@@ -912,7 +913,7 @@ function evHeader(ev, eid, me) {
   const onVideo = ev.teams.filter((t) => REP[t.n]).length;
   return `<h3 class="tname disp ev-title">${esc(ev.short.replace(/ \(Fall 2026\)$/, ""))}</h3>
     <div class="ev-meta"><div class="tstats"><span>${esc(ev.date)}</span><span><b>${ev.teams.length}</b> teams</span><span><b>${onVideo}</b> scouted on video</span>${OFF.fetched ? `<span>Results checked <span data-ago="${esc(OFF.fetched)}">${esc(checkedAgo(OFF.fetched))}</span></span>` : ""}</div>
-    <div class="ev-acts"><button type="button" class="btn ghost" onclick="print()">Print this page</button>${ev.teams.some((t) => NOTES[t.n]) || (STARS[eid] || []).length ? `<button type="button" class="btn ghost copy-notes" data-ev="${esc(eid)}">Copy my notes for this event</button>` : ""}</div></div>
+    <div class="ev-acts"><button type="button" class="btn ghost" onclick="print()">Print this page</button>${ev.teams.some((t) => NOTES[t.n]) || (STARS[eid] || []).length ? `<button type="button" class="btn ghost copy-notes" data-ev="${esc(eid)}">${CAN_SHARE ? "Send my notes for this event" : "Copy my notes for this event"}</button>` : ""}</div></div>
     ${me && !ev.teams.some((t) => t.n === me) ? `<p class="scout-note">${esc(me)} isn't on this event's team list.</p>` : ""}`;
 }
 /* one match from one team's point of view */
@@ -1668,7 +1669,7 @@ function showPlan(me, partner, op1, op2) {
     <div class="gp-side">${speedCard(me, partner, op)}${metBefore(me, partner, op)}<h4 class="disp" style="font-size:26px;margin:6px 0 0">Who you're up against</h4>${op.map((n) => planCard(n, "op")).join("")}
       <h4 class="disp" style="font-size:26px;margin:6px 0 0">Your partner</h4>${planCard(partner, "partner")}<div class="like-slot">${likeCard(me)}</div></div></div>
     ${planRules()}
-    <div class="gp-acts"><button type="button" class="btn ghost" onclick="print()">Print the one-page plan</button><button type="button" class="btn ghost gp-copy">Copy a link to this plan</button></div>`;
+    <div class="gp-acts"><button type="button" class="btn ghost" onclick="print()">Print the one-page plan</button><button type="button" class="btn ghost gp-copy">${CAN_SHARE ? "Send this plan" : "Copy a link to this plan"}</button></div>`;
   drawNew();
   const wireLike = () => out.querySelector(".like-form")?.closest(".like")?.querySelectorAll(".like-form").forEach((f) => f.addEventListener("submit", (e) => {
     e.preventDefault(); const fd = new FormData(f), cyc = parseFloat(fd.get("cyc")), top = parseFloat(fd.get("top"));
