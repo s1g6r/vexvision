@@ -283,3 +283,6 @@ camera can tell" or give counts).
     so the Shortlist / Mark picked buttons sat off the right edge in a sideways scroll nobody would find. Below
     900 px the pick list now uses the phone's row list; 900-1180 px stacks the two buttons to fit. Rotating a tablet
     swaps the layout in place.
+88. Live site check after the pick-list changes: passes.
+89. Scout sharing notes with the captain: "Copy my notes for this event" now starts with the shortlist, and shows
+    up once you have a shortlist even before any notes.

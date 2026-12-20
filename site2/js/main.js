@@ -334,7 +334,8 @@ document.addEventListener("click", (e) => {
 document.addEventListener("click", async (e) => {
   const b = e.target.closest(".copy-notes"); if (!b) return;
   const ev = OFF.events[b.dataset.ev];
-  const text = `${(ev.short || ev.name).replace(/ \(Fall 2026\)$/, "")}, ${ev.date}\n\n` + ev.teams.filter((t) => NOTES[t.n]).map((t) => `${t.n}${t.name ? ` (${t.name})` : ""}: ${NOTES[t.n].trim()}`).join("\n\n");
+  const sl = (STARS[b.dataset.ev] || []);
+  const text = `${(ev.short || ev.name).replace(/ \(Fall 2026\)$/, "")}, ${ev.date}\n\n` + (sl.length ? `Shortlist: ${sl.join(", ")}\n\n` : "") + ev.teams.filter((t) => NOTES[t.n]).map((t) => `${t.n}${t.name ? ` (${t.name})` : ""}: ${NOTES[t.n].trim()}`).join("\n\n");
   try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; } catch { b.textContent = "Couldn't copy here"; }
   setTimeout(() => (b.textContent = "Copy my notes for this event"), 2000);
 });
@@ -899,7 +900,7 @@ function evHeader(ev, eid, me) {
   const onVideo = ev.teams.filter((t) => REP[t.n]).length;
   return `<h3 class="tname disp ev-title">${esc(ev.short.replace(/ \(Fall 2026\)$/, ""))}</h3>
     <div class="ev-meta"><div class="tstats"><span>${esc(ev.date)}</span><span><b>${ev.teams.length}</b> teams</span><span><b>${onVideo}</b> scouted on video</span>${OFF.fetched ? `<span>Results checked ${esc(new Date(OFF.fetched).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}</span>` : ""}</div>
-    <div class="ev-acts"><button type="button" class="btn ghost" onclick="print()">Print this page</button>${ev.teams.some((t) => NOTES[t.n]) ? `<button type="button" class="btn ghost copy-notes" data-ev="${esc(eid)}">Copy my notes for this event</button>` : ""}</div></div>
+    <div class="ev-acts"><button type="button" class="btn ghost" onclick="print()">Print this page</button>${ev.teams.some((t) => NOTES[t.n]) || (STARS[eid] || []).length ? `<button type="button" class="btn ghost copy-notes" data-ev="${esc(eid)}">Copy my notes for this event</button>` : ""}</div></div>
     ${me && !ev.teams.some((t) => t.n === me) ? `<p class="scout-note">${esc(me)} isn't on this event's team list.</p>` : ""}`;
 }
 /* one match from one team's point of view */
