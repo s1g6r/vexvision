@@ -159,3 +159,6 @@ schedule on laptop, keyboard use.
     buttons under every notes box (fast drive, good intake, auton missed, broke down...) that add to the note; they
     end up in the pick list and the copied notes like typed text. Also "#team-" with no number now opens the
     Teams page instead of "No video names  yet".
+49. Captain at alliance selection: notes taken on team pages during the day never showed on the pick list, the one
+    place they matter most (only in the CSV). The laptop pick list now shows each team's note under its name, and
+    the phone list marks rows with "your note" and shows it when the row is opened.
