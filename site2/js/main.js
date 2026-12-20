@@ -945,7 +945,15 @@ function noVideo(ev, me) {
   const none = ev.teams.filter((t) => t.n !== me && !REP[t.n]).sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
   if (!none.length) return "";
   return `<div class="novid"><b>No usable video yet of ${none.length} of the ${ev.teams.length} teams here,</b> so there's nothing to scout them from. Most of them only play at events nobody streams. If you can film their matches at a league night (one phone, up high, whole field in view, one clip per match), they can be read like any streamed match.
-    <span class="novid-list">${none.slice(0, 24).map((t) => `<a href="#team-${esc(t.n)}">${esc(t.n)}</a>`).join("")}${none.length > 24 ? `<span>and ${none.length - 24} more</span>` : ""}</span></div>`;
+    <span class="novid-list">${none.slice(0, 24).map((t) => `<a href="#team-${esc(t.n)}">${esc(t.n)}</a>`).join("")}${none.length > 24 ? `<span>and ${none.length - 24} more</span>` : ""}</span>${watchLive(ev, none)}</div>`;
+}
+// with a schedule out: the matches still to play where those teams are on the field, so a scout in the stands can watch them
+function watchLive(ev, none) {
+  const set = new Set(none.map((t) => t.n)), rows = [];
+  for (const m of ev.matches || []) { if (m.rs != null && (m.rs || m.bs)) continue; const who = [...m.r, ...m.b].filter((n) => set.has(n)); if (who.length) rows.push({ m, who }); }
+  if (!rows.length) return "";
+  rows.sort((a, b) => rank(a.m.m) - rank(b.m.m));
+  return `<p class="novid-watch"><b>Watch them in the stands:</b> ${rows.slice(0, 12).map((r) => `${esc(r.m.m)} (${r.who.map(esc).join(", ")})`).join(" · ")}${rows.length > 12 ? ` · and ${rows.length - 12} more` : ""}. Add what you see as a note on their card or team page.</p>`;
 }
 function showEvent(eid, me) {
   const ev = OFF.events[eid], out = $("#prep-out");

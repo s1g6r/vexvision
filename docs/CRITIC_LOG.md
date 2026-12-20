@@ -371,3 +371,4 @@ tips. Print checks keep the one-page plan on one page.
      rates ("beats 24%"), unread Toggles worded as fine, "checked" vs "updated" times, stale records after a live
      refresh. Also notes right on Event prep cards.
 141. Smallest phones (320 px wide): nothing runs off the screen on home, Teams, a team page, Game plan, Event prep or the replay.
+142. Scouts at an event: teams with no usable video are the ones human scouting matters most for, but the page only listed their numbers. Once a schedule is out, it now lists the matches still to play where they're on the field ("Watch them in the stands: Qual 31 (60172X) · …") and points to card notes.
