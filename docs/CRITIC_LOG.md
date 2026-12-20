@@ -320,3 +320,4 @@ tips. Print checks keep the one-page plan on one page.
 101. Scout browsing team pages before an event: a "Shortlist for Cornfield Clash Winter" button now sits next to "Plan a match against" on any team going to your next event, feeding the same shortlist as the pick list.
 102. Teams page list for your next event marks shortlisted teams ("on your shortlist").
 103. Accessibility scan (axe) on team, event, plan, replay and Teams pages after the night's additions: no new problems; only the known heading-order note, and a contrast flag that didn't repeat on re-runs (caught mid-animation).
+104. Screen-reader outline: page headings jumped from level 1 to 3. Headings under each page's title now step down one level at a time; axe shows no issues on Teams, Game plan, Event prep or a team page.
