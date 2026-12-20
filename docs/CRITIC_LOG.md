@@ -370,3 +370,4 @@ tips. Print checks keep the one-page plan on one page.
      hit: repeated summary lines in every report (my own merge bug, now idempotent), ranking numbers mistaken for
      rates ("beats 24%"), unread Toggles worded as fine, "checked" vs "updated" times, stale records after a live
      refresh. Also notes right on Event prep cards.
+141. Smallest phones (320 px wide): nothing runs off the screen on home, Teams, a team page, Game plan, Event prep or the replay.
