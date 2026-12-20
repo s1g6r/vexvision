@@ -451,3 +451,4 @@
 - Event prep opens on 2360A's next event (or the saved team's), not Cornfield.
 - Laptop-height screens (≤950 px tall) get less space above section headings and smaller event and team titles.
 - Heights at 1366×768: Event prep 18,584 → 3,435 px; Game plan 4,431; report 6,183; home (hero + replay) 2,930.
+- Replay thumbnail sheets re-encoded at 1280 px (they show as 64 to 150 px thumbnails): 10.8 MB to 5.5 MB in the repo, about half the download on the home page.
