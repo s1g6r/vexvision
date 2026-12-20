@@ -770,6 +770,13 @@ const TAKEN = (() => { try { return JSON.parse(localStorage.getItem("vv-taken") 
 const saveTaken = () => { try { localStorage.setItem("vv-taken", JSON.stringify(TAKEN)); } catch {} };
 const STARS = (() => { try { return JSON.parse(localStorage.getItem("vv-stars") || "{}"); } catch { return {}; } })();
 const saveStars = () => { try { localStorage.setItem("vv-stars", JSON.stringify(STARS)); } catch {} };
+// shortlist from a team page, for your next event
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-shortlist]"); if (!b) return;
+  const [eid, n] = b.dataset.shortlist.split("|"), set = new Set(STARS[eid] || []);
+  set.has(n) ? set.delete(n) : set.add(n); STARS[eid] = [...set]; saveStars();
+  b.setAttribute("aria-pressed", set.has(n)); b.textContent = set.has(n) ? `On your ${b.dataset.evname} shortlist` : `Shortlist for ${b.dataset.evname}`;
+});
 document.addEventListener("click", (e) => {
   const b = e.target.closest(".star[data-n]"); if (!b) return;
   const w = document.getElementById("pick-wrap"), eid = w?.dataset.ev; if (!eid) return;
@@ -1726,7 +1733,7 @@ function route() {
   if (h === "teams" || h === "team-" || h === "report-") { q.value = ""; teamsHome(); }
 }
 {
-  window.VV = { metBefore, evKey, lossesBlock, lossTip, matchBrief, foldWhy, togglePlan, fightLine, UI, UI_SET, TRY, PHONE, UI_AREAS, ALT, $, esc, OFF, REP, TS, IDX, IDXM, NOREP, NOTES, TAKEN, T, frames, evList, ord, pct, bar, tlink, shortEv, evName, evDate, rank, nOn, thumb, watchSpr,
+  window.VV = { STARS, nextEv: () => cornfield, metBefore, evKey, lossesBlock, lossTip, matchBrief, foldWhy, togglePlan, fightLine, UI, UI_SET, TRY, PHONE, UI_AREAS, ALT, $, esc, OFF, REP, TS, IDX, IDXM, NOREP, NOTES, TAKEN, T, frames, evList, ord, pct, bar, tlink, shortEv, evName, evDate, rank, nOn, thumb, watchSpr,
     teamRows, coverage, reportParts, matchList, sideLine, scoutBlock, officialBlock, noteBox, watchouts, teamCard, planBlock, jumpStrip, matchView, evMatches, pickTable, pickFit, mixScores, autonClash,
     showTeam, showReport, sentenceFor, lead, fromN, watchBtn, repAvg, GKEY, PICK_SORTS, fillEvents, pickMatch, where, statsLink, yt, ytAt, drawNew: () => drawNew(), loadReplay: (...a) => loadReplay(...a), rpThumb: (x) => thumb(TH?.map?.[x.id] ? x.id : x.video) };
   try { await import("./options.js"); } catch (e) { console.error(e); }

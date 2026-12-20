@@ -317,3 +317,4 @@ tips. Print checks keep the one-page plan on one page.
      - Honest: small samples say so (one/two matches, under six sightings), "Robots like yours" only calls a winner
        past the luck margin, loading/failed states never draw "no scouting".
      Nothing has drifted from the goal. Rounds 101+ keep the same loop.
+101. Scout browsing team pages before an event: a "Shortlist for Cornfield Clash Winter" button now sits next to "Plan a match against" on any team going to your next event, feeding the same shortlist as the pick list.

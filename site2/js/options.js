@@ -154,7 +154,10 @@ function teamHead(id) {
   const partners = [...pc].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => k);
   return `<h3 class="tname disp">${esc(id)}</h3>${OFF.teams[id]?.name ? `<p class="rep-sub">${esc(OFF.teams[id].name)}</p>` : ""}
     ${partners.length ? `<div class="tstats"><span>Partnered with ${partners.map((p) => V.tlink(p)).join(", ")}</span></div>` : ""}
-    ${id !== myTeam() ? `<p class="th-acts"><a class="btn ghost" href="#plan" data-plan-op="${esc(id)}">Plan a match against ${esc(id)}</a></p>` : ""}`;
+    ${id !== myTeam() ? `<p class="th-acts"><a class="btn ghost" href="#plan" data-plan-op="${esc(id)}">Plan a match against ${esc(id)}</a>${(() => {
+      const ne = V.nextEv(); if (!ne || !ne[1].teams.some((t) => t.n === id)) return "";
+      const on = (V.STARS[ne[0]] || []).includes(id), nm = esc(ne[1].short.replace(/ \(Fall 2026\)$/, "").replace(/ Signature$/, ""));
+      return `<button type="button" class="btn ghost th-sl" data-shortlist="${esc(ne[0])}|${esc(id)}" data-evname="${nm}" aria-pressed="${on}">${on ? `On your ${nm} shortlist` : `Shortlist for ${nm}`}</button>`; })()}</p>` : ""}`;
 }
 const myTeam = () => { try { return localStorage.getItem("vv-me") || "2360A"; } catch { return "2360A"; } };
 const known = (id) => V.T.get(id) || OFF.teams[id] || TS[id];
@@ -366,7 +369,7 @@ css.textContent = `
 .tb-tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .tb-panel > .rep-sec:first-child{margin-top:12px}
 .tf-sum{margin:18px 0 8px}
-.th-acts{margin:14px 0 0}
+.th-acts{margin:14px 0 0;display:flex;gap:8px;flex-wrap:wrap}.th-sl[aria-pressed=true]{background:var(--gold);color:#111;box-shadow:none}
 .rp-res{font-size:12.5px;color:var(--mute)}.rp-res .r{color:var(--red);font-style:normal}.rp-res .b{color:var(--blue);font-style:normal}.rp-res.w{color:#5fd08a}.rp-res.l{color:#e58a8a}
 .loss-list{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:10px}.loss-list li{padding:10px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.5}.loss-list .watch{margin-left:6px}
 .tf-all{display:flex;justify-content:flex-end;margin:4px 0 -2px}
