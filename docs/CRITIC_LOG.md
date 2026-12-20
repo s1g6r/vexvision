@@ -454,3 +454,4 @@ tips. Print checks keep the one-page plan on one page.
 215. Game plan with a typo'd team (99999Q), lower-case numbers and a missing team: clear messages ("We don't have 99999Q in this season's results yet. Check the number." / "Put in all four teams…"), and lower case just works.
 216. WebKit (Safari engine), phone width, through Read a frame, Event prep, Teams, a Game plan and a compare page: no script errors, and the new frame cards render the same as Chrome.
 217. Teams page next-event block said "the 12 highest-rated of 32 teams, with 2360A", which reads as if 2360A were in the list (it's left out, as your own team). Now "(2360A is entered too)".
+218. Printed the Game plan with the longer "Your Toggles" line: still one Letter page, with the plan, autons, speed check and three opponent cards.
