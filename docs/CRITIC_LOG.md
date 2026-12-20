@@ -145,3 +145,7 @@ schedule on laptop, keyboard use.
     few times, and the one-line plan stops leaning on the habit ("go right away" / "go late") until there are six.
 44. Skeptic on "Teams to know": 2360X got "Hardly ever crosses to your side" and "Goes for yellows" from one match on
     video. Habit lines from one or two matches now say so: "(from its one match on video)".
+45. Captain at alliance selection: the forecast's "best bets still likely there" for 2360S were all teams whose
+    autons clash with 2360S's (same start tile or same Goals), which you only learned by reading across to the
+    "With you" column. Each best bet now says so, and if none fits, the line adds the best likely-available team
+    whose auton does fit (2827B, 94%).
