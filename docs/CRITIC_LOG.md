@@ -342,3 +342,4 @@ tips. Print checks keep the one-page plan on one page.
 120. Goal check after 120 rounds: on target. 111-120 were finishing work: honest download size for the frame reader,
      WebKit (iPhone engine) check, replay links and Watch buttons landing on the field itself on phones, relative
      "checked" times for event day, a clickable ticker. Live site re-checked.
+121. Event with no wifi: checked that after one visit the site works offline (Event prep, team pages, Game plan all drew with the network cut). The offline copy now also keeps the hero picture, the frame list and the replay scoring file from the first visit.
