@@ -408,3 +408,4 @@ tips. Print checks keep the one-page plan on one page.
 171. Same partner-reading fix for the Speed check notes: they compared the opponents with "you" meaning only the first team; they now name it ("2360H is about 0.6 ft/s faster than 2360A flat out").
 172. Compare page: added top speed and time between Goals (both from tracked video).
 173. Teams search: typing "499R vs 355V" (or a comma list, up to four) opens the compare page; the box's placeholder says so.
+174. Compare on phones: the table scrolls sideways with the row names staying put on the left and a fade at the right edge.
