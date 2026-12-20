@@ -76,9 +76,16 @@ reg("prep", "b", {
 
 /* ---------- Event prep C: one match at a time, the next one first ---------- */
 let pcState = null;
+// how many matches still to play before this one (qualifications, by number): "you're up in about N"
+function queueLine(ev, m, v) {
+  const q = /^Qual (\d+)$/.exec(m.m || ""); if (v.done || !q) return "";
+  const played = ev.matches.some((x) => x.rs != null && (x.rs || x.bs)); if (!played) return "";
+  const before = ev.matches.filter((x) => { const k = /^Qual (\d+)$/.exec(x.m || ""); return k && +k[1] < +q[1] && !(x.rs != null && (x.rs || x.bs)); }).length;
+  return `<span class="pc-queue">${before === 0 ? "Up next" : `${before} match${before === 1 ? "" : "es"} before this one`}</span>`;
+}
 function pcPanel() {
   const { ev, me, mine, i } = pcState, m = mine[i], v = V.matchView(m, me);
-  return `<div class="pm pm-c"><div class="pm-head"><b>${esc(m.m)}</b><span>${v.red ? "Red" : "Blue"} alliance${v.win != null ? ` · ${Math.round(v.win * 100)}% to win going in` : ""}</span>${v.done ? `<span class="res">${v.res} ${v.my}–${v.th}</span>` : ""}</div>
+  return `<div class="pm pm-c"><div class="pm-head"><b>${esc(m.m)}</b><span>${v.red ? "Red" : "Blue"} alliance${v.win != null ? ` · ${Math.round(v.win * 100)}% to win going in` : ""}</span>${queueLine(ev, m, v)}${v.done ? `<span class="res">${v.res} ${v.my}–${v.th}</span>` : ""}</div>
     ${V.matchBrief(me, v.partner[0], v.op)}${planNoCaption(me, v.partner[0], v.op)}${(() => { const tp = V.togglePlan(me, v.partner[0], v.op); return tp ? `<div class="gp-card tp-card">${V.foldWhy(tp)}</div>` : ""; })()}${V.metBefore(me, v.partner[0], v.op, `${V.evKey(ev.short)}|${m.m}`)}
     <div class="pm-grid">${v.partner.map((p) => cardOnce(p, v.side, ev, me, clashLine(V.autonClash(me, p, true)))).join("")}${v.op.map((o) => cardOnce(o, v.oside, ev, me, clashLine(V.autonClash(me, o, false)), true)).join("")}</div>
     <div class="pc-step">${i > 0 ? `<button type="button" class="btn ghost" data-pc="${i - 1}">Back to ${esc(shortM(mine[i - 1].m))}</button>` : "<span></span>"}${i < mine.length - 1 ? `<button type="button" class="btn ghost" data-pc="${i + 1}">On to ${esc(shortM(mine[i + 1].m))}</button>` : ""}</div></div>`;
@@ -372,6 +379,7 @@ css.textContent = `
 .th-acts{margin:14px 0 0;display:flex;gap:8px;flex-wrap:wrap}.th-sl[aria-pressed=true]{background:var(--gold);color:#111;box-shadow:none}
 .rp-res{font-size:12.5px;color:var(--mute)}.rp-res .r{color:var(--red);font-style:normal}.rp-res .b{color:var(--blue);font-style:normal}.rp-res.w{color:#5fd08a}.rp-res.l{color:#e58a8a}
 .loss-list{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:10px}.loss-list li{padding:10px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.5}.loss-list .watch{margin-left:6px}
+.pc-queue{margin-left:10px;color:var(--gold);font-size:13.5px;font-weight:600}
 .tf-all{display:flex;justify-content:flex-end;margin:4px 0 -2px}
 @media print{.tf-all,.th-acts,.loss-list .watch{display:none}}
 .fold{margin-top:12px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
