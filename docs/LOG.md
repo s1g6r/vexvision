@@ -493,3 +493,7 @@
   the buzzer 69% against 40% left yellow (new live number `auton_set`, the text had 69% / 48% typed in).
 - Team reports: rebuilt, but only teams that keep all their matches take the new report (315 of 465); 146 matches
   have no raw data left, so the other teams keep their published report. 81 teams' Toggle fight sections changed.
+- Strategy doc (rev 97) numbers updated from the new data: taken Toggles came back 66% / 45% / 11% (800 changes);
+  set in autonomous then held 69% vs 40% left yellow; local teams take Toggles back 67% early and 8% in the last
+  20 s; late trips held 16% locally (9 of 58) vs 10% at Signatures (10 of 104). One claim changed: local teams
+  are no longer slower to take Toggles back at every stage, only at the end (8% vs 13%).
