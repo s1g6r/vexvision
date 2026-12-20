@@ -578,7 +578,13 @@ function togglePlan(me, partner, op) {
   // which of their Toggles to take: the quadrant holding their busiest Alliance Goals
   const fav = { left: 0, bottom: 0 };
   for (const n of op) for (const [g, k] of S(n).scoring?.favourites || []) { if (/its own left Alliance Goal/.test(g)) fav.left += k; else if (/its own bottom Alliance Goal/.test(g)) fav.bottom += k; }
-  const target = fav.left + fav.bottom >= 1 ? (fav.left >= fav.bottom ? "right" : "top") : null;   // their left Toggle is our right one
+  let target = fav.left + fav.bottom >= 1 ? (fav.left >= fav.bottom ? "right" : "top") : null;   // their left Toggle is our right one
+  // agree with The calls: what they usually leave in that quadrant decides whether the trip is worth it
+  const tcost = 20 * teamScore(me) / 2 / 120, tneed = Math.max(1, Math.ceil(tcost / (holdRate() * 20)));
+  const tst = target ? stakeOf(op, target === "right" ? "left" : "bottom") : null;
+  const tlvl = !tst || tst.n < 3 ? null : tst.all >= tneed ? 2 : tst.all >= tneed - 1 ? 1 : 0;
+  const skipTarget = tlvl === 0 ? target : null;
+  if (tlvl === 0) target = null;
   const targetWhy = target ? `The Alliance Goal in that quadrant is where ${op.filter((n) => (S(n).scoring?.favourites || []).some(([g]) => target === "right" ? /own left Alliance/.test(g) : /own bottom Alliance/.test(g))).join(" and ") || "they"} score most` : "";
   // who should travel: the weaker robot by rating keeps the stronger scorer on the Goals (both travelling late did best)
   const us = [me, partner].filter(Boolean);
@@ -619,7 +625,8 @@ function togglePlan(me, partner, op) {
   </svg>`;
   const steps = [
     `<li><b>Autonomous:</b> set both of your Toggles.${mine && (a.set || a.neutral) ? ` ${esc(me)} has set its own ${a.set || 0} of ${(a.set || 0) + (a.neutral || 0) + (a.wrong || 0)} times we could read.` : ""} Yellow you score in autonomous only counts toward the 12-point Bonus if that quadrant's Toggle is set to your colour when autonomous ends, and Center Goal yellow doesn't count at all then. A Toggle set in autonomous was still yours at the buzzer 69% of the time, against 48% when left yellow.</li>`,
-    target ? `<li><b>${goAt}:</b> ${esc(go)} goes for their ${target} Toggle as you look at the field (in their own ${target === "right" ? "left" : "bottom"} quadrant). ${esc(targetWhy)}, so it decides their yellows.${answer}${stays ? ` ${esc(stays)} keeps scoring and joins if the steal turns into a fight.` : ""}</li>` : "",
+    skipTarget ? `<li><b>Their Toggles:</b> usually not worth a trip here (about ${(Math.round(tst.all * 10) / 10)} yellow halves ride on their ${skipTarget} Toggle). Keep scoring unless you count ${tneed} or more yellow halves in one of their quadrants at 0:45.</li>` :
+    target ? `<li><b>${goAt}:</b> ${tlvl === 1 ? `if you count ${tneed} or more yellow halves there at 0:45, ` : ""}${esc(go)} goes for their ${target} Toggle as you look at the field (in their own ${target === "right" ? "left" : "bottom"} quadrant). ${esc(targetWhy)}, so it decides their yellows.${answer}${stays ? ` ${esc(stays)} keeps scoring and joins if the steal turns into a fight.` : ""}</li>` : "",
     totalThreat >= 0.6 ? `<li><b>Watch your ${threat.left >= threat.bottom ? "left" : "bottom"} Toggle:</b> ${esc((threat.left >= threat.bottom ? who.left : who.bottom).join(" and ") || op.join(" and "))} come${(threat.left >= threat.bottom ? who.left : who.bottom).length === 1 ? "s" : ""} for it about ${Math.max(threat.left, threat.bottom).toFixed(1)} times a match.${when}${lateBack != null ? ` A Toggle taken in the last 20 seconds came back only ${Math.round(lateBack * 100)}% of the time (${Math.round(earlyBack * 100)}% earlier), so ${stays ? `${esc(stays)} should be scoring near it by 0:25` : "have a robot near it by 0:25"}${STRAT.guard?.open_threat && STRAT.guard?.guarded_threat ? `; with a robot near, a Toggle under attack was lost ${Math.round(STRAT.guard.guarded_threat.lost * 100)}% of the time instead of ${Math.round(STRAT.guard.open_threat.lost * 100)}%` : ""}.` : " Retake it after their last visit, not during it."}</li>`
       : `<li><b>Your Toggles:</b> these opponents rarely come for them (${totalThreat.toFixed(1)} trips a match between them), so keep both robots scoring until the raid.</li>`,
     `<li><b>Last 5 to 2 seconds:</b> ${stays ? esc(stays) : "the robot that isn't raiding"} drives into the Midfield unless it's still fighting for a Toggle. A Toggle can be worth far more than parking's 8 points, so the Toggles come first; parking is the last move.${parkLine}</li>`,
@@ -1478,14 +1485,20 @@ function planPicker(me) {
     const v = matchView(m, me); return `<option value="${i}">${esc(shortEv(ev.short || ev.name))} · ${esc(m.m)} · with ${esc(v.partner.join(", "))} vs ${esc(v.op.join(" & "))}${done ? ` (${v.res} ${v.my}–${v.th})` : ""}</option>`; }).join("")}</select>` : "";
   el.querySelector("select")?.addEventListener("change", (e) => { const x = ms[+e.target.value]; if (!x) return; const v = matchView(x.m, me); location.hash = `plan-${[me, v.partner[0], ...v.op].join("-")}`; });
 }
-function planBrief() {
+/* the six-line plan for one match, for Event prep: runs the same calls as the Game plan page */
+function matchBrief(me, partner, op) {
+  PB = {};
+  try { callSheet(me, partner, op); scorePlan(me, partner, op); } catch { return ""; }
+  return planBrief(`<a class="more" href="#plan-${esc([me, partner, ...op].join("-"))}">The full plan, with the numbers behind each line</a>`);
+}
+function planBrief(note) {
   const T = (PB.tog || []).filter((t) => t.lvl >= 0).sort((a, b) => b.lvl - a.lvl || b.halves - a.halves), best = T[0];
   const tog = !T.length ? `Count the yellow halves in each of their quadrants at 0:45: ${PB.need || 3} or more and that Toggle is worth a trip.`
     : best.lvl >= 2 ? `Go for ${best.label}: about ${(Math.round(best.halves * 10) / 10)} yellow halves usually ride on it. ${{ early: "Go as early as 0:45; they rarely take one back.", late: "Go in the last 25 seconds, since they take Toggles back.", mid: "Decide at 0:45 and be on it by 0:30." }[PB.when || "mid"]}`
     : best.lvl === 1 ? `Go for ${best.label} only if you count ${PB.need} or more yellow halves there at 0:45. ${{ early: "If you do, go right away; they rarely take one back.", late: "If you do, go in the last 25 seconds, since they take Toggles back.", mid: "If you do, be on it by 0:30." }[PB.when || "mid"]}`
     : `Their Toggles usually aren't worth a trip (too few yellow halves). Keep scoring unless you count ${PB.need} or more at 0:45.`;
   const rows = [["Auton", PB.auton], ["Score", PB.show], ["Their Toggles", tog], ["Their scorer", PB.who], ["Your Toggles", PB.mine], ["Last seconds", "Into the Midfield in the last 5 to 2 seconds. Hands off every Toggle for the last 3."]].filter(([, v]) => v);
-  return `<div class="gp-brief"><h4>The plan</h4><ol>${rows.map(([k, v]) => `<li><b>${k}</b><span>${v}</span></li>`).join("")}</ol><p class="role">Each line comes from the cards below; open "Show the numbers" on any card for where it comes from.</p></div>`;
+  return `<div class="gp-brief"><h4>The plan</h4><ol>${rows.map(([k, v]) => `<li><b>${k}</b><span>${v}</span></li>`).join("")}</ol><p class="role">${note || 'Each line comes from the cards below; open "Show the numbers" on any card for where it comes from.'}</p></div>`;
 }
 document.addEventListener("click", (e) => { if (!e.target.closest('[data-uses="pick"]')) return; let k = 0; const go = () => { const el = document.getElementById("pick-list"); if (el && el.offsetParent) el.scrollIntoView({ behavior: "auto" }); else if (k++ < 20) setTimeout(go, 150); }; setTimeout(go, 200); });
 document.addEventListener("click", (e) => { const b = e.target.closest(".why-btn"); if (!b) return; const c = b.closest(".gp-card"); const on = c.classList.toggle("why"); b.setAttribute("aria-expanded", on); b.textContent = on ? "Hide the numbers" : "Show the numbers"; });
@@ -1588,7 +1601,7 @@ function route() {
   if (h === "teams") { q.value = ""; teamsHome(); }
 }
 {
-  window.VV = { togglePlan, fightLine, UI, UI_SET, TRY, PHONE, UI_AREAS, ALT, $, esc, OFF, REP, TS, IDX, IDXM, NOREP, NOTES, TAKEN, T, frames, evList, ord, pct, bar, tlink, shortEv, evName, evDate, rank, nOn, thumb, watchSpr,
+  window.VV = { matchBrief, foldWhy, togglePlan, fightLine, UI, UI_SET, TRY, PHONE, UI_AREAS, ALT, $, esc, OFF, REP, TS, IDX, IDXM, NOREP, NOTES, TAKEN, T, frames, evList, ord, pct, bar, tlink, shortEv, evName, evDate, rank, nOn, thumb, watchSpr,
     teamRows, coverage, reportParts, matchList, sideLine, scoutBlock, officialBlock, noteBox, watchouts, teamCard, planBlock, jumpStrip, matchView, evMatches, pickTable, pickFit, mixScores, autonClash,
     showTeam, showReport, sentenceFor, lead, fromN, watchBtn, repAvg, GKEY, PICK_SORTS, fillEvents, pickMatch, where, statsLink, yt, ytAt, drawNew: () => drawNew(), loadReplay: (...a) => loadReplay(...a), rpThumb: (x) => thumb(TH?.map?.[x.id] ? x.id : x.video) };
   try { await import("./options.js"); } catch (e) { console.error(e); }

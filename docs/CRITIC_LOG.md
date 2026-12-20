@@ -26,3 +26,8 @@ Each round: task → worst problem found → fix → site check → commit → d
    use them; the main button went to the frame reader. Added a "what to use when" row under the ticker (Before a
    match → Game plan, The night before → Event prep, Alliance selection → Pick list, Any team → Scouting report);
    the Pick list tile lands on the pick list itself. Main button is now "Plan a match".
+4. Phone user, Event prep. A match showed the long Toggle plan steps (a full phone screen) but not the six-line
+   plan, which lived only on the Game plan page. Each match in Event prep now leads with the same six-line plan and a
+   link to the full Game plan; the Toggle plan steps fold behind "Show the numbers". Seeing them side by side showed a
+   contradiction: the Toggle plan sent a robot for their Toggle while The calls said it wasn't worth the trip. The
+   Toggle plan now uses the same yellow-halves test (not worth it → says so; close call → "if you count N or more").
