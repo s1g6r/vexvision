@@ -82,6 +82,11 @@ async def main():
                     segh = await pg.evaluate("(() => { const e = document.querySelector('.stagewrap .seg'); return e ? e.getBoundingClientRect().height : -1; })()")
                     if 0 < segh < 30:
                         problems.append(f"{screen} home: the Broadcast / 3D switch is cut off ({segh:.0f} px tall)")
+                    # the phone-only "Change event or team" buttons stay hidden on wider screens
+                    if st["w"] > 640:
+                        shown = await pg.evaluate("[...document.querySelectorAll('.prep-change')].filter((e) => getComputedStyle(e).display !== 'none').length")
+                        if shown:
+                            problems.append(f"{screen} home: {shown} phone-only change buttons show on a wide screen")
                     # the Teams page before a search lists the teams at the next event
                     await pg.evaluate("location.hash = 'teams'")
                     try:

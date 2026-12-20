@@ -152,3 +152,6 @@ schedule on laptop, keyboard use.
 46. Phone user in the pits opening Event prep: the event picker, team box and button filled the first screen, so the
     plan for the next match started below the fold every time. Once an event is loaded on a phone, the form folds
     into a "Change event or team" button and the first match's plan starts on the first screen.
+47. Phone user on Game plan: same problem as Event prep, the four team boxes and match picker pushed the plan off the
+    first screen. Same fix: "Change teams or match". Also caught that round 46's "hide on wide screens" rule had
+    landed inside a phone-only block, so laptops showed a stray button for a few minutes; fixed, with a site check.

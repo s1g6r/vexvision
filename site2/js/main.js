@@ -480,6 +480,9 @@ const cornfield = (() => {
 })();
 if (cornfield) $("#prep-ev").value = cornfield[0];
 $("#prep-team").value = "2360A";
+$("#plan-change").addEventListener("click", () => { $("#plan").classList.add("editing"); document.getElementById("plan-partner")?.focus(); });
+document.getElementById("plan-form").addEventListener("submit", () => $("#plan").classList.remove("editing"));
+document.getElementById("plan-pick").addEventListener("change", () => $("#plan").classList.remove("editing"));
 $("#prep-change").addEventListener("click", () => { $("#prep").classList.add("editing"); $("#prep-team").focus(); });
 $("#prep-form").addEventListener("submit", (e) => { e.preventDefault(); $("#prep").classList.remove("editing"); location.hash = `event-${$("#prep-ev").value}-${$("#prep-team").value.trim().toUpperCase()}`; });
 function watchouts(R) {

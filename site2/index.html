@@ -518,10 +518,12 @@ body[data-print=prep] .gp-brief{margin:2mm 0!important}body[data-print=prep] tab
 details .off-head > b{display:none}
 #result,#prep-out,#plan-out,.sec .head{scroll-margin-top:84px}
 @media(max-width:640px){#result,#prep-out,#plan-out,.sec .head{scroll-margin-top:126px}}
-@media(max-width:640px){.prep-change{display:none}
+.prep-change{display:none}
 @media(max-width:640px){#prep:has(#prep-out .ev-title):not(.editing) .head,#prep:has(#prep-out .ev-title):not(.editing) #prep-form{display:none}
-  #prep:has(#prep-out .ev-title):not(.editing) .prep-change{display:inline-block;margin:0 0 6px}}
-#prep:has(#prep-out .ev-title) .head p,#plan:has(#plan-out .gp-brief) .head p{display:none}.ev-acts{display:none}#prep:has(#prep-out .ev-title) .head h2,#plan:has(#plan-out .gp-brief) .head h2{font-size:40px}}
+  #prep:has(#prep-out .ev-title):not(.editing) .prep-change{display:inline-block;margin:0 0 6px}
+  #plan:has(#plan-out .gp-brief):not(.editing) .head,#plan:has(#plan-out .gp-brief):not(.editing) #plan-form,#plan:has(#plan-out .gp-brief):not(.editing) #plan-pick{display:none}
+  #plan:has(#plan-out .gp-brief):not(.editing) #plan-change{display:inline-block;margin:0 0 6px}}
+@media(max-width:640px){#prep:has(#prep-out .ev-title) .head p,#plan:has(#plan-out .gp-brief) .head p{display:none}.ev-acts{display:none}#prep:has(#prep-out .ev-title) .head h2,#plan:has(#plan-out .gp-brief) .head h2{font-size:40px}}
 @media(max-width:640px){.pick-sort{flex-wrap:nowrap;overflow-x:auto;padding:0 28px 6px 0;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}.pick-sort button{flex:none}}
 .gp-brief{margin-top:18px;padding:20px 22px;border-radius:22px;background:var(--panel2);border:1px solid color-mix(in oklab,var(--gold) 35%,var(--line))}
 .gp-brief h4{margin:0 0 10px;font:800 26px/1 "Big Shoulders Display",sans-serif}
@@ -715,6 +717,7 @@ body[data-view]:not([data-view="home"]) main > .sec{padding-top:calc(68px + clam
   </form>
   <datalist id="plan-teams"></datalist>
   <div class="plan-pick" id="plan-pick"></div>
+  <button type="button" class="chipbtn prep-change" id="plan-change">Change teams or match</button>
   <div class="result" id="plan-out"></div>
 </div></section>
 
