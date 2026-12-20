@@ -184,3 +184,12 @@ Brief: for 2360A's drive team and scouts, make the buzzer-time Toggle fight visi
 - Loading and failure states are a single muted sentence where the content will go, never an empty card.
 - Heading levels step down evenly under each page title (aria-level on h3/h4).
 - Scanner: same 6 pre-existing findings. axe: no issues on team, plan, event, Teams pages.
+
+## Dec 20: rounds 107-174
+- Home: "At an event, in order" under the four tiles: a 30 px Big Shoulders heading and four numbered steps (gold numerals, thin top rule, muted text with one bold lead-in), 4 columns, 2 below 900 px, 1 on phones. Home only.
+- Compare page (#compare-A-B…): a plain table, team numbers as 26 px Big Shoulders column heads with the name underneath, muted row labels; on phones it scrolls sideways with the row names sticky and a fade on the right. Reached from "Compare your shortlist side by side" (gold link above the pick list) or by typing "499R vs 355V" in Teams search.
+- Event prep cards: "Add a note" / "Your note" as a gold text summary that opens the note box and quick-note pills in place.
+- Ranking numbers on report bars read "beats 24%" (tiny muted "beats" over the number).
+- Field team labels use a deeper red (#cf2a35) and blue (#2c62d4) behind white text for contrast; the field's own colours are unchanged.
+- Replay field: always full width, height capped to the screen (min 240 px).
+- Scanner: 5 findings, all older choices. axe: clean on the main pages at phone and laptop sizes.
