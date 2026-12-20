@@ -217,3 +217,5 @@ first-screen clutter on phones. Next: a last pass on what a returning user sees 
 64. Captain at alliance selection: you've already played alongside some of these teams, and how that went is a real
     signal. The pick list's "With you" column now adds "Partners before: 3–1" from every official match, on the
     phone list too.
+65. A member of another team using the site: Game plan remembered their team, but Event prep always started on
+    2360A. Event prep now starts on the remembered team too, and remembers what you type there.
