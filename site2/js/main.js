@@ -1647,6 +1647,7 @@ function showPlan(me, partner, op1, op2) {
   if (all.some((x) => !x)) { out.innerHTML = `<p class="scout-note">Put in all four teams, or pick one of your matches.</p>`; return; }
   const unknown = all.filter((n) => !OFF.teams?.[n] && !REP[n]);
   if (unknown.length) { out.innerHTML = `<p class="scout-note">We don't have ${unknown.map(esc).join(" or ")} in this season's results yet. Check the number.</p>`; return; }
+  { const v = all.filter(Boolean); if (new Set(v).size < v.length) { const d = v.find((x, i) => v.indexOf(x) !== i); out.innerHTML = `<p class="scout-note">${esc(d)} is in there twice. Put in four different teams.</p>`; return; } }
   try { localStorage.setItem("vv-me", me); } catch {}
   PB = {};
   const op = [op1, op2], odds = planOdds(me, partner, op), tp = togglePlan(me, partner, op);

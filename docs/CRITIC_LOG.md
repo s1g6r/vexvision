@@ -302,3 +302,4 @@ tips. Print checks keep the one-page plan on one page.
 96. Skeptic on "How its losses went": "4 losses on video" hid that 2360A has 7 official losses, so the section is a
     sample. The heading now reads "4 losses on video of 7 official". The replay Play button's tooltip names the
     keyboard keys.
+97. Game plan with the same team typed twice ("2360A & 2360A vs...") built a nonsense plan. It now asks for four different teams.
