@@ -338,6 +338,7 @@ document.addEventListener("click", async (e) => {
   const ev = OFF.events[b.dataset.ev];
   const sl = (STARS[b.dataset.ev] || []);
   const text = `${(ev.short || ev.name).replace(/ \(Fall 2026\)$/, "")}, ${ev.date}\n\n` + (sl.length ? `Shortlist: ${sl.join(", ")}\n\n` : "") + ev.teams.filter((t) => NOTES[t.n]).map((t) => `${t.n}${t.name ? ` (${t.name})` : ""}: ${NOTES[t.n].trim()}`).join("\n\n");
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: "Scouting notes", text }); return; } catch (err) { if (err?.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; } catch { b.textContent = "Couldn't copy here"; }
   setTimeout(() => (b.textContent = "Copy my notes for this event"), 2000);
 });

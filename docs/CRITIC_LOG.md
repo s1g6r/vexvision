@@ -348,3 +348,4 @@ tips. Print checks keep the one-page plan on one page.
 124. Same sweep over Event prep for 20 random team/event pairs, four matches each: clean.
 125. Speed on a slow phone (CPU slowed 4x): Event prep draws in about 0.2 s, Game plan 0.06 s, a team page 0.05 s, even with the forecast's 600 simulated drafts. No change needed.
 126. Phone user sending a plan to their partner team: "Copy a link to this plan" and "Share this moment" now open the phone's share sheet (text, AirDrop, Discord...) on touch devices; laptops still copy the link.
+127. Same for "Copy my notes for this event" on phones: it opens the share sheet with the notes as text, so a scout can send them straight to the captain.
