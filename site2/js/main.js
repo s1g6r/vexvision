@@ -1185,6 +1185,8 @@ document.addEventListener("click", (e) => {
   document.getElementById("replay").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   loadReplay(b.dataset.replay, true, b.dataset.t != null ? +b.dataset.t : null);
 });
+// phones: the broadcast corner is small; tap it to see it bigger, tap again to shrink it
+document.querySelector(".rp-pip")?.addEventListener("click", (e) => { if (matchMedia("(max-width: 640px)").matches) e.currentTarget.classList.toggle("big"); });
 const drawNew = () => { document.querySelectorAll("canvas.heat:not([data-drawn])").forEach((c) => { c.dataset.drawn = 1; drawHeat(c, TS[c.dataset.team]); }); document.querySelectorAll("canvas.plan:not([data-drawn])").forEach((c) => { c.dataset.drawn = 1; drawPlan(c); }); };
 for (const el of [document.getElementById("result"), document.getElementById("prep-out")]) new MutationObserver(drawNew).observe(el, { childList: true, subtree: true });
 const q = $("#q"), sugg = $("#sugg");

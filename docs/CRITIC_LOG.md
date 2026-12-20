@@ -175,3 +175,5 @@ checking claims for small samples.
 51. Coach jumping from a team page into a replay: every "Watch" button switched to the replay but left the address
     on the team, so the phone's Back button skipped right past the team page. Watch buttons now add a history step,
     so Back returns to the team (or Event prep, or Game plan) you came from.
+52. Phone user watching a replay: the broadcast corner took almost half the field's width and sat over robots near
+    the bottom right. On phones it's now a third of the width; tap it to see it big, tap again to shrink.
