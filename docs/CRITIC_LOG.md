@@ -18,3 +18,7 @@ Each round: task → worst problem found → fix → site check → commit → d
    wall's first reading 20 s into driver control left it looking unset through autonomous. Now: unknown Toggles are
    grey with a note under the Toggle strip; a first reading within 15 s of driver control starting (no flip seen
    before it) is shown from the end of autonomous.
+2. Strategist + rookie, Game plan. The same calls appeared up to three times (plan card, The calls, Toggle plan
+   steps, last-seconds rules) and each call row was a paragraph. Each row now keeps its verdict and one sentence;
+   the rest is behind "Show the numbers" (also on the Toggle plan). The general last-seconds rules start closed and
+   say they're the same for every match. Laptop page 4,289 → 3,351 px, 2,441 → 1,868 visible words.

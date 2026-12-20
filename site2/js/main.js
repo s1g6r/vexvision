@@ -1456,7 +1456,7 @@ function planRules() {
   const G = STRAT.guard || {}, RT = STRAT.retakes || [];
   const gq = G.open_threat && G.guarded_threat ? ` (a Toggle under attack was lost ${pct(G.guarded_threat.lost)} of the time with a robot near it, ${pct(G.open_threat.lost)} without)` : "";
   const late = RT[2]?.back != null ? ` A Toggle taken in the last 20 seconds came back only ${pct(RT[2].back)} of the time.` : "";
-  return `<details class="gp-rules" open><summary>Rules for the last seconds</summary><ol>
+  return `<details class="gp-rules"><summary>Rules for the last seconds <small>the same for every match</small></summary><ol>
     <li><b>Toggles first, park last.</b> A quadrant with five yellow halves swings 100 points; parking is 8. Drive into the Midfield in the last 5 to 2 seconds.</li>
     <li><b>Behind against a team that fights back:</b> go for their most loaded Toggles, then park.</li>
     <li><b>Ahead:</b> keep scoring and park at the end. Guard a Toggle only if they actually come for it${gq}.</li>
@@ -1489,6 +1489,39 @@ function planBrief() {
 }
 document.addEventListener("click", (e) => { const b = e.target.closest(".why-btn"); if (!b) return; const c = b.closest(".gp-card"); const on = c.classList.toggle("why"); b.setAttribute("aria-expanded", on); b.textContent = on ? "Hide the numbers" : "Show the numbers"; });
 const whyBtn = '<button type="button" class="why-btn" aria-expanded="false">Show the numbers</button>';
+/* keep each call to its verdict and one sentence; the reasoning and numbers move behind "Show the numbers" */
+function foldWhy(html) {
+  if (!html) return html;
+  const t = document.createElement("template"); t.innerHTML = html;
+  let folded = !!t.content.querySelector(".sp-how");
+  t.content.querySelectorAll("dl.sp-rows dd, ol.tp-steps > li").forEach((dd) => {
+    const nodes = [...dd.childNodes].filter((n) => !(n.nodeType === 1 && n.classList.contains("sp-how")));
+    const how = dd.querySelector(":scope > .sp-how");
+    let cut = -1;      // index of the first node to fold away; a text node may be split
+    if (nodes[0]?.nodeType === 1 && nodes[0].tagName === "B") {
+      // the bold verdict, then the next sentence of plain text
+      let i = 1;
+      for (; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (n.nodeType === 3) { const m = n.textContent.match(/^([\s\S]*?[.!?])(\s+)(?=[A-Z0-9(])/); if (m && (i > 1 || m[1].trim().length > 0)) { const rest = n.splitText(m[1].length); dd.insertBefore(document.createTextNode(""), rest); nodes.splice(i + 1, 0, rest); cut = i + 1; break; } }
+      }
+      if (cut < 0 && nodes[0].textContent.length > 0) cut = -1;
+    } else {
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (n.nodeType === 3) { const m = n.textContent.match(/^([\s\S]*?[.!?])(\s+)(?=[A-Z0-9(])/); if (m) { const rest = n.splitText(m[1].length); nodes.splice(i + 1, 0, rest); cut = i + 1; break; } }
+      }
+    }
+    if (cut < 0 || cut >= nodes.length) return;
+    const tail = nodes.slice(cut); if (!tail.some((n) => n.textContent.trim())) return;
+    const span = document.createElement("span"); span.className = "sp-how";
+    tail.forEach((n) => span.append(n));
+    if (how) dd.insertBefore(span, how); else dd.append(span);
+    folded = true;
+  });
+  if (folded) { const h = t.content.querySelector("h4, .pm-plan-h"); h?.insertAdjacentHTML(h.tagName === "H4" ? "beforeend" : "afterend", whyBtn); }
+  return [...t.content.childNodes].map((n) => n.outerHTML ?? n.textContent).join("");
+}
 function showPlan(me, partner, op1, op2) {
   const out = document.getElementById("plan-out"); if (!out) return;
   [me, partner, op1, op2].forEach((v, i) => { planIn(PLAN_KEYS[i]).value = v || ""; });
@@ -1501,9 +1534,9 @@ function showPlan(me, partner, op1, op2) {
   PB = {};
   const op = [op1, op2], odds = planOdds(me, partner, op), tp = togglePlan(me, partner, op);
   const calls = callSheet(me, partner, op), sp = scorePlan(me, partner, op);
-  const addWhy = (h) => h.includes("sp-how") ? h.replace(/<\/h4>/, `${whyBtn}</h4>`) : h;
+  const addWhy = (h) => foldWhy(h);
   out.innerHTML = `<div class="gp-top"><h3>${esc(me)} &amp; ${esc(partner)} vs ${esc(op1)} &amp; ${esc(op2)}</h3>${odds ? `<span class="gp-odds">Going by season ratings: <b>${Math.round(odds.win * 100)}%</b> to win, about ${odds.pts >= 0 ? "+" : "−"}${Math.abs(Math.round(odds.pts))} points</span>` : ""}</div>
-    ${planBrief()}<div class="gp"><div class="gp-main">${addWhy(calls)}${addWhy(sp) || `<div class="gp-card"><p class="scout-note">There aren't enough tracked matches of these opponents to say what to score where. The rules below still apply.</p></div>`}${tp}${planBlock(me, partner, op)}</div>
+    ${planBrief()}<div class="gp"><div class="gp-main">${addWhy(calls)}${addWhy(sp) || `<div class="gp-card"><p class="scout-note">There aren't enough tracked matches of these opponents to say what to score where. The rules below still apply.</p></div>`}${tp ? `<div class="gp-card tp-card">${foldWhy(tp)}</div>` : ""}${planBlock(me, partner, op)}</div>
     <div class="gp-side">${speedCard(me, partner, op)}<h4 class="disp" style="font-size:26px;margin:6px 0 0">Who you're up against</h4>${op.map((n) => planCard(n, "op")).join("")}
       <h4 class="disp" style="font-size:26px;margin:6px 0 0">Your partner</h4>${planCard(partner, "partner")}<div class="like-slot">${likeCard(me)}</div></div></div>
     ${planRules()}
