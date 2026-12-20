@@ -995,7 +995,8 @@ function fightTips(S) {
   if (b) out.push(`Its busiest Goal is ${b.goal}. Take its ${b.yours} Toggle as you look at the field (its own ${b.theirs} one) and its yellows there are yours.`);
   const a = F.auton || {};
   if ((a.neutral || 0) + (a.wrong || 0) >= 2 && (a.neutral || 0) + (a.wrong || 0) >= (a.set || 0)) out.push("Often leaves its own Toggles unset in autonomous.");
-  return out;
+  // tips from one or two tracked matches: say how little they rest on, the same as the watch-for lines
+  return n < 3 ? out.map((x) => `${x} (From ${n === 1 ? "its one tracked match" : "just 2 tracked matches"}.)`) : out;
 }
 /* the field from this team's side: its own Toggles bottom and left, the other alliance's top and right */
 function fightField(F) {

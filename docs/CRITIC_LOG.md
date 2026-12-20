@@ -263,3 +263,6 @@ camera can tell" or give counts).
     background (pages that need them wait and say so instead of drawing gaps), live-site checks after deploys, role
     names explained, and text sweeps over 50 pages for broken grammar or empty values. Next: phone sweep of Event
     prep and pick list text; look for any place a team with little data gets a confident line.
+81. Skeptic on Game plan opponent tips: a team tracked in one match got "Comes for your Toggles: 2.0 trips a match",
+    stated as a habit. Tips from one or two tracked matches now end with "(From its one tracked match.)" or "(From
+    just 2 tracked matches.)", matching the watch-for lines.
