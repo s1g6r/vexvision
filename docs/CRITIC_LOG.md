@@ -196,3 +196,5 @@ checking claims for small samples.
 57. Rookie driver reading the plan card: "their right Toggle (over their left quadrant)" reads like a contradiction.
     Now "their right Toggle as you see it (it decides their own left quadrant)". The home page's scouting report tile
     also mentions how its losses went.
+58. Event prep, match by match: opponent cards now carry the same "how its losses went" line as the Game plan when a
+    pattern holds (3+ losses).

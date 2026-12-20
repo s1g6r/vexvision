@@ -31,10 +31,11 @@ const PLAN_NOTE = `<p class="opt-note">On every field picture your side is at th
 const planNoCaption = (me, partner, op) => V.planBlock(me, partner, op).replace(/<p class="role">Your side is bottom left\.[^<]*<\/p>/, "");
 
 /* a team card said once: the auton is described in one line, so the "watch for" list skips the auton */
-function cardOnce(n, side, ev, me, extra = "") {
+function cardOnce(n, side, ev, me, extra = "", op = false) {
   const t = ev.teams.find((x) => x.n === n) || {}, R = REP[n];
   const A = R?.sections?.auton, route = A?.routes?.[0];
   const W = R ? V.watchouts(R).filter((x) => !/^Auton/.test(x)) : [];
+  if (op && R) { const lt = V.lossTip(n); if (lt) W.push(lt); }
   return `<div class="tc ${side}" id="tm-${esc(n)}"><div class="n"><a href="#team-${esc(n)}">${esc(n)}</a><small>${esc(t.name || "")}</small></div>
     <div class="role">${esc(recLine(t))}${t.skills ? ` · skills ${t.skills}` : ""}</div>
     ${extra}
@@ -79,7 +80,7 @@ function pcPanel() {
   const { ev, me, mine, i } = pcState, m = mine[i], v = V.matchView(m, me);
   return `<div class="pm pm-c"><div class="pm-head"><b>${esc(m.m)}</b><span>${v.red ? "Red" : "Blue"} alliance${v.win != null ? ` · ${Math.round(v.win * 100)}% to win going in` : ""}</span>${v.done ? `<span class="res">${v.res} ${v.my}–${v.th}</span>` : ""}</div>
     ${V.matchBrief(me, v.partner[0], v.op)}${planNoCaption(me, v.partner[0], v.op)}${(() => { const tp = V.togglePlan(me, v.partner[0], v.op); return tp ? `<div class="gp-card tp-card">${V.foldWhy(tp)}</div>` : ""; })()}
-    <div class="pm-grid">${v.partner.map((p) => cardOnce(p, v.side, ev, me, clashLine(V.autonClash(me, p, true)))).join("")}${v.op.map((o) => cardOnce(o, v.oside, ev, me, clashLine(V.autonClash(me, o, false)))).join("")}</div>
+    <div class="pm-grid">${v.partner.map((p) => cardOnce(p, v.side, ev, me, clashLine(V.autonClash(me, p, true)))).join("")}${v.op.map((o) => cardOnce(o, v.oside, ev, me, clashLine(V.autonClash(me, o, false)), true)).join("")}</div>
     <div class="pc-step">${i > 0 ? `<button type="button" class="btn ghost" data-pc="${i - 1}">Back to ${esc(shortM(mine[i - 1].m))}</button>` : "<span></span>"}${i < mine.length - 1 ? `<button type="button" class="btn ghost" data-pc="${i + 1}">On to ${esc(shortM(mine[i + 1].m))}</button>` : ""}</div></div>`;
 }
 const clashLine = (c) => c ? `<div class="who-c">${esc(c)}</div>` : "";
