@@ -850,7 +850,8 @@ function pickTable(ev, me, key) {
   const eid0 = evId(ev), full = PICK_ALL.has(eid0) || all.length <= 16;
   const list = full ? all : all.filter((t, i) => i < 12 || t.n === me);
   let rank = 0;
-  return `${draftLine(D, me, ev)}<table class="pick"><thead><tr><th class="n">#</th><th>Team</th><th class="n">Rating</th><th class="n">${SN ? "Season record" : "Record"}</th><th class="n" ${SN ? 'title="Average alliance score over the events it has played this season"' : ""}>Points</th><th class="n">${SN ? "Best skills" : "Skills"}</th>${D && D.cap >= 0.3 ? '<th class="n" title="Chance it is still available when you choose, from the rankings">Still there</th>' : ""}${MS ? '<th class="n">Mix</th>' : ""}<th class="n" title="How often its alliance won the autonomous bonus (official results)">Auton</th><th class="n" title="Pin points a match on video, scaled across streams">Pins</th><th class="n" title="Trips to the other alliance's Toggles a match">Trips</th><th>How it plays</th>${me && REP[me] ? "<th>With you</th>" : ""}<th><span class="sr">Picked</span></th></tr></thead><tbody>
+  const cmp = st.size >= 2 ? `<p class="cmp-link"><a href="#compare-${[...st].slice(0, 4).map(encodeURIComponent).join("-")}${me ? `~${encodeURIComponent(me)}` : ""}">Compare your shortlist side by side</a></p>` : "";
+  return `${draftLine(D, me, ev)}${cmp}<table class="pick"><thead><tr><th class="n">#</th><th>Team</th><th class="n">Rating</th><th class="n">${SN ? "Season record" : "Record"}</th><th class="n" ${SN ? 'title="Average alliance score over the events it has played this season"' : ""}>Points</th><th class="n">${SN ? "Best skills" : "Skills"}</th>${D && D.cap >= 0.3 ? '<th class="n" title="Chance it is still available when you choose, from the rankings">Still there</th>' : ""}${MS ? '<th class="n">Mix</th>' : ""}<th class="n" title="How often its alliance won the autonomous bonus (official results)">Auton</th><th class="n" title="Pin points a match on video, scaled across streams">Pins</th><th class="n" title="Trips to the other alliance's Toggles a match">Trips</th><th>How it plays</th>${me && REP[me] ? "<th>With you</th>" : ""}<th><span class="sr">Picked</span></th></tr></thead><tbody>
     ${list.map((t) => { const f = pickFit(me, t.n), gone = tk.has(t.n), rn = rowNums(ev, t); return `<tr data-pick-n="${esc(t.n)}" class="${t.n === me ? "me" : ""}${gone ? " taken" : ""}${st.has(t.n) && !gone ? " starred" : ""}"><td class="n">${gone ? "–" : ++rank}</td><td><b><a href="#team-${esc(t.n)}">${esc(t.n)}</a></b><small style="display:block;color:var(--mute)">${esc(t.name || "")}</small>${NOTES[t.n] ? `<small class="pt-note" title="${esc(NOTES[t.n])}">${esc(NOTES[t.n].length > 60 ? NOTES[t.n].slice(0, 57) + "…" : NOTES[t.n])}</small>` : ""}</td><td class="n">${t.rating != null ? Math.round(t.rating) : "–"}</td><td class="n">${esc(rn.record || "–")}</td><td class="n">${rn.avg != null ? Math.round(rn.avg) : "–"}</td><td class="n">${rn.skills || "–"}</td>${D && D.cap >= 0.3 ? `<td class="n">${t.n === me || gone || D.there.get(t.n) == null ? "–" : D.there.get(t.n) < 0.03 ? `<span class="still gone">Gone</span>` : `<span class="still" style="--v:${D.there.get(t.n).toFixed(2)}">${pct(D.there.get(t.n))}</span>`}</td>` : ""}${MS ? `<td class="n">${MS[t.n].score >= 0 ? Math.round(MS[t.n].score * 100) + (MS[t.n].part ? "<small>*</small>" : "") : "–"}</td>` : ""}
       <td class="n">${autonShare(t.n) ? pct(autonShare(t.n).share) : "–"}</td><td class="n">${REP[t.n]?.sections?.scored ? Math.round(REP[t.n].sections.scored.pts) : "–"}</td><td class="n">${togTrips(t.n) != null ? togTrips(t.n).toFixed(1) : "–"}</td>
       <td>${REP[t.n] ? `<div class="tags">${(REP[t.n].tags.length ? REP[t.n].tags : ["Scouted"]).slice(0, 1).map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : `<span class="role" style="color:var(--mute);font-size:13px">Not on video yet</span>`}</td>${me && REP[me] ? `<td>${f ? `<span class="fit ${f.ok ? "ok" : "no"}">${f.text}</span>` : `<span class="role" style="color:var(--mute);font-size:13px">–</span>`}${(() => { const pr = partnerRec(me).get(t.n); return pr ? `<small class="pt-rec">Partners before: ${pr[0]}–${pr[1]}</small>` : ""; })()}</td>` : ""}<td>${t.n === me ? "" : `<span class="pk-btns"><button type="button" class="star" data-n="${esc(t.n)}" aria-pressed="${st.has(t.n)}">${st.has(t.n) ? "On your list" : "Shortlist"}</button><button type="button" class="take" data-n="${esc(t.n)}" aria-pressed="${gone}">${gone ? "Picked" : "Mark picked"}</button></span>`}</td></tr>`; }).join("")}
@@ -1491,6 +1492,34 @@ function callSheet(me, partner, op) {
       <li>The score. Behind by less than the yellow in one of their quadrants: that Toggle is your way back.</li>
     </ol></div></div>`;
 }
+/* ---------- Compare: two to four teams side by side, for a pick decision (#compare-A-B[-C-D]) ---------- */
+function compareTeams(ids, me) {
+  const out = $("#result"); if (!out) return;
+  ids = [...new Set(ids.filter(Boolean))].slice(0, 4);
+  if (ids.length < 2) { out.innerHTML = `<p class="scout-note">Pick at least two teams to compare.</p>`; return; }
+  const cell = (n, f) => { try { const v = f(n); return v == null || v === "" ? "–" : v; } catch { return "–"; } };
+  const S = (n) => REP[n]?.sections || {};
+  const own = (n) => { const o = S(n).fight?.own_end || {}, k = (o.ours || 0) + (o.theirs || 0) + (o.neutral || 0); return k ? `${o.ours || 0} of ${k}` : null; };
+  const rows = [
+    ["Season rating", (n) => OFF.teams?.[n]?.season?.rating != null ? Math.round(OFF.teams[n].season.rating) : null],
+    ["Season record", (n) => OFF.teams?.[n]?.season?.record],
+    ["Best skills", (n) => OFF.teams?.[n]?.season?.skills],
+    ["Matches on video", (n) => REP[n]?.n ?? 0],
+    ["Auton with " + me, (n) => n === me ? "–" : pickFit(me, n)?.text],
+    ["Most-run auton", (n) => { const r = S(n).auton?.routes?.[0]; return r ? `${r.text} (${r.count} of ${S(n).auton.seen})` : null; }],
+    ["Pin points a match, on video", (n) => S(n).scored ? Math.round(S(n).scored.pts) : null],
+    ["Trips to the other side's Toggles", (n) => togTrips(n)?.toFixed(1)],
+    ["Kept its own Toggles at the buzzer", own],
+    ["Partnered with " + me, (n) => { const r = partnerRec(me).get(n); return r ? `${r[0]}–${r[1]}` : null; }],
+    [me + " against it", (n) => { const r = vsRec(me).get(n); return r ? `${r[0]}–${r[1]}` : null; }],
+    ["How its losses went", (n) => { const L = lossesBlock(n); if (!L) return null; return `${L.tally.lost} of ${L.tally.read} losses ended with a Toggle of its own in the other colour`; }],
+    ["Your note", (n) => NOTES[n] ? esc(NOTES[n]) : null],
+  ];
+  out.innerHTML = `<h3 class="tname disp" style="font-size:clamp(44px,7vw,84px)">${ids.map(esc).join(" · ")}</h3>
+    <p class="scout-note">Side by side for a pick. Video numbers come from the matches on video (counts shown); records are official results.</p>
+    <div class="tcmp-wrap"><table class="tcmp"><thead><tr><th></th>${ids.map((n) => `<th><a href="#team-${esc(n)}">${esc(n)}</a><small>${esc(OFF.teams?.[n]?.name || "")}</small></th>`).join("")}</tr></thead>
+    <tbody>${rows.map(([k, f]) => `<tr><th>${esc(k)}</th>${ids.map((n) => `<td>${typeof cell(n, f) === "string" && /<|&/.test(String(cell(n, f))) ? cell(n, f) : esc(String(cell(n, f)))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
 /* ---------- Played before: every official match where you met these opponents, newest first ---------- */
 function metBefore(me, partner, op, skip = null) {
   const opp = new Set(op.filter(Boolean)), rows = [];
@@ -1729,7 +1758,7 @@ function planWith(o) {
   try { const me = localStorage.getItem("vv-me") || "2360A"; if (planIn("me") && !planIn("me").value) { planIn("me").value = me; planPicker(me); } } catch {}
 }
 /* which page of the site a link belongs to */
-const viewOf = (h) => /^(plan)(-|$)/.test(h) ? "plan" : /^(event-|prep$)/.test(h) ? "prep" : /^(team-|report-|teams$|result$)/.test(h) ? "teams" : h === "read" ? "read" : "home";
+const viewOf = (h) => /^(plan)(-|$)/.test(h) ? "plan" : /^(event-|prep$)/.test(h) ? "prep" : /^(team-|report-|compare-|teams$|result$)/.test(h) ? "teams" : h === "read" ? "read" : "home";
 function markHeading(v = document.body.dataset.view) {
   document.querySelectorAll("[data-h1]").forEach((h) => { h.removeAttribute("aria-level"); h.removeAttribute("role"); h.removeAttribute("data-h1"); });
   if (v === "home") return;
@@ -1768,6 +1797,7 @@ function pageTitle(h) {
   if (h.startsWith("plan-")) { const [a, b2, c, d] = h.slice(5).toUpperCase().split("-"); return d ? `${a} & ${b2} vs ${c} & ${d} · Game plan · ${base}` : `Game plan · ${base}`; }
   if (h.startsWith("event-")) { const [, eid, ...r] = h.split("-"); const ev = OFF.events[eid]; return ev ? `${ev.short.replace(/ \(Fall 2026\)$/, "")}${r.join("-") ? ` for ${r.join("-").toUpperCase()}` : ""} · Event prep · ${base}` : `Event prep · ${base}`; }
   if (/^(team|report)-./.test(h)) return `${h.replace(/^(team|report)-/, "").toUpperCase()} · ${base}`;
+  if (h.startsWith("compare-")) return `${h.slice(8).toUpperCase().split("~")[0].split("-").join(" vs ")} · Compare · ${base}`;
   if (h.startsWith("watch=")) return `Replay · ${base}`;
   return { teams: `Teams · ${base}`, plan: `Game plan · ${base}`, prep: `Event prep · ${base}`, read: `Read a frame · ${base}` }[h] || "vexvision: VEX Override scouting from the stream";
 }
@@ -1776,7 +1806,7 @@ function route() {
   rememberPlace(h); document.title = pageTitle(h);
   setView(viewOf(h));
   // team, event and plan pages read team_stats.json: until it lands, say so rather than draw a page with gaps
-  if (!window.__tsReady && (/^(team-.|report-.|event-|plan-)/.test(h) || h === "teams")) {
+  if (!window.__tsReady && (/^(team-.|report-.|event-|plan-|compare-)/.test(h) || h === "teams")) {
     tsWaiting = true;
     const out = h.startsWith("event-") ? $("#prep-out") : h.startsWith("plan-") ? document.getElementById("plan-out") : $("#result");
     if (out) out.innerHTML = `<p class="scout-note">Loading the scouting data…</p>`;
@@ -1786,6 +1816,7 @@ function route() {
   if (h.startsWith("watch=")) { const w = watchOf(h); if (w) { setTimeout(toStage, 300); if (rpReady) loadReplay(w.id, false, w.t); return; } }
   if (h.startsWith("plan-")) { const [a, b, c, d] = h.slice(5).toUpperCase().split("-"); showPlan(a, b, c, d); land(document.getElementById("plan")); return; }
   if (h.startsWith("event-")) { const [, eid, ...rest] = h.split("-"); showEvent(eid, rest.join("-").toUpperCase() || null); land($("#prep")); return; }
+  if (h.startsWith("compare-")) { const [list, forT] = h.slice(8).toUpperCase().split("~"); const me = forT || (() => { try { return localStorage.getItem("vv-me") || "2360A"; } catch { return "2360A"; } })(); compareTeams(list.split("-"), me); land($("#result")); return; }
   if (h.startsWith("report-") && h.length > 7) { const id = h.slice(7).toUpperCase(); q.value = id; showReport(id); land($("#result")); return; }
   if (h.startsWith("team-") && h.length > 5) { const id = h.slice(5).toUpperCase(); q.value = id; sugg.classList.remove("open"); showTeam(id); land($("#result")); return; }
   if (h === "teams" || h === "team-" || h === "report-") { q.value = ""; teamsHome(); }
