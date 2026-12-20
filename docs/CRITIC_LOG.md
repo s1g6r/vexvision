@@ -41,3 +41,5 @@ Each round: task → worst problem found → fix → site check → commit → d
 7. Rookie, Event prep before an event: honest and clear (3 of 32 teams scouted, says why, lists the rest). No change.
 8. Skeptic, replay headline. "At the buzzer, as far as the camera can tell: Blue won 100–52" credited the official
    score to the camera. Now: "Blue won 100–52 (official result). At the buzzer, as far as the camera can tell: ...".
+9. Visual pass (design skill checklist), replay picker. Observed: each match card had a 64 px thumbnail floating over a
+   block of text, reading as broken images. Thumbnails now fill the card at 16:9 with rounded corners.
