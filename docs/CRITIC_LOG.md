@@ -68,3 +68,6 @@ an empty clock pill.
     to show there's more. The forecast line no longer mentions a "column" phones don't have.
 17. Rookie, Event prep for Cornfield Clash Winter (2360A's next event): solid; 2360A is top-rated there. A team with
     no skills runs showed "0" as its best skills score; now "–".
+18. Skeptic, data use: the event-day refresh fired for any "live" event, and the IPSD League has been "live" since
+    October, so Event prep would re-download results every 4 minutes for months. Now only for the event on screen,
+    within two days of its date.
