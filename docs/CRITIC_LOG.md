@@ -299,3 +299,6 @@ tips. Print checks keep the one-page plan on one page.
 93. Home page Pick list tile mentions the shortlist.
 94. Hero button "Watch it read a match" (unclear what "it" is) is now "Watch a match rebuilt" and goes to the full replay rather than the one-frame reader.
 95. Coach reviewing a replay on a laptop: Space now plays or pauses and the arrow keys step 5 seconds, while the replay is on screen and you're not typing.
+96. Skeptic on "How its losses went": "4 losses on video" hid that 2360A has 7 official losses, so the section is a
+    sample. The heading now reads "4 losses on video of 7 official". The replay Play button's tooltip names the
+    keyboard keys.

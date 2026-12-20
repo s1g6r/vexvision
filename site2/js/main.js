@@ -1835,7 +1835,9 @@ function lossesBlock(id) {
   if (tally.lost) parts.push(`ended with one of its own Toggles in the other colour in ${tally.lost}`);
   if (tally.mid) parts.push(`lost the Midfield count in ${tally.mid}`);
   if (tally.unset) parts.push(`left a Toggle unset in ${tally.unset}`);
-  const sub = `${n} loss${n === 1 ? "" : "es"} on video`;
+  let offL = 0; for (const e of Object.values(OFF.events || {})) for (const m of e.matches || []) { if (m.rs == null || (!m.rs && !m.bs)) continue;
+    const sd = m.r.includes(id) ? "r" : m.b.includes(id) ? "b" : null; if (sd && (sd === "r" ? m.rs < m.bs : m.bs < m.rs)) offL++; }
+  const sub = `${n} loss${n === 1 ? "" : "es"} on video${offL > n ? ` of ${offL} official` : ""}`;
   const lead = parts.length ? `<p class="sp-lead">Of ${id}'s ${n} loss${n === 1 ? "" : "es"} on video, it ${parts.join(", ")}${tally.read < n ? ` (the camera read Toggles in ${tally.read})` : ""}.${wins.read >= 3 ? ` In its wins that happened ${wins.lost} of ${wins.read} times${n >= 3 && tally.read >= 3 && tally.lost / tally.read >= wins.lost / wins.read + 0.25 ? `, so losing a Toggle goes with its losses far more than its wins: make it defend them` : ""}.` : ""}${n < 3 ? " Only a few losses, so read these one by one." : ""}${(() => { const B = buzzLeague(); return B.loss != null ? ` Across every replay, losing alliances ended with a Toggle of their own in the other colour ${pct(B.loss)} of the time and winners ${pct(B.win)}.` : ""; })()}</p>` : `<p class="sp-lead">${n} loss${n === 1 ? "" : "es"} on video, and nothing the camera read at the buzzer (Toggles, Midfield) went against it, so they came down to scoring.</p>`;
   const html = `${lead}<ul class="loss-list">${rows.map((r) => `<li><b>${esc(r.x.match)}</b> <span class="mute">${esc(r.ev.replace(/ Signature$/, ""))}</span> · lost ${r.my}–${r.th}<br>${r.bits.length ? esc(r.bits.join("; ").replace(/^./, (c) => c.toUpperCase())) + "." : "Nothing read at the buzzer went against it."} ${watchBtn(r.x, r.steal != null ? Math.max(0, r.steal - 6) : null, r.steal != null ? "Watch the steal" : "Watch")}</li>`).join("")}</ul>`;
   return { sub, html, n, tally, wins };
