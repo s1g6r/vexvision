@@ -1734,7 +1734,12 @@ function route() {
 }
 addEventListener("hashchange", () => { route(); setTimeout(markHeading, 0); }); route(); setTimeout(markHeading, 0);
 // TS_READY: fill TS in place (other modules hold the same object), then redraw a page that uses it, keeping the scroll
-Promise.all([P_TS, P_REP]).then(([d, r]) => { Object.assign(TS, d || {}); Object.assign(REP, r || {}); window.__tsReady = true; PREC.clear(); VREC.clear();
+Promise.all([P_TS, P_REP]).then(([d, r]) => {
+  if (!r || !Object.keys(r).length) {   // no reports at all (offline on a first visit): say so instead of drawing every team as unscouted
+    for (const el of [$("#result"), $("#prep-out"), document.getElementById("plan-out")]) if (el && /Loading the scouting/.test(el.textContent)) el.innerHTML = `<p class="scout-note">Couldn't load the scouting data. Check the connection and reload the page.</p>`;
+    return;
+  }
+  Object.assign(TS, d || {}); Object.assign(REP, r || {}); window.__tsReady = true; PREC.clear(); VREC.clear();
   { const dl = document.getElementById("plan-teams"); if (dl) dl.innerHTML = [...new Set([...Object.keys(OFF.teams || {}), ...Object.keys(REP)])].sort().map((n) => `<option value="${esc(n)}">`).join(""); }
   if (tsWaiting) { tsWaiting = false; route(); setTimeout(markHeading, 0); }
   // the Event prep page drawn at load for your next event: draw it again now that the data is all here
