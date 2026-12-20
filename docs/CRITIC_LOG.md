@@ -85,3 +85,6 @@ an empty clock pill.
     heading off the front page, an empty table header. Fixed: visually-hidden labels, a <main> around the pages
     (view CSS follows it), the section title or team name marked as the page heading, "Team" in the speed table
     header. Left: heading-order notes (h3 under the page title), moderate.
+25. Keyboard: focus outlines already present. No change.
+26. Phone on slow wifi, load size: live site ready in 4.0 s. reports.json carried seven per-match working fields the
+    site never reads; dropped (5.3 → 4.6 MB raw, about 730 KB gzipped), also in scout_report.py.

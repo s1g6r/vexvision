@@ -661,7 +661,8 @@ def main():
     # per-match Goal visit lists are only used to build the sections above; the site never reads them (1.3 MB)
     for r in out.values():
         for m in (r.get("matches") or []) if isinstance(r, dict) else []:
-            m.pop("visits", None)
+            for k in ("visits", "tog_state", "goal_first", "flips", "steals", "driver_s", "near_opp", "elim"):
+                m.pop(k, None)   # per-match working fields the site never reads
     json.dump(out, open(a.out, "w"), separators=(",", ":"))
     print(len(out), "teams with a report")
 
