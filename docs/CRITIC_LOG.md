@@ -378,3 +378,4 @@ tips. Print checks keep the one-page plan on one page.
 146. Teams to know cards say "On your shortlist" for teams you've shortlisted for that event.
 147. The user's worry, again: people may miss features. The home page now has "At an event, in order" under the four tiles: the night before (Event prep, shortlist), before each match (next match's plan, send to partner), in the stands (notes, watch thin-video teams), alliance selection (pick list). Home only.
 148. Design scanner after the night's changes: one new finding was mine (the phone broadcast corner animated its width, a layout animation); removed. Down to 5, all older choices (side accent on opponent cards, top accent on pick cards, Geist, the empty upload image until a file is dropped, the ticker).
+149. Home spacing: the new "At an event" steps ran into the replay section's top line; added room below them.
