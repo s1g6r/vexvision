@@ -112,3 +112,7 @@ the Mac), team_stats.json still loads up front (2.8 MB raw).
     progress-bar style (".bar") also matched the frame's control bar. Scoped the progress bar style to its own
     element; the switch is whole again, with a site check guard. Also the top menu stayed see-through on every page
     but the home page, so text scrolled under it; it's solid now.
+34. Strategist on a team page, laptop: all seven sections start closed, which keeps the page short but makes it easy
+    to never open the Toggle fight or the robot section (the user's worry about people missing things). Added an
+    "Open every section" button under the summary that flips to "Close every section", and stays right if sections
+    are opened one by one.

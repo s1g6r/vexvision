@@ -198,6 +198,7 @@ function foldTeam(id, open) {
   const A = P?.A;
   $("#result").innerHTML = `<div class="tf">${teamHead(id)}
     <div class="scout tf-sum">${scoutSummary(id) || `<p class="scout-note">No scouting for ${esc(id)} yet.</p>`}</div>
+    <div class="tf-all"><button type="button" class="chipbtn" data-fold-all>${open ? "Close every section" : "Open every section"}</button></div>
     ${o ? fold("Official results", off, V.officialBlock(id), open) : ""}
     ${A ? fold("Autonomous", A.seen === 1 ? "Seen once" : `Route ${A.routes[0].label} in ${A.routes[0].count} of ${A.seen} matches`, P.auton, open) : ""}
     ${P ? fold("Which Goals and what it carries", top && P.ktot > 1 ? `Most often ${KN[top[0]]}` : "", P.goals, open) : ""}
@@ -208,6 +209,17 @@ function foldTeam(id, open) {
     ${V.noteBox(id)}</div>`;
 }
 reg("team", "c", { team: (id) => foldTeam(id, false), report: (id) => foldTeam(id, true) });
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-fold-all]"); if (!b) return;
+  const all = [...document.querySelectorAll("#result .tf > details.fold")], open = !all.every((d) => d.open);
+  all.forEach((d) => (d.open = open));
+  b.textContent = open ? "Close every section" : "Open every section";
+});
+document.addEventListener("toggle", (e) => {
+  if (!e.target.matches?.("#result .tf > details.fold")) return;
+  const b = document.querySelector("[data-fold-all]"); if (!b) return;
+  b.textContent = [...document.querySelectorAll("#result .tf > details.fold")].every((d) => d.open) ? "Close every section" : "Open every section";
+}, true);
 
 /* ---------- Replay picker B: find a match by team or event instead of a strip of 900 ---------- */
 reg("rp", "b", (el, list, load, first) => {
@@ -332,6 +344,7 @@ css.textContent = `
 .tb-tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .tb-panel > .rep-sec:first-child{margin-top:12px}
 .tf-sum{margin:18px 0 8px}
+.tf-all{display:flex;justify-content:flex-end;margin:4px 0 -2px}
 .fold{margin-top:12px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
 .fold > summary{list-style:none;cursor:pointer;padding:16px 18px;display:grid;gap:2px}
 .fold > summary::-webkit-details-marker{display:none}
