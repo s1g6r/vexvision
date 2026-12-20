@@ -1509,7 +1509,7 @@ function compareTeams(ids, me) {
     ["Most-run auton", (n) => { const r = S(n).auton?.routes?.[0]; return r ? `${r.text} (${r.count} of ${S(n).auton.seen})` : null; }],
     ["Pin points a match, on video", (n) => S(n).scored ? Math.round(S(n).scored.pts) : null],
     ["Trips to the other side's Toggles", (n) => togTrips(n)?.toFixed(1)],
-    ["Kept its own Toggles at the buzzer", own],
+    ["Kept its own Toggles at the buzzer (of the times read)", own],
     ["Partnered with " + me, (n) => { const r = partnerRec(me).get(n); return r ? `${r[0]}–${r[1]}` : null; }],
     [me + " against it", (n) => { const r = vsRec(me).get(n); return r ? `${r[0]}–${r[1]}` : null; }],
     ["How its losses went", (n) => { const L = lossesBlock(n); if (!L) return null; return L.tally.read ? `${L.tally.lost} of the ${L.tally.read} losses with Toggles read ended with one of its own in the other colour` : `${L.n} loss${L.n === 1 ? "" : "es"} on video, Toggles not read`; }],
