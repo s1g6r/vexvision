@@ -1239,7 +1239,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-replay]"); if (!b) return;
   if (document.body.dataset.view !== "home" && location.hash !== "#replay") history.pushState(null, "", "#replay");   // Back returns to where you were
   setView("home");
-  document.getElementById("replay").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+  toStage();
   loadReplay(b.dataset.replay, true, b.dataset.t != null ? +b.dataset.t : null);
 });
 // phones: the broadcast corner is small; tap it to see it bigger, tap again to shrink it
@@ -1730,7 +1730,7 @@ function route() {
     return;
   }
   document.body.dataset.print = h.startsWith("event-") ? "prep" : h.startsWith("team-") || h.startsWith("report-") ? "teams" : h.startsWith("plan-") ? "plan" : "";
-  if (h.startsWith("watch=")) { const w = watchOf(h); if (w) { setTimeout(() => { const st = rpRoot.querySelector(".rp-stage") || rpRoot; scrollTo({ top: st.getBoundingClientRect().top + scrollY - document.getElementById("nav").getBoundingClientRect().bottom - (innerWidth <= 640 ? 50 : 12), behavior: "instant" }); }, 300); if (rpReady) loadReplay(w.id, false, w.t); return; } }
+  if (h.startsWith("watch=")) { const w = watchOf(h); if (w) { setTimeout(toStage, 300); if (rpReady) loadReplay(w.id, false, w.t); return; } }
   if (h.startsWith("plan-")) { const [a, b, c, d] = h.slice(5).toUpperCase().split("-"); showPlan(a, b, c, d); land(document.getElementById("plan")); return; }
   if (h.startsWith("event-")) { const [, eid, ...rest] = h.split("-"); showEvent(eid, rest.join("-").toUpperCase() || null); land($("#prep")); return; }
   if (h.startsWith("report-") && h.length > 7) { const id = h.slice(7).toUpperCase(); q.value = id; showReport(id); land($("#result")); return; }
@@ -1893,6 +1893,9 @@ function fixLink(R) {
 }
 let current = null;
 var curReplay = null, rpReady = false;
+// bring the replay field itself into view, just under the menu (not the section's heading and picker above it)
+function toStage() { const st = rpRoot.querySelector(".rp-stage") || rpRoot;
+  scrollTo({ top: st.getBoundingClientRect().top + scrollY - document.getElementById("nav").getBoundingClientRect().bottom - (innerWidth <= 640 ? 50 : 12), behavior: "instant" }); }
 function watchOf(h) { if (!h.startsWith("watch=")) return null; const p = new URLSearchParams(h), id = p.get("watch"), t = p.get("t");
   return id && IDX.some((x) => x.id === id) ? { id, t: t != null && isFinite(+t) ? +t : null } : null; }
 // a link that opens this replay at this second: #watch=<id>&t=<replay seconds>

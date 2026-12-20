@@ -333,3 +333,4 @@ tips. Print checks keep the one-page plan on one page.
 111. Phone user on mobile data: the frame reader's own-screenshot mode downloads about 25 MB (two models plus the runtime, compressed); the phone teaser now says so before you tap.
 112. iPhone engine check: installed WebKit and loaded home, a team page, Event prep, Game plan and Teams at phone size. All draw, no script errors.
 113. Phone opening a shared replay link: the clock and view switch landed under the two-row phone menu. The jump now allows for the menu's real height.
+114. Every Watch button (team pages, Event prep, losses, played-before) scrolled to the replay section's heading, leaving the field below the match picker on phones. They now bring the field itself into view, like shared links.
