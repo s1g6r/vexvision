@@ -177,3 +177,6 @@ checking claims for small samples.
     so Back returns to the team (or Event prep, or Game plan) you came from.
 52. Phone user watching a replay: the broadcast corner took almost half the field's width and sat over robots near
     the bottom right. On phones it's now a third of the width; tap it to see it big, tap again to shrink.
+53. Coach printing a team page for the drive team: the sections start closed, so the printout was the summary and
+    seven closed headings. Printing now opens every section except the long match list (and puts them back after),
+    and leaves out the on-screen buttons.

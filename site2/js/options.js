@@ -212,6 +212,10 @@ function foldTeam(id, open) {
     ${V.noteBox(id)}</div>`;
 }
 reg("team", "c", { team: (id) => foldTeam(id, false), report: (id) => foldTeam(id, true) });
+// printing a team page prints what's in the sections, not seven closed headings
+let printOpened = [];
+addEventListener("beforeprint", () => { printOpened = [...document.querySelectorAll("#result .tf > details.fold:not([open])")].filter((d) => !/^Matches/.test(d.querySelector("summary b")?.textContent || "")); printOpened.forEach((d) => (d.open = true)); });
+addEventListener("afterprint", () => { printOpened.forEach((d) => (d.open = false)); printOpened = []; });
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-fold-all]"); if (!b) return;
   const all = [...document.querySelectorAll("#result .tf > details.fold")], open = !all.every((d) => d.open);
@@ -361,6 +365,7 @@ css.textContent = `
 .rp-res{font-size:12.5px;color:var(--mute)}.rp-res .r{color:var(--red);font-style:normal}.rp-res .b{color:var(--blue);font-style:normal}.rp-res.w{color:#5fd08a}.rp-res.l{color:#e58a8a}
 .loss-list{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:10px}.loss-list li{padding:10px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.5}.loss-list .watch{margin-left:6px}
 .tf-all{display:flex;justify-content:flex-end;margin:4px 0 -2px}
+@media print{.tf-all,.th-acts,.loss-list .watch{display:none}}
 .fold{margin-top:12px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
 .fold > summary{list-style:none;cursor:pointer;padding:16px 18px;display:grid;gap:2px}
 .fold > summary::-webkit-details-marker{display:none}
