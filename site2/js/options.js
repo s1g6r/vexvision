@@ -389,7 +389,7 @@ css.textContent = `
 .pc-queue{margin-left:10px;color:var(--gold);font-size:13.5px;font-weight:600}
 .tc-notes{margin-top:8px}.tc-notes > summary{cursor:pointer;font-size:13.5px;color:var(--gold);list-style:none}.tc-notes > summary::-webkit-details-marker{display:none}.tc-notes .notes{margin:8px 0 0}.tc-notes .notes label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tc-notes:not([open]) > summary::after{content:""}
-.pm-recap{margin:10px 0 4px;font-size:14.5px;line-height:1.55;color:var(--mute)}.pm-recap b{color:var(--ink);font-weight:600}.pm-recap .watch{margin-left:6px}
+.pm-recap{margin:10px 0 4px;font-size:14.5px;line-height:1.55;color:var(--mute)}.pm-recap b{color:var(--ink);font-weight:600}.pm-recap .watch{margin-left:6px}@media print{.pm-recap .watch{display:none}}
 .tf-all{display:flex;justify-content:flex-end;margin:4px 0 -2px}
 @media print{.tf-all,.th-acts,.loss-list .watch{display:none}}
 .fold{margin-top:12px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
