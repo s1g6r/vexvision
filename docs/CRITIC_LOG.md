@@ -212,3 +212,5 @@ first-screen clutter on phones. Next: a last pass on what a returning user sees 
     the match is on video. Left off the one-page print to keep it one page.
 62. Event prep, match by match: each match now shows "Other meetings" with these opponents (that match itself left
     out), the same list as the Game plan's "Played before".
+63. Coach on an opponent's team page: "have we played them?" meant going to Game plan. Team pages (other than your
+    own) now have an "Against 2360A" section with your record against them and each meeting, with replays.

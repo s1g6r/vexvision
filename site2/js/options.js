@@ -208,6 +208,8 @@ function foldTeam(id, open) {
     ${P ? fold("Driver control", S.defence?.other_side != null ? `${V.pct(S.defence.other_side)} of it on the other side` : "", P.driver, open) : ""}
     ${P?.fight ? fold("The Toggle fight", S.fight ? `${S.fight.trips.toFixed(1)} trips a match to the other alliance's Toggles` : "", P.fight, open) : ""}
     ${(() => { const L = V.lossesBlock(id); return L ? fold("How its losses went", L.sub, L.html, open) : ""; })()}
+    ${(() => { const me = myTeam(); if (id === me) return ""; const h = V.metBefore(me, null, [id]); if (!h) return "";
+      const lead = (h.match(/<p class="sp-lead">(.*?)<\/p>/) || [])[1] || ""; return fold(`Against ${esc(me)}`, lead.replace(/<[^>]+>/g, "").replace(/ in matches already played\.$/, ""), h.replace(/<h4>.*?<\/h4>/, "").replace('class="gp-card met"', 'class="met-in"'), open); })()}
     ${P ? fold("The robot", rk != null ? `Faster than ${V.pct(rk)} of robots we tracked` : "", P.robot, open) : ""}
     ${fold("Matches", `${cov.rows.length} on video, ${cov.named} used for scouting`, `${cov.html}${cov.rows.length ? V.matchList(id, cov.rows) : ""}${P ? usedList(P) : ""}`, false)}
     ${V.noteBox(id)}</div>`;
