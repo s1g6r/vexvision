@@ -40,11 +40,8 @@ const getJSON = (u, d) => fetch(u).then((r) => (r.ok ? r.json() : d)).catch(() =
 // all the data files start downloading together, before any of them is waited for
 const P_OFF = getJSON("data/official.json", null), P_TH = getJSON("data/thumbs.json", null), P_IDX = getJSON("data/replays/index.json", []),
   P_REP = getJSON("data/reports_lite.json", {}), P_STRAT = getJSON("data/strategy.json", {});
-// team_stats.json (347 KB compressed) is only read by team pages, so nothing else waits for it: it starts at once when
-// the site opens on a team page, otherwise after the reports have landed (see TS_READY below), so on a slow connection
-// it doesn't share the line with the files Event prep and Game plan need first
-let P_TS = null;
-const TEAMISH = (h) => /^(team-.|report-.)/.test(h);
+// team stats (heat maps, how many matches we follow a team in) are only read by team pages, for that one team:
+// data/ts/TEAM.json, fetched with the team's match file before its page draws (withMatches below)
 const [frames, videos] = await Promise.all([
   fetch("data/frames.json").then((r) => r.json()),
   fetch("data/videos.json").then((r) => r.json()).catch(() => []),
@@ -89,6 +86,15 @@ function loadMatches(teams, rep = REP) {
     .then((ms) => { RM[t] = Array.isArray(ms) ? ms : []; RM_MISS.delete(t); })
     .catch(() => { RM[t] = []; RM_MISS.add(t); RM_FAIL[t] = Date.now(); delete RM_P[t]; }))));
 }
+// one team's stats file: TS[t] once in; TS_TRIED marks teams already asked for (a team with no stats has no file)
+const TS_TRIED = {}, TS_P = {};
+function loadStats(teams) {
+  return Promise.all([...new Set(teams.filter((t) => t && !(t in TS_TRIED)))].map((t) => (TS_P[t] ||= fetch(`data/ts/${encodeURIComponent(t)}.json`)
+    .then((r) => (r.ok ? r.json() : r.status === 404 ? null : Promise.reject(new Error(r.status))))
+    .then((d) => { if (d) TS[t] = d; TS_TRIED[t] = true; })
+    .catch(() => { TS_TRIED[t] = Date.now(); delete TS_P[t]; RM_MISS.add(t); RM_FAIL[t] = Date.now(); }))));
+}
+const haveStats = (teams) => teams.every((t) => !t || (t in TS_TRIED && (TS_TRIED[t] === true || Date.now() - TS_TRIED[t] < 30e3)));
 const viewOf0 = (h) => (/^(plan(-|$)|event-|prep$|team-|report-|compare-|teams$|result$)/.test(h) ? "" : "3d");   // front page, replay, Read a frame
 const viewOfEarly = (h) => (/^(team-|report-|compare-|teams$|result$)/.test(h) ? "teams" : "");
 const haveMatches = (teams) => teams.every((t) => !t || !REP[t] || rmHave(t));
@@ -100,13 +106,13 @@ function matchesOf(t) {
 // Draw a page only once its teams' match files are in: true if they already are; otherwise shows "Loading" (if the
 // spot is empty), fetches them and calls redo() if that page is still the one wanted. A team whose file couldn't
 // load gets a note at the top of the page.
-function withMatches(teams, out, key, redo) {
+function withMatches(teams, out, key, redo, stats = []) {
   const note = () => { const miss = teams.filter((t) => RM_MISS.has(t)); if (out && miss.length) out.insertAdjacentHTML("afterbegin", `<p class="scout-note rm-miss">Match-by-match detail for ${miss.map(esc).join(", ")} didn't load (no connection?), so autons, routes and Toggle trips for ${miss.length === 1 ? "it" : "them"} are missing below.</p>`); };
   if (out) out.dataset.want = key;
-  if (haveMatches(teams)) { queueMicrotask(note); return true; }
+  if (haveMatches(teams) && haveStats(stats)) { queueMicrotask(note); return true; }
   if (out && !out.textContent.trim()) out.innerHTML = `<p class="scout-note">Loading the scouting data…</p>`;
   const h0 = location.hash;
-  loadMatches(teams).then(() => { if (location.hash === h0 && (!out || out.dataset.want === key)) redo(); });
+  Promise.all([loadMatches(teams), loadStats(stats)]).then(() => { if (location.hash === h0 && (!out || out.dataset.want === key)) redo(); });
   return false;
 }
 const STRAT = await P_STRAT;
@@ -1284,7 +1290,7 @@ function reportParts(id) {
 }
 const WHEN = ["Autonomous", "First 45 s of driver", "Next 30 s", "Last 30 s"];
 function showReport(id) {
-  if (!withMatches([id], $("#result"), `report ${id}`, () => showReport(id))) return;
+  if (!withMatches([id], $("#result"), `report ${id}`, () => showReport(id), [id])) return;
   addRecent(id);
   if (alt("team")?.report) return alt("team").report(id);
   const P = reportParts(id), out = $("#result");
@@ -1338,7 +1344,7 @@ function teamsHome() {
       <div class="th-grid"><div class="th-cols" aria-hidden="true"><span>Team</span><span>Rating</span><span>How it plays</span></div>${list.map(row).join("")}</div></div>` : "");
 }
 function showTeam(id) {
-  if (!withMatches([id], $("#result"), `team ${id}`, () => showTeam(id))) return;
+  if (!withMatches([id], $("#result"), `team ${id}`, () => showTeam(id), [id])) return;
   addRecent(id);
   if (alt("team")?.team) return alt("team").team(id);
   const t = T.get(id), out = $("#result");
@@ -1906,7 +1912,7 @@ function rememberPlace(h) {
 }
 { try { const L = JSON.parse(localStorage.getItem("vv-last") || "null"); const el = document.getElementById("h-resume");
   if (L && el) { el.innerHTML = `Pick up where you left off: <a href="#${esc(L.h)}">${esc(L.lab)}</a>`; el.hidden = false; } } catch {} }
-var tsWaiting = false, statsWaiting = false;
+var tsWaiting = false;
 // a title per page, so browser tabs, history and shared links say what they are
 function pageTitle(h) {
   const base = "vexvision";
@@ -1921,16 +1927,11 @@ function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   rememberPlace(h); document.title = pageTitle(h);
   setView(viewOf(h));
-  // team, event and plan pages read team_stats.json: until it lands, say so rather than draw a page with gaps
+  // team, event and plan pages read the scouting reports: until they land, say so rather than draw a page with gaps
   if (!window.__tsReady && (/^(team-.|report-.|event-|plan-|compare-)/.test(h) || h === "teams")) {
     tsWaiting = true;
     const out = h.startsWith("event-") ? $("#prep-out") : h.startsWith("plan-") ? document.getElementById("plan-out") : $("#result");
     if (out) out.innerHTML = `<p class="scout-note">Loading the scouting data…</p>`;
-    return;
-  }
-  if (!window.__statsReady && TEAMISH(h)) {   // team pages also read team_stats.json
-    statsWaiting = true; loadTS();
-    $("#result").innerHTML = `<p class="scout-note">Loading the scouting data…</p>`;
     return;
   }
   document.body.dataset.print = h.startsWith("event-") ? "prep" : h.startsWith("team-") || h.startsWith("report-") ? "teams" : h.startsWith("plan-") ? "plan" : "";
@@ -1952,15 +1953,6 @@ function route() {
 }
 addEventListener("hashchange", () => { route(); setTimeout(markHeading, 0); }); route(); setTimeout(markHeading, 0);
 // team stats: fill TS in place (other modules hold the same object), then redraw a team page that was waiting for it
-function loadTS() {
-  if (P_TS) return P_TS;
-  return (P_TS = getJSON("data/team_stats.json", {}).then((d) => {
-    Object.assign(TS, d || {}); window.__statsReady = true;
-    if (statsWaiting && window.__tsReady) { statsWaiting = false; route(); setTimeout(markHeading, 0); }
-    return d;
-  }));
-}
-if (TEAMISH(decodeURIComponent(location.hash.slice(1)))) loadTS();
 // TS_READY: fill TS in place (other modules hold the same object), then redraw a page that uses it, keeping the scroll
 P_REP.then((r) => {
   if (!r || !Object.keys(r).length) {   // no reports at all (offline on a first visit): say so instead of drawing every team as unscouted
@@ -1970,7 +1962,6 @@ P_REP.then((r) => {
   Object.assign(REP, r || {});
   for (const t of Object.keys(REP)) Object.defineProperty(REP[t], "matches", { get: () => matchesOf(t), configurable: true, enumerable: false });
   window.__tsReady = true; PREC.clear(); VREC.clear();   // __tsReady: the reports are in
-  setTimeout(loadTS, 1500);
   { const dl = document.getElementById("plan-teams"); if (dl) dl.innerHTML = [...new Set([...Object.keys(OFF.teams || {}), ...Object.keys(REP)])].sort().map((n) => `<option value="${esc(n)}">`).join(""); }
   if (tsWaiting) { tsWaiting = false; route(); setTimeout(markHeading, 0); }
   // the Event prep page drawn at load for your next event: draw it again now that the data is all here
@@ -2216,6 +2207,6 @@ watchSpr(document);
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   const reg = () => navigator.serviceWorker.register("sw.js").catch(() => {});
   if (navigator.serviceWorker.controller) reg();   // already installed: just check for an update
-  else P_REP.then(() => setTimeout(() => (P_TS || Promise.resolve()).then(() => setTimeout(reg, 1000)), 2500));
+  else P_REP.then(() => setTimeout(reg, 3500));
 }
 window.__ready = true; window.done = true;

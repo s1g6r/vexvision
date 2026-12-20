@@ -23,10 +23,10 @@
 /* Read a frame: at once. The front page: once its photo has loaded (the inline script after the photo), so the photo isn't sharing the line */
 if(decodeURIComponent(location.hash.slice(1))==="read")window.__pre3d();</script>
 <!-- the data files start with the page (main.js fetches the same URLs). On the front page the big hero photo is what
-     people see first, so the data goes at low priority there and the photo gets the line; team_stats.json is only read
-     by team pages, so it's preloaded only when the site opens on one -->
+     people see first, so the data goes at low priority there and the photo gets the line. A team page also preloads that
+     team's own two small files (its match detail and stats) -->
 <script>(function(){var h=decodeURIComponent(location.hash.slice(1)),front=!/^(plan(-|$)|event-|prep$|team-|report-|compare-|teams$|result$|read$)/.test(h),
-f=front?["data/frames.json"]:["data/frames.json","data/official.json","data/reports_lite.json","data/replays/index.json"];if(/^(team-.|report-.)/.test(h))f.push("data/team_stats.json");
+f=front?["data/frames.json"]:["data/frames.json","data/official.json","data/reports_lite.json","data/replays/index.json"];if(/^(team-.|report-.)/.test(h)){var t=encodeURIComponent(h.slice(h.indexOf("-")+1).toUpperCase());f.push("data/rm/"+t+".json","data/ts/"+t+".json")}
 f.forEach(function(u){var l=document.createElement("link");l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href=u;document.head.appendChild(l)})})()</script>
 <style>
 /* VOICE  a broadcast truck's replay desk: calm,exact,a little theatrical

@@ -29,9 +29,10 @@ def main():
         run("tools.export_replay", os.path.join(raw, i + ".json"), vid,
             "--out", rep, f"--id={i}", "--meta", json.dumps(meta), *([] if os.path.exists(vid) else ["--no-stills"]))
     run("tools.buzzer", rep)               # buzzer summaries for "How its losses went" (merge_index rewrote index.json)
-    run("tools.split_reports", os.path.dirname(rep.rstrip("/")))   # the site reads reports_lite.json + rm/<team>.json
     run("tools.team_stats", "--raw", raw, "--index", os.path.join(rep, "index.json"),
         "--out", os.path.join(os.path.dirname(rep.rstrip("/")), "team_stats.json"), "--extra", *extra)
+    # last: the site reads reports_lite.json, rm/<team>.json and ts/<team>.json, made from reports.json and team_stats.json
+    run("tools.split_reports", os.path.dirname(rep.rstrip("/")))
 
 if __name__ == "__main__":
     main()
