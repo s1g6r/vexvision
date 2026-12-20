@@ -223,7 +223,9 @@ const nav = $("#nav");
 
 /* ---------- ticker ---------- */
 const tick = videos.filter((v) => v.k === "match" && v.r?.length === 2 && v.b?.length === 2).slice(0, 18)
-  .map((v) => `<span class="tk"><span class="r">${v.r.join(" ")}</span><span class="v">vs</span><span class="b">${v.b.join(" ")}</span><small>${esc((v.e || "").replace(/ Signature$/, ""))} · ${esc(v.m || "")}</small></span>`).join("");
+  .map((v) => { const inner = `<span class="r">${v.r.join(" ")}</span><span class="v">vs</span><span class="b">${v.b.join(" ")}</span><small>${esc((v.e || "").replace(/ Signature$/, ""))} · ${esc(v.m || "")}</small>`;
+    // a match we rebuilt: the ticker item opens its replay (the ticker pauses under the pointer)
+    return IDX.some((x) => x.id === v.id && x.replay !== false) ? `<button type="button" class="tk" data-replay="${esc(v.id)}" title="Watch this match rebuilt">${inner}</button>` : `<span class="tk">${inner}</span>`; }).join("");
 $("#ticker").innerHTML = tick + tick;
 
 /* ---------- read a match ---------- */
