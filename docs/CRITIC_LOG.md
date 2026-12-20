@@ -379,3 +379,9 @@ tips. Print checks keep the one-page plan on one page.
 147. The user's worry, again: people may miss features. The home page now has "At an event, in order" under the four tiles: the night before (Event prep, shortlist), before each match (next match's plan, send to partner), in the stands (notes, watch thin-video teams), alliance selection (pick list). Home only.
 148. Design scanner after the night's changes: one new finding was mine (the phone broadcast corner animated its width, a layout animation); removed. Down to 5, all older choices (side accent on opponent cards, top accent on pick cards, Geist, the empty upload image until a file is dropped, the ticker).
 149. Home spacing: the new "At an event" steps ran into the replay section's top line; added room below them.
+150. Goal check after 150 rounds (the 100-150 the user asked for). Re-read the goal: help 2360A win more matches
+     and pick better partners, with usable scouting that never shows unknowns as known. The site now walks a team
+     through an event in order (home steps), each step has its tool, and every number either comes from official
+     results, says how many matches it rests on, or says the camera couldn't read it. Rounds 141-150: thin-video
+     and no-video teams with their matches to watch, shortlist marks on cards, the home "At an event" steps, design
+     scanner back to only older findings. Keep going until the window ends.
