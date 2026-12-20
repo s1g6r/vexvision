@@ -76,3 +76,6 @@ an empty clock pill.
 21. Coach, printing a plan for the drive team: 7 pages, with dark-theme greys and golds printing faint on white. Now
     "Print the one-page plan": the six-line plan, the autons picture, the speed check and compact team cards, in dark
     ink, on one Letter page (checked on four matchups, including one with too little video for the scoring card).
+22. Coach, printing Event prep: 25 pages for 10 matches, and the pick list printed only its top 12. Now each match is
+    one page (its six-line plan, autons picture, teams; the long Toggle plan stays on screen), the pick list starts on
+    its own page and prints every team: 13 pages for 2360S at Great Lakes #1.

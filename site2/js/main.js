@@ -746,6 +746,12 @@ document.addEventListener("click", (e) => {
   const w = document.getElementById("pick-wrap"); PICK_ALL.add(w.dataset.ev);
   w.innerHTML = pickList(OFF.events[w.dataset.ev], w.dataset.me || null, curSort());
 });
+/* printing gives the whole pick list, not the top 12 shown on screen */
+{ let undo = null;
+  addEventListener("beforeprint", () => { const w = document.getElementById("pick-wrap"); if (!w || PICK_ALL.has(w.dataset.ev)) return;
+    PICK_ALL.add(w.dataset.ev); w.innerHTML = pickList(OFF.events[w.dataset.ev], w.dataset.me || null, curSort()); undo = w.dataset.ev; });
+  addEventListener("afterprint", () => { const w = document.getElementById("pick-wrap"); if (!w || undo == null) return;
+    PICK_ALL.delete(undo); undo = null; w.innerHTML = pickList(OFF.events[w.dataset.ev], w.dataset.me || null, curSort()); }); }
 function pickTable(ev, me, key) {
   const tk = new Set(TAKEN[evId(ev)] || []);
   const SN = !evStarted(ev), D = draftForecast(ev, me, tk);
