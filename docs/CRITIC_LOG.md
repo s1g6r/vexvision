@@ -366,3 +366,7 @@ tips. Print checks keep the one-page plan on one page.
 136. Event day: the 4-minute results refresh redrew Event prep with new scores but kept the earlier "partners before" and "against" records it had worked out. It now recomputes them with the new results.
 137. Scout in the stands on Event prep: writing a note meant leaving for the team page. Every team card in Event prep (match by match and Teams to know) now has "Add a note" / "Your note" that opens the note box with the quick-note buttons right there; notes with text print with the cards.
 138. "…but only 0 of its 3 wins" now reads "but in none of its 3 wins" (opponent lines and the team section).
+140. Goal check after 140 rounds: on target. 131-140 found and fixed real data/wording faults a careful reader would
+     hit: repeated summary lines in every report (my own merge bug, now idempotent), ranking numbers mistaken for
+     rates ("beats 24%"), unread Toggles worded as fine, "checked" vs "updated" times, stale records after a live
+     refresh. Also notes right on Event prep cards.
