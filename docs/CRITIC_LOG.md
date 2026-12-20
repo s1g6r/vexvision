@@ -189,3 +189,7 @@ checking claims for small samples.
     winners 25% (690 alliance-matches with Toggles read). Losing the Midfield count barely differs (25% vs 22%), so the
     plan no longer suggests "win the Midfield" from a team's losses. The team section now quotes the league numbers.
     Strategy doc updated to match (rev 103): new summary bullet with the 54% / 25% loser-winner Toggle numbers.
+56. Someone from another team landing on the home page: the headline sold the vision tech ("Every robot on the field,
+    read straight from the stream") and never said this is a scouting tool. Now "Override scouting, read straight
+    from the stream", with a line saying what you get (how each team plays, a plan for your next match, who to
+    pick). Page title and description match.
