@@ -134,7 +134,7 @@ export function createField(canvas, opts = {}) {
   const panelMat = new THREE.MeshPhysicalMaterial({ color: 0xf3f6f8, roughness: 0.15, metalness: 0, transmission: 0, transparent: true, opacity: opts.twin ? 0.12 : 0.38, depthWrite: false });
   const railMat = new THREE.MeshStandardMaterial({ color: 0xd9dde1, metalness: 0.85, roughness: 0.32 });
   const trimMat = new THREE.MeshStandardMaterial({ map: checker(), roughness: 0.6 });
-  const wallH = 0.29;
+  const wallH = 0.29, togs = [];
   for (let k = 0; k < 4; k++) {
     const side = new THREE.Group(); side.rotation.y = k * Math.PI / 2; world.add(side);
     const panel = new THREE.Mesh(new THREE.BoxGeometry(2 * HALF, wallH, 0.008), panelMat);
@@ -151,10 +151,12 @@ export function createField(canvas, opts = {}) {
     const tog = new THREE.Group(); tog.position.set(0, 0, -HALF + 0.07); side.add(tog);
     const bar = new THREE.Mesh(new THREE.BoxGeometry(0.656, 0.05, 0.06), new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.5 }));
     bar.position.y = 0.06; bar.castShadow = true; tog.add(bar);
+    const pins = [];
     for (const x of [-0.24, 0.24]) {
       const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.08, 16), new THREE.MeshStandardMaterial({ color: COL.yellow, roughness: 0.45 }));
-      pin.position.set(x, 0.12, 0); pin.castShadow = true; tog.add(pin);
+      pin.position.set(x, 0.12, 0); pin.castShadow = true; tog.add(pin); pins.push(pin);
     }
+    togs.push({ group: tog, bar, pins });
   }
 
   // goals: octagonal pedestals with stacks of cones
@@ -330,7 +332,7 @@ export function createField(canvas, opts = {}) {
   resize();
 
   return {
-    THREE, scene, camera, renderer, world, robots, lines, lineMat,
+    THREE, scene, camera, renderer, world, robots, lines, lineMat, togs,
     setRobots, photoView, freeView, apply, mix, resize,
     get size() { return [W, H]; },
     render() { renderer.render(scene, camera); },

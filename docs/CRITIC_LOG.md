@@ -1,0 +1,20 @@
+# Critic loop (Dec 20 overnight run)
+
+Goal, to check against every 10 rounds: help 2360A win more matches and pick better partners, with scouting a busy
+student can actually use at an event, and that never shows something wrong as if it were known.
+
+Critics (each round, one of them tries a real task on the live build):
+1. Rookie driver at a first event: doesn't know the jargon, has 5 minutes before a match.
+2. Strategist: wants the real numbers, and the reasons behind each call.
+3. Coach: judges whether it's trustworthy and whether it teaches good habits.
+4. Phone user between matches: one hand, bad wifi, needs the next match fast.
+5. Captain at alliance selection: three minutes to decide who to pick.
+6. Skeptic: hunts for anything shown as known that isn't, and for features that are hidden or easy to miss.
+
+Each round: task → worst problem found → fix → site check → commit → deploy. Small wins count.
+
+## Rounds
+1. Skeptic, replay. Unread Toggles were drawn like unset ones (most replays have no reading for most walls), and a
+   wall's first reading 20 s into driver control left it looking unset through autonomous. Now: unknown Toggles are
+   grey with a note under the Toggle strip; a first reading within 15 s of driver control starting (no flip seen
+   before it) is shown from the end of autonomous.
