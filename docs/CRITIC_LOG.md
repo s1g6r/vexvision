@@ -331,3 +331,4 @@ tips. Print checks keep the one-page plan on one page.
      levels, axe clean), and wide-screen alignment. The forecast's "from the final rankings / current rankings"
      wording follows the event's status, checked on a simulated live event.
 111. Phone user on mobile data: the frame reader's own-screenshot mode downloads about 25 MB (two models plus the runtime, compressed); the phone teaser now says so before you tap.
+112. iPhone engine check: installed WebKit and loaded home, a team page, Event prep, Game plan and Teams at phone size. All draw, no script errors.
