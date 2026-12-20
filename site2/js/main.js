@@ -1399,7 +1399,7 @@ function speedCard(me, partner, op) {
     if (c != null && oc.length) { const best = Math.min(...oc); note += c <= best - 1 ? ` You also get between Goals faster than both (${f(c)} s against ${f(best)} s), so a scoring race favours you: keep scoring unless the yellow count says go.` : c >= best + 1.5 ? ` They score faster than you (${f(best)} s between Goals against your ${f(c)} s), so a straight scoring race favours them. Their Toggles are where you can make it up.` : ""; }
   }
   return `<div class="gp-card speed"><h4>Speed check<small>from tracked video</small></h4>
-    <table class="spd"><thead><tr><th></th><th>Top speed</th><th>Cruising</th><th>Between Goals</th><th>Pin points a match</th></tr></thead><tbody>
+    <table class="spd"><thead><tr><th><span class="vh">Team</span></th><th>Top speed</th><th>Cruising</th><th>Between Goals</th><th>Pin points a match</th></tr></thead><tbody>
     ${rows.map((r) => `<tr class="${r.k}"><th>${esc(r.n)}</th><td>${r.top == null ? "–" : f(r.top * FT) + " ft/s"}</td><td>${r.cru == null ? "–" : f(r.cru * FT) + " ft/s"}</td><td>${r.cyc == null ? "–" : f(r.cyc) + " s"}</td><td>${r.sc == null ? "–" : Math.round(r.sc)}</td></tr>`).join("")}
     </tbody></table>${note ? `<p class="spd-note">${note}</p>` : ""}</div>`;
 }
@@ -1593,10 +1593,19 @@ function planWith(o) {
 }
 /* which page of the site a link belongs to */
 const viewOf = (h) => /^(plan)(-|$)/.test(h) ? "plan" : /^(event-|prep$)/.test(h) ? "prep" : /^(team-|report-|teams$|result$)/.test(h) ? "teams" : h === "read" ? "read" : "home";
+function markHeading(v = document.body.dataset.view) {
+  document.querySelectorAll("[data-h1]").forEach((h) => { h.removeAttribute("aria-level"); h.removeAttribute("role"); h.removeAttribute("data-h1"); });
+  if (v === "home") return;
+  const sec = document.getElementById(v), cands = sec ? [...sec.querySelectorAll(".head h2, #result .tname")] : [];
+  const h = cands.find((x) => x.offsetParent !== null);
+  if (h) { h.setAttribute("role", "heading"); h.setAttribute("aria-level", "1"); h.setAttribute("data-h1", ""); }
+}
 function setView(v) {
   if (document.body.dataset.view === v) return;
   document.body.dataset.view = v;
   document.querySelectorAll(".nav a.l, .nav-sm a").forEach((a) => { const on = viewOf(a.getAttribute("href").slice(1)) === v && v !== "home" || (v === "home" && a.getAttribute("href") === "#replay"); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  // the section on screen carries the page's main heading (the front page's is the hero's h1)
+  markHeading(v);
   { const row = document.querySelector(".nav-sm"), cur = row?.querySelector('a[aria-current="page"]');
     if (row && cur) row.scrollLeft = Math.max(0, cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2); }
   window.scrollTo(0, 0);
@@ -1619,7 +1628,7 @@ function route() {
   alt("read")?.();
   fillEvents(); if (cornfield && !location.hash.startsWith("#event-")) $("#prep-ev").value = cornfield[0];
 }
-addEventListener("hashchange", route); route();
+addEventListener("hashchange", () => { route(); setTimeout(markHeading, 0); }); route(); setTimeout(markHeading, 0);
 /* on event day: while Event prep is open, pick up new official results (the site refreshes them about every 20 minutes)
    and redraw the page in place, keeping where you were scrolled and anything marked as picked */
 {

@@ -47,7 +47,7 @@ p{margin:0}.mute{color:var(--mute)}
 @media(max-width:720px){.nav-sm{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 16px 10px;background:rgba(12,11,10,.95)}.nav-sm::-webkit-scrollbar{display:none}
   .nav-sm a{flex:none;font-size:13.5px;color:var(--mute);text-decoration:none;padding:7px 12px;border-radius:999px;border:1px solid var(--line)}
   .nav-sm a[aria-current="page"]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
-  html body[data-view]:not([data-view="home"]) > .sec{padding-top:calc(68px + 46px + 20px)}}
+  html body[data-view]:not([data-view="home"]) main > .sec{padding-top:calc(68px + 46px + 20px)}}
 /* hero */
 .hero{position:relative;height:100svh;min-height:600px;overflow:hidden;background:radial-gradient(70% 60% at 50% 62%,#24201c 0%,#0c0b0a 70%)}
 .hero .giant{position:absolute;left:0;right:0;top:9%;text-align:center;font-size:clamp(90px,21vw,360px);color:#efe9dd;opacity:0;transform:translateY(40px);transition:opacity 1s ease .1s,transform 1.2s cubic-bezier(.2,.7,.2,1);pointer-events:none;white-space:nowrap;letter-spacing:-.01em}
@@ -467,6 +467,7 @@ a{color:#111}
 /* the Game plan prints as one page for the drive team: the six lines, the autons, speeds and the opponents */
 body[data-print=plan] .gp-card.sp,body[data-print=plan] .tp-card,body[data-print=plan] .gp-card.like,body[data-print=plan] .gp-rules{display:none!important}
 #plan-out *{color:#111!important;opacity:1!important}#plan-out .role,#plan-out small{color:#555!important}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .gp-brief{background:#fff!important;border:2px solid #111!important}.gp-brief li b{color:#111!important}.gp-brief li{font-size:11pt;padding:1.6mm 0!important;grid-template-columns:30mm minmax(0,1fr)!important}.gp-brief{padding:3mm 5mm!important;margin-top:3mm!important}
 .gp{grid-template-columns:1fr 1fr!important;gap:6mm!important}
 body[data-print=plan] .gp-brief .role,body[data-print=plan] .gp-card .more,body[data-print=plan] .gp-card.op ul{display:none!important}
@@ -559,10 +560,10 @@ details .off-head > b{display:none}
 .rep-sec h4.sub{margin-top:18px}
 
 /* one view at a time: each menu item is its own page instead of one long scroll (Dec 19, laptop feedback) */
-body[data-view]:not([data-view="home"]) > .hero,body[data-view]:not([data-view="home"]) > .ticker,body[data-view]:not([data-view="home"]) > .uses,body[data-view]:not([data-view="home"]) > #replay,
-body[data-view]:not([data-view="read"]) > #read,body[data-view]:not([data-view="teams"]) > #teams,
-body[data-view]:not([data-view="plan"]) > #plan,body[data-view]:not([data-view="prep"]) > #prep{display:none}
-body[data-view]:not([data-view="home"]) > .sec{padding-top:calc(68px + clamp(24px,4vh,48px))}
+body[data-view]:not([data-view="home"]) main > .hero,body[data-view]:not([data-view="home"]) main > .ticker,body[data-view]:not([data-view="home"]) main > .uses,body[data-view]:not([data-view="home"]) main > #replay,
+body[data-view]:not([data-view="read"]) main > #read,body[data-view]:not([data-view="teams"]) main > #teams,
+body[data-view]:not([data-view="plan"]) main > #plan,body[data-view]:not([data-view="prep"]) main > #prep{display:none}
+body[data-view]:not([data-view="home"]) main > .sec{padding-top:calc(68px + clamp(24px,4vh,48px))}
 .nav a.l[aria-current="page"]{color:var(--ink)}
 .nav a.l[aria-current="page"]::after{content:"";display:block;height:2px;border-radius:2px;background:var(--gold);margin-top:4px}
 /* laptop-height screens: less dead space above and around section headings */
@@ -575,7 +576,7 @@ body[data-view]:not([data-view="home"]) > .sec{padding-top:calc(68px + clamp(24p
 @media(min-width:641px){table.pick td,table.pick th{padding-left:8px;padding-right:8px}table.pick .fit{white-space:normal;max-width:240px;display:inline-block}}
 .ev-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}.ev-meta .ev-acts{margin:0}
 .ev-title{font-size:clamp(44px,6vw,84px)}@media(max-height:950px) and (min-width:641px){.ev-title{font-size:clamp(40px,4.6vw,64px)}.tname:not(.ev-title){font-size:clamp(72px,8.5vw,120px)}}
-@media print{body[data-view] > section.sec{display:block!important}.pick-all{display:none}}
+@media print{body[data-view] main > section.sec{display:block!important}.pick-all{display:none}}
 </style>
 </head>
 <body>
@@ -586,6 +587,7 @@ body[data-view]:not([data-view="home"]) > .sec{padding-top:calc(68px + clamp(24p
   <a class="btn ghost" href="#teams">Look up a team</a>
 </div><div class="nav-sm" aria-label="Pages"><a href="#replay">Replay</a><a href="#read">Read a frame</a><a href="#teams">Teams</a><a href="#plan">Game plan</a><a href="#prep">Event prep</a></div></nav>
 
+<main id="main">
 <header class="hero" id="top">
   <div class="giant disp" aria-hidden="true">VEXVISION</div>
   <img class="photo" id="h-photo" alt="Qual 19 at the Great Planes Signature event, as broadcast">
@@ -677,7 +679,7 @@ body[data-view]:not([data-view="home"]) > .sec{padding-top:calc(68px + clamp(24p
     <p>Every Override match, robot reveal and skills run we've found on YouTube, sorted by team. Type a number or name to see their matches, partners and robot.</p>
   </div>
   <form class="find" id="find" autocomplete="off" role="search">
-    <label for="q" hidden>Team number</label>
+    <label for="q" class="vh">Team number</label>
     <input id="q" placeholder="Team number or name, like 471B" spellcheck="false">
     <button class="btn solid" type="submit">Look up</button>
     <div class="sugg" id="sugg" role="listbox"></div>
@@ -709,15 +711,16 @@ body[data-view]:not([data-view="home"]) > .sec{padding-top:calc(68px + clamp(24p
     <p>Pick an event and your team. You get every match you play with your partner and opponents laid out, what each of them runs, and a pick list for alliance selection.</p>
   </div>
   <form class="find prep-find" id="prep-form" autocomplete="off">
-    <label for="prep-ev" hidden>Event</label>
+    <label for="prep-ev" class="vh">Event</label>
     <select id="prep-ev"></select>
-    <label for="prep-team" hidden>Your team</label>
+    <label for="prep-team" class="vh">Your team</label>
     <input id="prep-team" placeholder="Your team, like 2360A" spellcheck="false">
     <button class="btn solid" type="submit">Get ready</button>
   </form>
   <div class="result" id="prep-out"></div>
 </div></section>
 
+</main>
 <footer><div class="wrap">
   <span>Built by 2360A Arachnid.</span>
   <span>Match frames and videos belong to their channels; each match links to the original.</span>

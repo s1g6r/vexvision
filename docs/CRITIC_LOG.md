@@ -81,3 +81,7 @@ an empty clock pill.
     its own page and prints every team: 13 pages for 2360S at Great Lakes #1.
 23. Coach, printing a scouting report: readable; long sections no longer jump whole to the next page (8 → 7 pages for
     8995H). Left as is otherwise; reports are mostly read on screen.
+24. Accessibility (axe): one critical (Event prep's event picker had a hidden label), no main landmark, no top
+    heading off the front page, an empty table header. Fixed: visually-hidden labels, a <main> around the pages
+    (view CSS follows it), the section title or team name marked as the page heading, "Team" in the speed table
+    header. Left: heading-order notes (h3 under the page title), moderate.
