@@ -200,7 +200,7 @@ function foldTeam(id, open) {
   const fold = (title, sub, body, isOpen) => `<details class="fold"${isOpen ? " open" : ""}><summary><b>${title}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</summary><div class="fold-body">${body}</div></details>`;
   const A = P?.A;
   $("#result").innerHTML = `<div class="tf">${teamHead(id)}
-    <div class="scout tf-sum">${scoutSummary(id) || `<p class="scout-note">No scouting for ${esc(id)} yet.</p>`}</div>
+    <div class="scout tf-sum">${scoutSummary(id) || `<p class="scout-note">None of ${esc(id)}'s matches are on video yet, so there's no scouting from video. The official results are below; your own notes help most here.</p>`}</div>
     <div class="tf-all"><button type="button" class="chipbtn" data-fold-all>${open ? "Close every section" : "Open every section"}</button></div>
     ${o ? fold("Official results", off, V.officialBlock(id), open) : ""}
     ${A ? fold("Autonomous", A.seen === 1 ? "Seen once" : `Route ${A.routes[0].label} in ${A.routes[0].count} of ${A.seen} matches`, P.auton, open) : ""}

@@ -247,3 +247,6 @@ camera can tell" or give counts).
     no longer wait for it. Pages that need it (Teams list, team, event, plan) show "Loading the scouting data…"
     until both big files are in, then draw. Tested with both files held back 4 s: no page drew an empty or wrong
     scouting state.
+75. Live site check after round 74's deploy: passes.
+76. Team page for a team with no video (321R): "No scouting for 321R yet" read like a site gap. It now says none of
+    its matches are on video, points to the official results below and suggests your own notes.
