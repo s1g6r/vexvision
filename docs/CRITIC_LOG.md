@@ -414,3 +414,4 @@ tips. Print checks keep the one-page plan on one page.
 177. A mentor checking whether to trust the numbers: every page's footer now has "How the numbers are made" (closed by default): what comes from official results and how often it refreshes, what comes from video and how it was spot-checked (Toggles 94 of 94 by eye, Pins close to 9 in 10), and that thin samples say so and unread things show as unknown.
 178. Phone screenshot pass over home, Teams, a team page, Game plan, Event prep and compare: consistent; nothing broken.
 179. Search placeholder reworded so the compare hint reads as optional.
+180. Goal check after 180 rounds: on target. 171-180: partner-friendly plan wording, compare page grown (speed, cycle time, unknown teams, phone layout) and reachable by typing "A vs B", WebKit pass, "How the numbers are made" in every footer for anyone deciding whether to trust the site.
