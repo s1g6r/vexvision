@@ -1759,9 +1759,18 @@ function rememberPlace(h) {
 { try { const L = JSON.parse(localStorage.getItem("vv-last") || "null"); const el = document.getElementById("h-resume");
   if (L && el) { el.innerHTML = `Pick up where you left off: <a href="#${esc(L.h)}">${esc(L.lab)}</a>`; el.hidden = false; } } catch {} }
 var tsWaiting = false;
+// a title per page, so browser tabs, history and shared links say what they are
+function pageTitle(h) {
+  const base = "vexvision";
+  if (h.startsWith("plan-")) { const [a, b2, c, d] = h.slice(5).toUpperCase().split("-"); return d ? `${a} & ${b2} vs ${c} & ${d} · Game plan · ${base}` : `Game plan · ${base}`; }
+  if (h.startsWith("event-")) { const [, eid, ...r] = h.split("-"); const ev = OFF.events[eid]; return ev ? `${ev.short.replace(/ \(Fall 2026\)$/, "")}${r.join("-") ? ` for ${r.join("-").toUpperCase()}` : ""} · Event prep · ${base}` : `Event prep · ${base}`; }
+  if (/^(team|report)-./.test(h)) return `${h.replace(/^(team|report)-/, "").toUpperCase()} · ${base}`;
+  if (h.startsWith("watch=")) return `Replay · ${base}`;
+  return { teams: `Teams · ${base}`, plan: `Game plan · ${base}`, prep: `Event prep · ${base}`, read: `Read a frame · ${base}` }[h] || "vexvision: VEX Override scouting from the stream";
+}
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
-  rememberPlace(h);
+  rememberPlace(h); document.title = pageTitle(h);
   setView(viewOf(h));
   // team, event and plan pages read team_stats.json: until it lands, say so rather than draw a page with gaps
   if (!window.__tsReady && (/^(team-.|report-.|event-|plan-)/.test(h) || h === "teams")) {
