@@ -175,3 +175,12 @@ Brief: for 2360A's drive team and scouts, make the buzzer-time Toggle fight visi
 - Replay: field height capped to the screen on laptops; on phones the broadcast corner is a third of the width, tap to enlarge.
 - Fixed a style clash: a generic `.bar` progress style squashed the Read a frame view switch; now `span.bar`.
 - Scanner: same 6 pre-existing findings, nothing new. Checked at 1280×800, 1366×768, 1440×900 and 390×844.
+
+## Dec 20: rounds 65-106
+- Pick list: "Shortlist" as a quiet outline pill beside "Mark picked"; on, it fills gold ("On your list") and the row gets a faint gold wash (table) or a gold left edge (phone rows). Phone rows keep only "Mark picked" in the summary; Shortlist moves into the opened row. Below 900 px the pick list is the phone's row list; 900-1180 px stacks the two pills.
+- Team page: "Shortlist for <next event>" ghost button beside "Plan a match against"; filled gold when on.
+- Replay: "Share this moment" chip in the play bar (text only, says "Link copied"); keyboard Space/arrows, named in the Play button's tooltip.
+- Phone menu and match tabs fade at the scrolling edge.
+- Loading and failure states are a single muted sentence where the content will go, never an empty card.
+- Heading levels step down evenly under each page title (aria-level on h3/h4).
+- Scanner: same 6 pre-existing findings. axe: no issues on team, plan, event, Teams pages.
