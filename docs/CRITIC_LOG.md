@@ -409,3 +409,4 @@ tips. Print checks keep the one-page plan on one page.
 172. Compare page: added top speed and time between Goals (both from tracked video).
 173. Teams search: typing "499R vs 355V" (or a comma list, up to four) opens the compare page; the box's placeholder says so.
 174. Compare on phones: the table scrolls sideways with the row names staying put on the left and a fade at the right edge.
+175. WebKit (iPhone engine) pass on the compare page, home, Event prep and a plan: all draw, titles right, no script errors.
