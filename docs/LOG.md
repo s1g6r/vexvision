@@ -501,3 +501,9 @@
   perception files were rebuilt after the workspace reset and hold less than the originals. Put back the published
   colours and flips for those walls, and `toggle_flips.py` now keeps any wall the replay already had and a rerun
   can't read. League numbers after the fix: 830 changes of hands, back 65% / 46% / 11%; strategy doc (rev 102) matches.
+- Signature matches (about 900, clips deleted): tried to re-download them on the Mac's Linux shell to re-read their
+  Toggles, but there ffmpeg has no network and YouTube downloads stall at 0% (other sites run at 4.8 MB/s). Not worked
+  around. Left `macjob/Re-read Toggles.command` (with `tools/refetch.py`): double-clicked on the Mac it downloads each
+  clip again exactly as first cut (same stream, start and four pieces, so the same time base as its perception file),
+  re-reads it with the bar finder and deletes it. Then: pull `macjob/restore/tog_v3`, copy to `data/strategy/toggles_v3`,
+  run toggle_flips, strategy_site, pack_replays and the report merge as on Dec 20.
