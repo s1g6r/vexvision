@@ -360,3 +360,4 @@ tips. Print checks keep the one-page plan on one page.
      lines, so every team (465 of 465) got some summary lines twice. Removed the repeats from reports.json (nothing
      else in the file changed), made the ranking step skip lines a report already has, and the page drops any
      repeat as well.
+133. Skeptic on "How its losses went": rows where the camera couldn't read any Toggle said "Nothing read at the buzzer went against it", which sounds like the Toggles were fine. Those rows now say the camera couldn't read the Toggles at the end.

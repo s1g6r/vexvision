@@ -1867,6 +1867,7 @@ function lossesBlock(id) {
     if (bits.some((b) => b.includes("ended " + O))) tally.lost++;
     if (bits.some((b) => b.includes("wasn't set"))) tally.unset++;
     if (midLost) tally.mid++;
+    if (!any) bits.push("the camera couldn't read the Toggles at the end");
     rows.push({ x, my, th, bits, steal, ev: evName(x.event || "") });
   }
   if (!rows.length) return null;
@@ -1879,7 +1880,7 @@ function lossesBlock(id) {
     const sd = m.r.includes(id) ? "r" : m.b.includes(id) ? "b" : null; if (sd && (sd === "r" ? m.rs < m.bs : m.bs < m.rs)) offL++; }
   const sub = `${n} loss${n === 1 ? "" : "es"} on video${offL > n ? ` of ${offL} official` : ""}`;
   const lead = parts.length ? `<p class="sp-lead">Of ${id}'s ${n} loss${n === 1 ? "" : "es"} on video, it ${parts.join(", ")}${tally.read < n ? ` (the camera read Toggles in ${tally.read})` : ""}.${wins.read >= 3 ? ` In its wins that happened ${wins.lost} of ${wins.read} times${n >= 3 && tally.read >= 3 && tally.lost / tally.read >= wins.lost / wins.read + 0.25 ? `, so losing a Toggle goes with its losses far more than its wins: make it defend them` : ""}.` : ""}${n < 3 ? " Only a few losses, so read these one by one." : ""}${(() => { const B = buzzLeague(); return B.loss != null ? ` Across every replay, losing alliances ended with a Toggle of their own in the other colour ${pct(B.loss)} of the time and winners ${pct(B.win)}.` : ""; })()}</p>` : `<p class="sp-lead">${n} loss${n === 1 ? "" : "es"} on video, and nothing the camera read at the buzzer (Toggles, Midfield) went against it, so they came down to scoring.</p>`;
-  const html = `${lead}<ul class="loss-list">${rows.map((r) => `<li><b>${esc(r.x.match)}</b> <span class="mute">${esc(r.ev.replace(/ Signature$/, ""))}</span> · lost ${r.my}–${r.th}<br>${r.bits.length ? esc(r.bits.join("; ").replace(/^./, (c) => c.toUpperCase())) + "." : "Nothing read at the buzzer went against it."} ${watchBtn(r.x, r.steal != null ? Math.max(0, r.steal - 6) : null, r.steal != null ? "Watch the steal" : "Watch")}</li>`).join("")}</ul>`;
+  const html = `${lead}<ul class="loss-list">${rows.map((r) => `<li><b>${esc(r.x.match)}</b> <span class="mute">${esc(r.ev.replace(/ Signature$/, ""))}</span> · lost ${r.my}–${r.th}<br>${r.bits.length ? esc(r.bits.join("; ").replace(/^./, (c) => c.toUpperCase())) + "." : "Nothing the camera read at the buzzer went against it."} ${watchBtn(r.x, r.steal != null ? Math.max(0, r.steal - 6) : null, r.steal != null ? "Watch the steal" : "Watch")}</li>`).join("")}</ul>`;
   return { sub, html, n, tally, wins };
 }
 // one line for a match plan: how this opponent's losses ended, when there's a clear pattern
