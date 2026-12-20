@@ -298,3 +298,4 @@ tips. Print checks keep the one-page plan on one page.
     "no scouting". Pages now say the data couldn't load and to reload.
 93. Home page Pick list tile mentions the shortlist.
 94. Hero button "Watch it read a match" (unclear what "it" is) is now "Watch a match rebuilt" and goes to the full replay rather than the one-frame reader.
+95. Coach reviewing a replay on a laptop: Space now plays or pauses and the arrow keys step 5 seconds, while the replay is on screen and you're not typing.

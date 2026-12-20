@@ -1887,6 +1887,14 @@ document.querySelector(".rp-link")?.addEventListener("click", async (e) => {
   try { await navigator.clipboard.writeText(url); b.textContent = "Link copied"; } catch { history.replaceState(null, "", url); b.textContent = "Copy it from the address bar"; }
   setTimeout(() => (b.textContent = "Share this moment"), 2200);
 });
+// keyboard, while the replay is on screen: Space plays or pauses, the arrow keys step 5 seconds
+addEventListener("keydown", (e) => {
+  if (!current || document.body.dataset.view !== "home" || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.closest?.("input, textarea, select, button, a, [contenteditable]")) return;
+  const r = rpRoot.querySelector(".rp-stage")?.getBoundingClientRect(); if (!r || r.bottom < 80 || r.top > innerHeight - 80) return;
+  if (e.key === " ") { e.preventDefault(); rpRoot.querySelector(".rp-play")?.click(); }
+  else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); current.seek(Math.max(-2, current.t + (e.key === "ArrowRight" ? 5 : -5))); }
+});
 async function loadReplay(id, autoplay, start = null) {
   curReplay = id;
   if (current) { current.destroy(); const c = rpRoot.querySelector("canvas"), n = c.cloneNode(); c.replaceWith(n); }
