@@ -1,6 +1,6 @@
 // Keeps vexvision usable on bad event wifi: the page and the data you've opened stay on the device.
 // Everything is fetched fresh when the network answers and served from the device when it doesn't.
-const CACHE = "vexvision-v3";
+const CACHE = "vexvision-v4";
 const SHELL = ["./", "index.html", "js/main.js", "js/options.js", "js/replay.js", "js/field3d.js", "js/analyze.js",
   "js/vendor/three.module.js", "js/vendor/three.core.js",
   "data/official.json", "data/reports.json", "data/team_stats.json", "data/videos.json", "data/thumbs.json", "data/replays/index.json", "data/strategy.json",
@@ -16,16 +16,13 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin || req.headers.has("range")) return;
-  // Network first, so updates show at once; the copy on the device is the fallback when the network fails.
+  // Network first, so updates show at once; the copy on the device is the fallback when the network fails, and also
+  // when it's crawling (event wifi): after 3.5 s with no answer, the saved copy shows and the fresh one is saved for next time.
   e.respondWith(caches.open(CACHE).then(async (c) => {
-    try {
-      const res = await fetch(req);
-      if (res.ok && res.type === "basic") c.put(req, res.clone());
-      return res;
-    } catch (err) {
-      const hit = await c.match(req, { ignoreSearch: true });
-      if (hit) return hit;
-      throw err;
-    }
+    const net = fetch(req).then((res) => { if (res.ok && res.type === "basic") c.put(req, res.clone()); return res; });
+    const hit = await c.match(req, { ignoreSearch: true });
+    if (!hit) return net;
+    const slow = new Promise((r) => setTimeout(() => r(hit), 3500));
+    try { return await Promise.race([net, slow]); } catch { return hit; }
   }));
 });

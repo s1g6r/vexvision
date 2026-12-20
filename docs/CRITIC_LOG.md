@@ -43,3 +43,13 @@ Each round: task → worst problem found → fix → site check → commit → d
    score to the camera. Now: "Blue won 100–52 (official result). At the buzzer, as far as the camera can tell: ...".
 9. Visual pass (design skill checklist), replay picker. Observed: each match card had a 64 px thumbnail floating over a
    block of text, reading as broken images. Thumbnails now fill the card at 16:9 with rounded corners.
+10. Phone user on bad wifi. The saved copy was only used when the network failed outright; a crawling connection
+    still made the page wait (22.7 s to ready with 10 s latency). Now a saved copy shows after 3.5 s with no answer
+    and the fresh one is saved for next time: 2.7 s on the same slow connection, 2.6 s fully offline (tested locally
+    with the service worker on).
+
+Goal check after 10 rounds: still on target. Rounds went to trust (unknown Toggles, official vs camera), to getting
+the plan in front of people where they are (front page, Event prep), and to event-day conditions. Open list, most
+valuable first: Toggle reading covers few walls (data, heavy); the Teams search page is quiet for teams not at
+your next event; phone Event prep header takes a full screen before the first match; replay before it loads shows
+an empty clock pill.
