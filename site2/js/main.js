@@ -214,7 +214,7 @@ $("#h-replay").addEventListener("click", () => { document.documentElement.classL
 
 // nav background after the hero
 const nav = $("#nav");
-new IntersectionObserver(([e]) => nav.classList.toggle("solid", !e.isIntersecting), { rootMargin: "-80px 0px 0px 0px" }).observe(hero);
+{ const solid = () => nav.classList.toggle("solid", scrollY > 60); addEventListener("scroll", solid, { passive: true }); solid(); }
 
 /* ---------- ticker ---------- */
 const tick = videos.filter((v) => v.k === "match" && v.r?.length === 2 && v.b?.length === 2).slice(0, 18)

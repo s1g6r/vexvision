@@ -119,3 +119,6 @@ the Mac), team_stats.json still loads up front (2.8 MB raw).
 35. Coach scouting the next opponent: the only "Plan a match against them" link sat inside the folded Toggle
     fight section, so from a team page there was no visible way to turn scouting into a plan. It's now a button
     under the team's name (not shown on your own team), and it updates the address so Back returns to the team.
+36. Phone user, Event prep before the schedule is out: reads well; auton drawings fill in as you scroll. No change.
+37. Rookie scrolling the home page: the menu stayed see-through until the big field had almost left the screen, so
+    the field's caption ran through the logo. The menu now turns solid as soon as you scroll.
