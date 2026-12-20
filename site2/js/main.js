@@ -1491,6 +1491,10 @@ function callSheet(me, partner, op) {
     const h = mine.reduce((a, g) => a + g[side + "_stake"], 0) / mine.length;
     const hs = hotSide(op).hot;
     PB.mine = `Watch your ${side} Toggle${hs === side ? ", the one they come for" : ""}: with ${need + 1} or more yellow halves showing there at 0:30, keep a robot near it until 0:05.`;
+    { // your own history: if your losses on video keep ending with a Toggle of yours in their colour, say so here
+      const L = typeof lossesBlock === "function" ? lossesBlock(me) : null, t = L?.tally, w = L?.wins;
+      if (L && L.n >= 3 && t.read >= 3 && w.read >= 3 && t.lost / t.read >= w.lost / w.read + 0.25)
+        PB.mine += ` This is where ${esc(me)} has been losing: one of its Toggles ended in their colour in ${t.lost} of its ${t.read} losses on video, against ${w.lost} of ${w.read} wins.`; }
     return `You usually leave about ${r1(h)} yellow halves in your ${side} quadrant${hs === side ? `, and that's the Toggle these two come for most` : hs ? ` (they come for your ${hs} Toggle more)` : ""}${b ? `. Against pairs that make ${trips.toFixed(1)} trips a match, alliances lost their own Toggle ${pct(b.lost)} of the time` : ""}. If you see ${need + 1} or more yellow halves showing there at 0:30, keep a robot near that Toggle until 0:05, then park.`;
   })() : `If you have ${need + 1} or more yellow halves showing in one of your quadrants at 0:30, keep a robot near that Toggle until 0:05, then park.`;
   PB.need = need;
