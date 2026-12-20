@@ -128,3 +128,11 @@ the Mac), team_stats.json still loads up front (2.8 MB raw).
 39. Laptop user (1366x768) watching a replay: the 16:9 field plus the play bar was taller than the screen, so you
     couldn't see the field and the Pause button / timeline together. The field's height is now capped to the
     screen, so both fit on common laptop sizes.
+40. New user on the Teams page: each team had a bare number (56, 48...) with nothing saying what it is. The line
+    above now says it's the season rating.
+
+Goal check after 40 rounds: on target. Rounds 31-40 were mostly about not hiding things (the user's worry): words on
+the home page right away, "Likely gone" on the phone pick list, open every section, a visible plan-against button,
+scores on replay cards, plus fit-and-finish bugs a real user would hit (clipped view switch, see-through menu, replay
+taller than a laptop). Nothing shown as known that isn't. Next: Game plan page on laptop (long), Event prep with a
+schedule on laptop, keyboard use.

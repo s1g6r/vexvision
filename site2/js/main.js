@@ -1135,7 +1135,7 @@ function teamsHome() {
   const row = (t) => { const r = REP[t.n], tag = r ? (r.tags[0] || "Scouted") : null;
     return `<a class="th-row" href="#team-${esc(t.n)}"><b>${esc(t.n)}</b><small>${esc(t.name || "")}</small><span class="th-rt">${t.rating != null ? Math.round(t.rating) : "–"}</span>${tag ? `<span class="tag">${esc(tag)}</span>` : `<span class="th-none">Not on video yet</span>`}</a>`; };
   out.innerHTML = (R.length ? `<div class="picks th-recent"><span>You looked at</span>${R.map((n) => `<a href="#team-${esc(n)}">${esc(n)}</a>`).join("")}</div>` : "")
-    + (list.length ? `<div class="th-next"><div class="th-head"><h3 class="disp">At ${esc(ev.short.replace(/ \(Fall 2026\)$/, ""))}</h3><span>${esc(ev.date)} · the ${list.length} highest-rated of ${ev.teams.length} teams${ev.teams.some((t) => t.n === me) ? `, with ${esc(me)}` : ""}</span><a class="more" href="#event-${esc(cornfield[0])}-${esc(me)}">All of them in Event prep</a></div>
+    + (list.length ? `<div class="th-next"><div class="th-head"><h3 class="disp">At ${esc(ev.short.replace(/ \(Fall 2026\)$/, ""))}</h3><span>${esc(ev.date)} · the ${list.length} highest-rated of ${ev.teams.length} teams${ev.teams.some((t) => t.n === me) ? `, with ${esc(me)}` : ""}. The number is each team's season rating.</span><a class="more" href="#event-${esc(cornfield[0])}-${esc(me)}">All of them in Event prep</a></div>
       <div class="th-grid"><div class="th-cols" aria-hidden="true"><span>Team</span><span>Rating</span><span>How it plays</span></div>${list.map(row).join("")}</div></div>` : "");
 }
 function showTeam(id) {
