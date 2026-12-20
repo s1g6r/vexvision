@@ -61,6 +61,7 @@ jobs:
         with: { ref: main }
       - name: Assemble
         run: |
+          python3 -m tools.split_reports site2/data   # the site loads reports_lite.json + data/rm/<team>.json, made from reports.json
           mkdir -p out
           cp -r site2/index.html site2/options.html site2/options site2/sw.js site2/js site2/data site2/fonts site2/models site2/ort out/
           rm -rf out/data/thumbs out/data/replays/index_*.json

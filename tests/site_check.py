@@ -3,7 +3,7 @@ Usage: python tests/site_check.py <site url> [live url]
 On a phone-sized and a laptop-sized screen it opens the home page, an event prep page, a team page and a report,
 and fails if a page throws a script error, scrolls sideways or comes up empty. With a live url it also fails when
 the new build has noticeably fewer replays or scouting reports than the live site, unless ALLOW_DROP=1."""
-import asyncio, json, os, sys, urllib.request
+import asyncio, json, os, re, sys, urllib.request
 from playwright.async_api import async_playwright
 
 SITE = sys.argv[1].rstrip("/") + "/"
@@ -23,7 +23,7 @@ def count(base, path, f):
 def compare_with_live():
     if not LIVE:
         return
-    for what, path, f in [("replays", "data/replays/index.json", len), ("scouting reports", "data/reports.json", len)]:
+    for what, path, f in [("replays", "data/replays/index.json", len), ("scouting reports", "data/reports_lite.json", len)]:
         try:
             new, old = count(SITE, path, f), count(LIVE, path, f)
         except Exception as e:
@@ -41,7 +41,9 @@ async def main():
             for name, h, sel, need in PAGES:
                 pg = await ctx.new_page(); errs = []
                 pg.on("pageerror", lambda e: errs.append(str(e)))
-                pg.on("console", lambda m: m.type == "error" and errs.append(m.text))
+                # three.js logs an error when the browser can't give it a WebGL context (this test browser sometimes runs out);
+                # the site handles that on purpose (Dec 20, no-WebGL fallback, checked separately below), so only that message is let through
+                pg.on("console", lambda m: m.type == "error" and not re.search(r"WebGL context could not be created|Error creating WebGL context", m.text) and errs.append(m.text))
                 await pg.goto(SITE + h)
                 try:
                     await pg.wait_for_function(f"(document.querySelector('{sel}')?.innerText || '').length > {need}", timeout=30000)

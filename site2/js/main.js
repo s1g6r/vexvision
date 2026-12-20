@@ -38,7 +38,7 @@ const CAN_SHARE = !!navigator.share && matchMedia("(pointer: coarse)").matches; 
 const getJSON = (u, d) => fetch(u).then((r) => (r.ok ? r.json() : d)).catch(() => d);
 // all the data files start downloading together, before any of them is waited for
 const P_OFF = getJSON("data/official.json", null), P_TH = getJSON("data/thumbs.json", null), P_IDX = getJSON("data/replays/index.json", []),
-  P_REP = getJSON("data/reports.json", {}), P_STRAT = getJSON("data/strategy.json", {});
+  P_REP = getJSON("data/reports_lite.json", {}), P_STRAT = getJSON("data/strategy.json", {});
 // team_stats.json (347 KB compressed) is only read by team pages, so nothing else waits for it: it starts at once when
 // the site opens on a team page, otherwise after the reports have landed (see TS_READY below), so on a slow connection
 // it doesn't share the line with the files Event prep and Game plan need first
@@ -73,7 +73,39 @@ addEventListener("resize", watchSpr);
 new MutationObserver(watchSpr).observe(document.body, { childList: true, subtree: true });
 const IDX = await P_IDX;
 const NOREP = new Set(IDX.filter((x) => x.replay === false).map((x) => x.id));
-const REP = {};   // filled in place once reports.json lands (see the data-ready block near route())
+const REP = {};   // filled in place once reports_lite.json lands (see the data-ready block near route())
+/* Per-match detail (routes, Toggle trips, roles) is one small file per team, data/rm/TEAM.json, fetched only for the
+   teams a page shows, before it draws (tools/split_reports.py makes them). REP[t].matches reads it. A read before it
+   has loaded logs an error, so a page that forgot to load its teams fails the site check instead of quietly showing
+   "never seen"; a file that fails to load (offline, never visited) is listed in RM_MISS and the page says so. */
+const RM = {}, RM_P = {}, RM_MISS = new Set(), RM_WARNED = new Set(), RM_FAIL = {};
+// a file that failed counts as loaded (empty) for 30 s, then the next page that needs it tries again
+const rmHave = (t) => t in RM && !(RM_MISS.has(t) && Date.now() - RM_FAIL[t] > 30e3);
+function loadMatches(teams) {
+  const want = [...new Set(teams.filter((t) => t && REP[t] && !rmHave(t)))];
+  return Promise.all(want.map((t) => (RM_P[t] ||= fetch(`data/rm/${encodeURIComponent(t)}.json`)
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+    .then((ms) => { RM[t] = Array.isArray(ms) ? ms : []; RM_MISS.delete(t); })
+    .catch(() => { RM[t] = []; RM_MISS.add(t); RM_FAIL[t] = Date.now(); delete RM_P[t]; }))));
+}
+const haveMatches = (teams) => teams.every((t) => !t || !REP[t] || rmHave(t));
+function matchesOf(t) {
+  if (t in RM) return RM[t];
+  if (!RM_WARNED.has(t)) { RM_WARNED.add(t); console.error(`vexvision: match detail for ${t} was read before it loaded`); }
+  return [];
+}
+// Draw a page only once its teams' match files are in: true if they already are; otherwise shows "Loading" (if the
+// spot is empty), fetches them and calls redo() if that page is still the one wanted. A team whose file couldn't
+// load gets a note at the top of the page.
+function withMatches(teams, out, key, redo) {
+  const note = () => { const miss = teams.filter((t) => RM_MISS.has(t)); if (out && miss.length) out.insertAdjacentHTML("afterbegin", `<p class="scout-note rm-miss">Match-by-match detail for ${miss.map(esc).join(", ")} didn't load (no connection?), so autons, routes and Toggle trips for ${miss.length === 1 ? "it" : "them"} are missing below.</p>`); };
+  if (out) out.dataset.want = key;
+  if (haveMatches(teams)) { queueMicrotask(note); return true; }
+  if (out && !out.textContent.trim()) out.innerHTML = `<p class="scout-note">Loading the scouting data…</p>`;
+  const h0 = location.hash;
+  loadMatches(teams).then(() => { if (location.hash === h0 && (!out || out.dataset.want === key)) redo(); });
+  return false;
+}
 const STRAT = await P_STRAT;
 const LG = (() => { const T = STRAT.trip_success; const tripIn = T && T.took ? Math.round(T.trips / T.took) : null, h = T && T.took ? T.held / T.took : 0.5;
   return { tripIn, holdWord: h >= 0.6 ? "most" : h >= 0.4 ? "about half" : "fewer than half" }; })();
@@ -995,6 +1027,7 @@ function watchLive(ev, none) {
 function showEvent(eid, me) {
   const ev = OFF.events[eid], out = $("#prep-out");
   if (!ev) { out.innerHTML = `<div class="empty"><p><b>We don't have that event yet.</b></p></div>`; return; }
+  if (!withMatches([...ev.teams.map((t) => t.n), ...ev.matches.flatMap((m) => [...m.r, ...m.b]), me], out, `event ${eid} ${me}`, () => showEvent(eid, me))) return;
   $("#prep-ev").value = eid; if (me) $("#prep-team").value = me;
   const here = me && ev.teams.some((t) => t.n === me);
   const mine = me ? ev.matches.filter((m) => m.r.includes(me) || m.b.includes(me)) : [];
@@ -1218,6 +1251,7 @@ function reportParts(id) {
 }
 const WHEN = ["Autonomous", "First 45 s of driver", "Next 30 s", "Last 30 s"];
 function showReport(id) {
+  if (!withMatches([id], $("#result"), `report ${id}`, () => showReport(id))) return;
   addRecent(id);
   if (alt("team")?.report) return alt("team").report(id);
   const P = reportParts(id), out = $("#result");
@@ -1271,6 +1305,7 @@ function teamsHome() {
       <div class="th-grid"><div class="th-cols" aria-hidden="true"><span>Team</span><span>Rating</span><span>How it plays</span></div>${list.map(row).join("")}</div></div>` : "");
 }
 function showTeam(id) {
+  if (!withMatches([id], $("#result"), `team ${id}`, () => showTeam(id))) return;
   addRecent(id);
   if (alt("team")?.team) return alt("team").team(id);
   const t = T.get(id), out = $("#result");
@@ -1621,11 +1656,12 @@ function likeYou(me, ov = {}) {
   const z = (x) => x.map((v, j) => (v - D.mu[j]) / D.sd[j]), zm = z(base);
   const near = D.T.map((t, i) => [t, Math.hypot(...z(D.X[i]).map((v, j) => v - zm[j]))]).filter(([t]) => t !== me).sort((a, b) => a[1] - b[1]).slice(0, 40).map(([t]) => t);
   const K = STRAT.points_per_rating || 1.28, rows = [];
-  for (const t of near) for (const m of REP[t].matches || []) {
-    const o = OFF.matches?.[m.id]; if (!o || o.rs == null) continue;
-    const al = m.alliance, oa = al === "red" ? "blue" : "red", rr = [...o[al], ...o[oa]].map(seasonRating); if (rr.some((x) => x == null)) continue;
+  // the compact per-match rows in reports_lite.json (tools/split_reports.py): [id, alliance, role, trips, late trip, end]
+  for (const t of near) for (const [id, al, role, trips, late, end] of REP[t].mm || []) {
+    const o = OFF.matches?.[id]; if (!o || o.rs == null) continue;
+    const oa = al === "red" ? "blue" : "red", rr = [...o[al], ...o[oa]].map(seasonRating); if (rr.some((x) => x == null)) continue;
     const mar = (o.rs - o.bs) * (al === "red" ? 1 : -1);
-    rows.push({ t, role: m.role, trips: (m.raids || []).length, late: (m.raids || []).some((x) => x[0] >= 95), end: m.end_at, res: mar - K * (rr[0] + rr[1] - rr[2] - rr[3]) });
+    rows.push({ t, role, trips, late: !!late, end, res: mar - K * (rr[0] + rr[1] - rr[2] - rr[3]) });
   }
   const group = (key, names) => {
     const g = {}; for (const r of rows) { const k = key(r); if (k == null) continue; (g[k] ||= []).push(r.res); }
@@ -1747,6 +1783,7 @@ function foldWhy(html) {
 }
 function showPlan(me, partner, op1, op2) {
   const out = document.getElementById("plan-out"); if (!out) return;
+  if (!withMatches([me, partner, op1, op2].map((x) => (x || "").toUpperCase()), out, `plan ${me} ${partner} ${op1} ${op2}`, () => showPlan(me, partner, op1, op2))) return;
   [me, partner, op1, op2].forEach((v, i) => { planIn(PLAN_KEYS[i]).value = v || ""; });
   planPicker(me);
   const all = [me, partner, op1, op2];
@@ -1896,7 +1933,9 @@ P_REP.then((r) => {
     for (const el of [$("#result"), $("#prep-out"), document.getElementById("plan-out")]) if (el && /Loading the scouting/.test(el.textContent)) el.innerHTML = `<p class="scout-note">Couldn't load the scouting data. Check the connection and reload the page.</p>`;
     return;
   }
-  Object.assign(REP, r || {}); window.__tsReady = true; PREC.clear(); VREC.clear();   // __tsReady: the reports are in
+  Object.assign(REP, r || {});
+  for (const t of Object.keys(REP)) Object.defineProperty(REP[t], "matches", { get: () => matchesOf(t), configurable: true, enumerable: false });
+  window.__tsReady = true; PREC.clear(); VREC.clear();   // __tsReady: the reports are in
   setTimeout(loadTS, 1500);
   { const dl = document.getElementById("plan-teams"); if (dl) dl.innerHTML = [...new Set([...Object.keys(OFF.teams || {}), ...Object.keys(REP)])].sort().map((n) => `<option value="${esc(n)}">`).join(""); }
   if (tsWaiting) { tsWaiting = false; route(); setTimeout(markHeading, 0); }

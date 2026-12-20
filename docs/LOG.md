@@ -514,3 +514,6 @@
   at the end (only robots still tracked in the last 10 s). Run it after anything that rewrites index.json
   (merge_index, mark_replays, batch_replays), then pack_replays.
 - Used by the team page's "How its losses went" section.
+
+## Dec 20: the site no longer loads reports.json
+The site reads data/reports_lite.json plus data/rm/<TEAM>.json (per-match detail per team), both made from reports.json by `python -m tools.split_reports site2/data`. reports.json is still the file the tools read and write. The Pages workflow runs the split before publishing, and tools/finalize.py runs it after a rebuild, so a forgotten local split only affects local testing.

@@ -28,7 +28,7 @@
 <link rel="modulepreload" href="js/options.js">
 <!-- the data files start downloading with the page, not after the 3D library loads (main.js fetches the same URLs) -->
 <link rel="preload" href="data/official.json" as="fetch" crossorigin>
-<link rel="preload" href="data/reports.json" as="fetch" crossorigin>
+<link rel="preload" href="data/reports_lite.json" as="fetch" crossorigin>
 <!-- team_stats.json is only read by team pages: preload it only when the site opens on one -->
 <script>if(/^#(team-.|report-.)/.test(location.hash)){var l=document.createElement("link");l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href="data/team_stats.json";document.head.appendChild(l)}</script>
 <link rel="preload" href="data/replays/index.json" as="fetch" crossorigin>
