@@ -540,14 +540,18 @@ function autonGoals(n) {
 function autonClash(me, other, partner) {
   const a = autonGoals(me), b = autonGoals(other);
   if (!a || !b || a.moved < 0.6 || b.moved < 0.6) return null;
+  // a most-run auton that only ran once isn't much of a habit: say so on the line it drives
+  const once = [me, other].filter((n) => (REP[n]?.sections?.auton?.routes?.[0]?.count ?? 0) < 2);
+  const why = (n) => (REP[n]?.sections?.auton?.seen ?? 0) > 1 ? `${n} hasn't run the same auton twice yet` : `${n}'s auton was seen once`;
+  const q = once.length ? ` (${once.map(why).join("; ")})` : "";
   if (partner) {
-    if (a.start === b.start) return `Both autons start at ${a.start.replace(/^its own /, "your own ")}. Agree on who takes that tile.`;
+    if (a.start === b.start) return `Both autons start at ${a.start.replace(/^its own /, "your own ")}${q}. Agree on who takes that tile.`;
     const both = [...a.goals].filter((g) => b.goals.has(g));
-    return both.length ? `Both autons go to ${both.map(shortGoal).join(" and ")}. Check they don't collide.` : "Your autons don't overlap.";
+    return both.length ? `Both autons go to ${both.map(shortGoal).join(" and ")}${q}. Check they don't collide.` : `Your autons don't overlap${q}.`;
   }
   const theirs = new Set([...b.goals].map((g) => GFLIP[g]));
   const race = [...a.goals].filter((g) => theirs.has(g) && (g === "C" || /neutral/.test(GOALN[g])));
-  return race.length ? `Races you to ${race.map(shortGoal).join(" and ")} in auton.` : null;
+  return race.length ? `Races you to ${race.map(shortGoal).join(" and ")} in auton${q}.` : null;
 }
 const nOn = (R) => { const k = R.n ?? R.matches?.length ?? 0; return `${k} match${k === 1 ? "" : "es"}`; };
 function teamCard(n, side, ev, me, partner) {

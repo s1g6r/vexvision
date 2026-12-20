@@ -387,3 +387,4 @@ tips. Print checks keep the one-page plan on one page.
      scanner back to only older findings. Keep going until the window ends.
 151. iPhone engine (WebKit, touch): shortlisting from the phone pick list and adding a quick note on an Event prep card both work and save.
 152. Teams page list marks teams you've written a note on ("your note"), like the pick list.
+153. Skeptic on auton clash lines ("Your autons don't overlap"): they compare most-run autons, but some teams have never run the same auton twice. Those lines now say so, e.g. "(12543M hasn't run the same auton twice yet)" or "(X's auton was seen once)".
