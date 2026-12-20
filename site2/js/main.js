@@ -1791,7 +1791,8 @@ function setView(v) {
 function rememberPlace(h) {
   const lab = h.startsWith("plan-") ? (() => { const [a, b2, c, d] = h.slice(5).toUpperCase().split("-"); return d ? `the plan for ${a} & ${b2} vs ${c} & ${d}` : null; })()
     : h.startsWith("event-") ? (() => { const [, eid, ...r] = h.split("-"); const ev = OFF.events[eid]; return ev ? `${ev.short.replace(/ \(Fall 2026\)$/, "")}${r.join("-") ? ` for ${r.join("-").toUpperCase()}` : ""}` : null; })()
-    : h.startsWith("team-") && h.length > 5 ? `${h.slice(5).toUpperCase()}'s team page` : null;
+    : h.startsWith("team-") && h.length > 5 ? `${h.slice(5).toUpperCase()}'s team page`
+    : h.startsWith("compare-") ? `comparing ${h.slice(8).toUpperCase().split("~")[0].split("-").join(", ")}` : null;
   if (lab) try { localStorage.setItem("vv-last", JSON.stringify({ h, lab })); } catch {}
 }
 { try { const L = JSON.parse(localStorage.getItem("vv-last") || "null"); const el = document.getElementById("h-resume");
