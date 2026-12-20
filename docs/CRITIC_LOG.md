@@ -321,3 +321,4 @@ tips. Print checks keep the one-page plan on one page.
 102. Teams page list for your next event marks shortlisted teams ("on your shortlist").
 103. Accessibility scan (axe) on team, event, plan, replay and Teams pages after the night's additions: no new problems; only the known heading-order note, and a contrast flag that didn't repeat on re-runs (caught mid-animation).
 104. Screen-reader outline: page headings jumped from level 1 to 3. Headings under each page's title now step down one level at a time; axe shows no issues on Teams, Game plan, Event prep or a team page.
+105. Phone Event prep: the row of match tabs scrolls sideways but looked cut off; it now fades at the right edge like the menu. (Picking a tab already scrolls it into view.)
