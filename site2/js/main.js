@@ -77,13 +77,14 @@ const REP = {};   // filled in place once reports_lite.json lands (see the data-
    has loaded logs an error, so a page that forgot to load its teams fails the site check instead of quietly showing
    "never seen"; a file that fails to load (offline, never visited) is listed in RM_MISS and the page says so. */
 const RM = {}, RM_P = {}, RM_MISS = new Set(), RM_WARNED = new Set(), RM_FAIL = {};
+const LOADED = new Set();   // per-team files fetched before the offline copy was installed: handed to it once it is (see the end)
 // a file that failed counts as loaded (empty) for 30 s, then the next page that needs it tries again
 const rmHave = (t) => t in RM && !(RM_MISS.has(t) && Date.now() - RM_FAIL[t] > 30e3);
 function loadMatches(teams, rep = REP) {
   const want = [...new Set(teams.filter((t) => t && rep[t] && !rmHave(t)))];
   return Promise.all(want.map((t) => (RM_P[t] ||= fetch(`data/rm/${encodeURIComponent(t)}.json`)
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
-    .then((ms) => { RM[t] = Array.isArray(ms) ? ms : []; RM_MISS.delete(t); })
+    .then((ms) => { RM[t] = Array.isArray(ms) ? ms : []; RM_MISS.delete(t); LOADED.add(`data/rm/${encodeURIComponent(t)}.json`); })
     .catch(() => { RM[t] = []; RM_MISS.add(t); RM_FAIL[t] = Date.now(); delete RM_P[t]; }))));
 }
 // one team's stats file: TS[t] once in; TS_TRIED marks teams already asked for (a team with no stats has no file)
@@ -91,7 +92,7 @@ const TS_TRIED = {}, TS_P = {};
 function loadStats(teams) {
   return Promise.all([...new Set(teams.filter((t) => t && !(t in TS_TRIED)))].map((t) => (TS_P[t] ||= fetch(`data/ts/${encodeURIComponent(t)}.json`)
     .then((r) => (r.ok ? r.json() : r.status === 404 ? null : Promise.reject(new Error(r.status))))
-    .then((d) => { if (d) TS[t] = d; TS_TRIED[t] = true; })
+    .then((d) => { if (d) { TS[t] = d; LOADED.add(`data/ts/${encodeURIComponent(t)}.json`); } TS_TRIED[t] = true; })
     .catch(() => { TS_TRIED[t] = Date.now(); delete TS_P[t]; RM_MISS.add(t); RM_FAIL[t] = Date.now(); }))));
 }
 const haveStats = (teams) => teams.every((t) => !t || (t in TS_TRIED && (TS_TRIED[t] === true || Date.now() - TS_TRIED[t] < 30e3)));
@@ -2206,6 +2207,9 @@ watchSpr(document);
 // first visit over slow wifi would compete with the files the page is still waiting for
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   const reg = () => navigator.serviceWorker.register("sw.js").catch(() => {});
+  // the team files this visit fetched before the offline copy took over: save them too, so "open it the night before"
+  // covers your event's teams (once it has taken over, it saves what the page fetches by itself)
+  navigator.serviceWorker.ready.then((r) => { if (LOADED.size) r.active?.postMessage({ cache: [...LOADED] }); }).catch(() => {});
   if (navigator.serviceWorker.controller) reg();   // already installed: just check for an update
   else P_REP.then(() => setTimeout(reg, 3500));
 }
