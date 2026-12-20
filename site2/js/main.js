@@ -1828,7 +1828,7 @@ function route() {
   if (h === "teams" || h === "team-" || h === "report-") { q.value = ""; teamsHome(); }
 }
 {
-  window.VV = { toStage: () => toStage(), STARS, nextEv: () => cornfield, metBefore, evKey, lossesBlock, lossTip, matchBrief, foldWhy, togglePlan, fightLine, UI, UI_SET, TRY, PHONE, UI_AREAS, ALT, $, esc, OFF, REP, TS, IDX, IDXM, NOREP, NOTES, TAKEN, T, frames, evList, ord, pct, bar, tlink, shortEv, evName, evDate, rank, nOn, thumb, watchSpr,
+  window.VV = { matchRecap, toStage: () => toStage(), STARS, nextEv: () => cornfield, metBefore, evKey, lossesBlock, lossTip, matchBrief, foldWhy, togglePlan, fightLine, UI, UI_SET, TRY, PHONE, UI_AREAS, ALT, $, esc, OFF, REP, TS, IDX, IDXM, NOREP, NOTES, TAKEN, T, frames, evList, ord, pct, bar, tlink, shortEv, evName, evDate, rank, nOn, thumb, watchSpr,
     teamRows, coverage, reportParts, matchList, sideLine, scoutBlock, officialBlock, noteBox, watchouts, teamCard, planBlock, jumpStrip, matchView, evMatches, pickTable, pickFit, mixScores, autonClash,
     showTeam, showReport, sentenceFor, lead, fromN, watchBtn, repAvg, GKEY, PICK_SORTS, fillEvents, pickMatch, where, statsLink, yt, ytAt, drawNew: () => drawNew(), loadReplay: (...a) => loadReplay(...a), rpThumb: (x) => thumb(TH?.map?.[x.id] ? x.id : x.video) };
   try { await import("./options.js"); } catch (e) { console.error(e); }
@@ -1905,6 +1905,23 @@ function buzzLeague() { return BUZZ_LG ||= (() => { const W = { red: ["S", "W"],
     for (const A of ["red", "blue"]) { const O = A === "red" ? "blue" : "red", ts = W[A].map((w) => x.bz.t[w]).filter(Boolean); if (!ts.length) continue;
       const k = (o.rs > o.bs) === (A === "red") ? "win" : "loss"; c[k][1]++; if (ts.some((t) => t[0] === O)) c[k][0]++; } }
   return { win: c.win[1] ? c.win[0] / c.win[1] : null, loss: c.loss[1] ? c.loss[0] / c.loss[1] : null, n: c.win[1] + c.loss[1] }; })(); }
+/* after a match: what the camera saw at the buzzer for your alliance (Event prep, played matches) */
+function matchRecap(ev, m, me) {
+  const x = IDX.find((y) => evKey(y.event) === evKey(ev.short) && y.match === m.m && y.bz);
+  if (!x) return "";
+  const A = (x.red || []).includes(me) ? "red" : (x.blue || []).includes(me) ? "blue" : null; if (!A) return "";
+  const O = A === "red" ? "blue" : "red", W = { red: [["S", "bottom"], ["W", "left"]], blue: [["N", "bottom"], ["E", "left"]] };
+  const clock = (l) => `${Math.floor(l / 60)}:${String(l % 60).padStart(2, "0")} left`;
+  const bits = []; let steal = null, any = false;
+  for (const [w, name] of W[A]) { const t = x.bz.t[w]; if (!t) continue; any = true;
+    if (t[0] === O) { bits.push(`your ${name} Toggle ended ${O}${t[1] != null ? `, taken with ${clock(t[1])}` : ""}`); if (t[2] != null && steal == null) steal = t[2]; }
+    else if (t[0] === A) bits.push(`your ${name} Toggle held`); else bits.push(`your ${name} Toggle wasn't set`); }
+  for (const [w, name] of W[O]) { const t = x.bz.t[w]; if (!t) continue; any = true;
+    if (t[0] === A) { bits.push(`you held their ${name} Toggle`); if (t[2] != null && steal == null) steal = t[2]; } }
+  if (x.bz.m) { const [r, b] = x.bz.m, mine = A === "red" ? r : b, th = A === "red" ? b : r; if (mine || th) bits.push(`Midfield at the end: you ${mine}, them ${th}`); }
+  if (!any) bits.push("the camera couldn't read the Toggles at the end");
+  return `<p class="pm-recap"><b>At the buzzer, as far as the camera can tell:</b> ${esc(bits.join("; "))}. ${watchBtn(x, steal != null ? Math.max(0, steal - 6) : null, steal != null ? "Watch the Toggle change" : "Watch the match")}</p>`;
+}
 /* how a team's losses on video ended, from the buzzer summary in index.json: its own Toggles, theirs, the Midfield */
 setInterval(() => document.querySelectorAll("[data-ago]").forEach((e) => (e.textContent = checkedAgo(e.dataset.ago))), 60e3);
 // "12 min ago" for the last few hours (what matters on event day), the date and time after that

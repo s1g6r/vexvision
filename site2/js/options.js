@@ -86,7 +86,7 @@ function queueLine(ev, m, v) {
 function pcPanel() {
   const { ev, me, mine, i } = pcState, m = mine[i], v = V.matchView(m, me);
   return `<div class="pm pm-c"><div class="pm-head"><b>${esc(m.m)}</b><span>${v.red ? "Red" : "Blue"} alliance${v.win != null ? ` · ${Math.round(v.win * 100)}% to win going in` : ""}</span>${queueLine(ev, m, v)}${v.done ? `<span class="res">${v.res} ${v.my}–${v.th}</span>` : ""}</div>
-    ${V.matchBrief(me, v.partner[0], v.op)}${planNoCaption(me, v.partner[0], v.op)}${(() => { const tp = V.togglePlan(me, v.partner[0], v.op); return tp ? `<div class="gp-card tp-card">${V.foldWhy(tp)}</div>` : ""; })()}${V.metBefore(me, v.partner[0], v.op, `${V.evKey(ev.short)}|${m.m}`)}
+    ${v.done ? V.matchRecap(ev, m, me) : ""}${V.matchBrief(me, v.partner[0], v.op)}${planNoCaption(me, v.partner[0], v.op)}${(() => { const tp = V.togglePlan(me, v.partner[0], v.op); return tp ? `<div class="gp-card tp-card">${V.foldWhy(tp)}</div>` : ""; })()}${V.metBefore(me, v.partner[0], v.op, `${V.evKey(ev.short)}|${m.m}`)}
     <div class="pm-grid">${v.partner.map((p) => cardOnce(p, v.side, ev, me, clashLine(V.autonClash(me, p, true)))).join("")}${v.op.map((o) => cardOnce(o, v.oside, ev, me, clashLine(V.autonClash(me, o, false)), true)).join("")}</div>
     <div class="pc-step">${i > 0 ? `<button type="button" class="btn ghost" data-pc="${i - 1}">Back to ${esc(shortM(mine[i - 1].m))}</button>` : "<span></span>"}${i < mine.length - 1 ? `<button type="button" class="btn ghost" data-pc="${i + 1}">On to ${esc(shortM(mine[i + 1].m))}</button>` : ""}</div></div>`;
 }
@@ -389,6 +389,7 @@ css.textContent = `
 .pc-queue{margin-left:10px;color:var(--gold);font-size:13.5px;font-weight:600}
 .tc-notes{margin-top:8px}.tc-notes > summary{cursor:pointer;font-size:13.5px;color:var(--gold);list-style:none}.tc-notes > summary::-webkit-details-marker{display:none}.tc-notes .notes{margin:8px 0 0}.tc-notes .notes label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tc-notes:not([open]) > summary::after{content:""}
+.pm-recap{margin:10px 0 4px;font-size:14.5px;line-height:1.55;color:var(--mute)}.pm-recap b{color:var(--ink);font-weight:600}.pm-recap .watch{margin-left:6px}
 .tf-all{display:flex;justify-content:flex-end;margin:4px 0 -2px}
 @media print{.tf-all,.th-acts,.loss-list .watch{display:none}}
 .fold{margin-top:12px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}

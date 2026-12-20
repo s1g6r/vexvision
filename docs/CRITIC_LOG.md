@@ -416,3 +416,4 @@ tips. Print checks keep the one-page plan on one page.
 179. Search placeholder reworded so the compare hint reads as optional.
 180. Goal check after 180 rounds: on target. 171-180: partner-friendly plan wording, compare page grown (speed, cycle time, unknown teams, phone layout) and reachable by typing "A vs B", WebKit pass, "How the numbers are made" in every footer for anyone deciding whether to trust the site.
 181. Alliance selection on a phone: marking a team picked keeps your place in the list (no jump). No change.
+182. Coach reviewing an event afterwards: each played match in Event prep now starts with what the camera saw at the buzzer for your alliance ("your left Toggle ended blue, taken with 0:13 left; you held their bottom Toggle; Midfield at the end: you 1, them 1") and a button that jumps the replay to just before the Toggle changed.
