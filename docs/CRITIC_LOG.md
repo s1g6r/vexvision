@@ -149,3 +149,6 @@ schedule on laptop, keyboard use.
     autons clash with 2360S's (same start tile or same Goals), which you only learned by reading across to the
     "With you" column. Each best bet now says so, and if none fits, the line adds the best likely-available team
     whose auton does fit (2827B, 94%).
+46. Phone user in the pits opening Event prep: the event picker, team box and button filled the first screen, so the
+    plan for the next match started below the fold every time. Once an event is loaded on a phone, the form folds
+    into a "Change event or team" button and the first match's plan starts on the first screen.

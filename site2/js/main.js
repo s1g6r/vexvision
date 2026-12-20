@@ -480,7 +480,8 @@ const cornfield = (() => {
 })();
 if (cornfield) $("#prep-ev").value = cornfield[0];
 $("#prep-team").value = "2360A";
-$("#prep-form").addEventListener("submit", (e) => { e.preventDefault(); location.hash = `event-${$("#prep-ev").value}-${$("#prep-team").value.trim().toUpperCase()}`; });
+$("#prep-change").addEventListener("click", () => { $("#prep").classList.add("editing"); $("#prep-team").focus(); });
+$("#prep-form").addEventListener("submit", (e) => { e.preventDefault(); $("#prep").classList.remove("editing"); location.hash = `event-${$("#prep-ev").value}-${$("#prep-team").value.trim().toUpperCase()}`; });
 function watchouts(R) {
   const S = R.sections || {}, out = [];
   const r0 = S.auton?.routes?.[0];
@@ -1608,7 +1609,7 @@ const viewOf = (h) => /^(plan)(-|$)/.test(h) ? "plan" : /^(event-|prep$)/.test(h
 function markHeading(v = document.body.dataset.view) {
   document.querySelectorAll("[data-h1]").forEach((h) => { h.removeAttribute("aria-level"); h.removeAttribute("role"); h.removeAttribute("data-h1"); });
   if (v === "home") return;
-  const sec = document.getElementById(v), cands = sec ? [...sec.querySelectorAll(".head h2, #result .tname")] : [];
+  const sec = document.getElementById(v), cands = sec ? [...sec.querySelectorAll(".head h2, #result .tname, .ev-title")] : [];
   const h = cands.find((x) => x.offsetParent !== null);
   if (h) { h.setAttribute("role", "heading"); h.setAttribute("aria-level", "1"); h.setAttribute("data-h1", ""); }
 }
