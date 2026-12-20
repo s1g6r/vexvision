@@ -88,3 +88,5 @@ an empty clock pill.
 25. Keyboard: focus outlines already present. No change.
 26. Phone on slow wifi, load size: live site ready in 4.0 s. reports.json carried seven per-match working fields the
     site never reads; dropped (5.3 → 4.6 MB raw, about 730 KB gzipped), also in scout_report.py.
+27. Coach, IPSD League page: the screen-reader labels from round 24 showed on screen ("Event", "Your team"): the
+    hiding rule had landed inside the print styles. Moved; the site check now fails if such a label shows.

@@ -72,6 +72,10 @@ async def main():
                     sw = await pg.evaluate("document.documentElement.scrollWidth")
                     if sw > st["w"] + 1:
                         problems.append(f"{screen} home: the game plan makes the page {sw} px wide")
+                    # screen-reader labels stay out of sight
+                    vis = await pg.evaluate("[...document.querySelectorAll('.vh')].filter((e) => e.getBoundingClientRect().width > 2).length")
+                    if vis:
+                        problems.append(f"{screen} home: {vis} screen-reader-only labels are showing")
                     # the Teams page before a search lists the teams at the next event
                     await pg.evaluate("location.hash = 'teams'")
                     try:
