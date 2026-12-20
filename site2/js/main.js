@@ -1194,8 +1194,8 @@ function land(el) {
   let left = 12; const stop = () => { clearInterval(landTimer); ["wheel", "touchstart", "keydown"].forEach((k) => removeEventListener(k, stop)); };
   ["wheel", "touchstart", "keydown"].forEach((k) => addEventListener(k, stop, { passive: true, once: true }));
   landTimer = setInterval(() => {
-    const top = el.getBoundingClientRect().top;
-    if (Math.abs(top - 72) > 40) el.scrollIntoView({ behavior: "auto" });
+    const top = el.getBoundingClientRect().top, want = parseFloat(getComputedStyle(el).scrollMarginTop) || 72;
+    if (Math.abs(top - want) > 40) el.scrollIntoView({ behavior: "auto" });
     if (--left <= 0) stop();
   }, 250);
 }

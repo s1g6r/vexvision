@@ -491,6 +491,10 @@ a{color:#111}
 @media print{.fresh{display:none}}
 .tp-card .tp{margin:0;padding:0;background:none}
 .gp-rules summary small{font:400 13px Geist,sans-serif;color:var(--mute);margin-left:8px}
+#teams:has(#result .tname) .head{display:none}
+details .off-head > b{display:none}
+#result,#prep-out,#plan-out,.sec .head{scroll-margin-top:84px}
+@media(max-width:640px){#result,#prep-out,#plan-out,.sec .head{scroll-margin-top:126px}}
 .gp-brief{margin-top:18px;padding:20px 22px;border-radius:22px;background:var(--panel2);border:1px solid color-mix(in oklab,var(--gold) 35%,var(--line))}
 .gp-brief h4{margin:0 0 10px;font:800 26px/1 "Big Shoulders Display",sans-serif}
 .gp-brief ol{list-style:none;margin:0;padding:0;display:grid;gap:0}

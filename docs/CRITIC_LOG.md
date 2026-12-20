@@ -34,3 +34,7 @@ Each round: task → worst problem found → fix → site check → commit → d
 5. Captain, pick list. Sorting by "Still there" put the weakest teams first (nobody picks them, so they're always
    there). Now "Best still there" ranks by rating times the chance it's still available, and the forecast line names
    the three best bets still likely there (e.g. 499R 85%, 355V 84%, 99371F 90% for 2360S at Great Lakes #1).
+6. Coach, scouting report. Trust is good (every section says how many matches it's from, with clips to check), but the
+   report opened with the big "Look up who you play next" header, and "Official results" was a heading inside a
+   section with the same name. The header now hides once a team is showing (search box stays), the inner repeat is
+   gone, and on phones the team name no longer lands under the two-row top bar (landing offset now follows the bar).
