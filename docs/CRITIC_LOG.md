@@ -125,3 +125,6 @@ the Mac), team_stats.json still loads up front (2.8 MB raw).
 38. Driver looking for their own matches on the Replay page: the cards gave match, teams and event but not how it
     went, so finding "the one we lost" meant opening each. Every card now shows the official score; with a team
     typed it reads from that team's side ("Won 58–20", "Lost 0–38").
+39. Laptop user (1366x768) watching a replay: the 16:9 field plus the play bar was taller than the screen, so you
+    couldn't see the field and the Pause button / timeline together. The field's height is now capped to the
+    screen, so both fit on common laptop sizes.
