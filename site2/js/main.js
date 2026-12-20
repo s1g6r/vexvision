@@ -862,10 +862,10 @@ document.addEventListener("click", (e) => {
   const order = [...tmp.querySelectorAll("[data-pick-n]")].map((a) => a.dataset.pickN);
   const byN = Object.fromEntries(ev.teams.map((t) => [t.n, t]));
   const q = (v) => { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
-  const head = ["Rank", "Team", "Name", "Rating", "Record", "Points a match", "Skills", ...(MS ? ["Your mix"] : []), "How it plays", "Matches on video", ...(me && REP[me] ? ["With " + me] : []), "Picked", "Your notes"];
+  const head = ["Rank", "Team", "Name", "Rating", "Record", "Points a match", "Skills", ...(MS ? ["Your mix"] : []), "How it plays", "Matches on video", ...(me && REP[me] ? ["With " + me] : []), "Picked", "Shortlist", "Your notes"];
   const rows = order.map((n, i) => { const t = byN[n], f = pickFit(me, n);
     return [(TAKEN[w.dataset.ev] || []).includes(n) ? "" : i + 1, n, t.name, t.rating != null ? Math.round(t.rating) : "", rowNums(ev, t).record, rowNums(ev, t).avg != null ? Math.round(rowNums(ev, t).avg) : "", rowNums(ev, t).skills, ...(MS ? [MS[n].score >= 0 ? Math.round(MS[n].score * 100) : ""] : []),
-      REP[n] ? (REP[n].tags.join("; ") || "Scouted") : "", REP[n]?.n ?? 0, ...(me && REP[me] ? [f ? f.text : ""] : []), (TAKEN[w.dataset.ev] || []).includes(n) ? "Yes" : "", NOTES[n] || ""]; });
+      REP[n] ? (REP[n].tags.join("; ") || "Scouted") : "", REP[n]?.n ?? 0, ...(me && REP[me] ? [f ? f.text : ""] : []), (TAKEN[w.dataset.ev] || []).includes(n) ? "Yes" : "", (STARS[w.dataset.ev] || []).includes(n) ? "Yes" : "", NOTES[n] || ""]; });
   const csv = "\ufeff" + [head, ...rows].map((r) => r.map(q).join(",")).join("\r\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
   a.download = `pick list ${(ev.short || "event").replace(/ \(Fall 2026\)$/, "")}${me ? " " + me : ""}.csv`; document.body.append(a); a.click(); a.remove();

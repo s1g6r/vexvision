@@ -278,3 +278,4 @@ camera can tell" or give counts).
     sits inside the opened row so the row stays one clean line.
 85. Captain with a shortlist: the forecast line now starts with each shortlisted team's chance of still being there
     when you choose ("Your shortlist: 2360C (51% there), 2360A (likely gone)").
+86. The pick list's spreadsheet download now has a Shortlist column next to Picked.
