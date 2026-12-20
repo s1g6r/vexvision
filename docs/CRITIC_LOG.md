@@ -31,3 +31,6 @@ Each round: task → worst problem found → fix → site check → commit → d
    link to the full Game plan; the Toggle plan steps fold behind "Show the numbers". Seeing them side by side showed a
    contradiction: the Toggle plan sent a robot for their Toggle while The calls said it wasn't worth the trip. The
    Toggle plan now uses the same yellow-halves test (not worth it → says so; close call → "if you count N or more").
+5. Captain, pick list. Sorting by "Still there" put the weakest teams first (nobody picks them, so they're always
+   there). Now "Best still there" ranks by rating times the chance it's still available, and the forecast line names
+   the three best bets still likely there (e.g. 499R 85%, 355V 84%, 99371F 90% for 2360S at Great Lakes #1).

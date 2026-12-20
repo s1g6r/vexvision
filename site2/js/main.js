@@ -638,7 +638,7 @@ function togglePlan(me, partner, op) {
     <p class="role">From these teams' tracked matches: trips are visits to the other alliance's Toggles. Your side is bottom left.</p></div></div>`;
 }
 /* ---------- pick list ---------- */
-const PICK_SORTS = [["rating", "Rating"], ["avg", "Points"], ["skills", "Skills"], ["video", "Most on video"], ["tog", "Toggle trips"], ["pins", "Pins on video"], ["fit", "Fits with you"], ["still", "Still there"], ["mix", "Your mix"]];
+const PICK_SORTS = [["rating", "Rating"], ["avg", "Points"], ["skills", "Skills"], ["video", "Most on video"], ["tog", "Toggle trips"], ["pins", "Pins on video"], ["fit", "Fits with you"], ["still", "Best still there"], ["mix", "Your mix"]];
 const togTrips = (n) => { const F = REP[n]?.sections?.fight; return F && F.n >= 2 ? F.trips : null; };
 /* your own mix: each slider weighs one thing, compared only with the other teams at this event */
 const MIX_KEYS = [["rating", "Rating", (t) => t.rating], ["avg", "Points a match", (t) => t.avg], ["skills", "Skills", (t) => t.skills],
@@ -723,12 +723,13 @@ function draftForecast(ev, me, gone = new Set()) {
     pickers: [...pickers].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, c]) => [n, c / R]),
     final: ev.status === "done" };
 }
-function draftLine(D, me) {
+function draftLine(D, me, ev) {
   if (!D || !me) return "";
   if (D.settled) return `<p class="draft"><b>${esc(me)} is already on an alliance.</b></p>`;
   const when = D.final ? "the final rankings" : `the rankings as of ${esc(new Date(OFF.fetched).toLocaleString([], { hour: "numeric", minute: "2-digit" }))}; they can still move until qualifications end`;
   const ord = (k) => { const r = Math.round(k); return r + (["th", "st", "nd", "rd"][(r % 100 > 10 && r % 100 < 14) ? 0 : r % 10] || "th"); };
-  if (D.cap >= 0.3) return `<p class="draft"><b>${esc(me)} is ${ord(D.rank)} in the rankings: about ${pct(D.cap)} to choose as a captain, usually ${ord(D.seed)} to choose.</b> The Still there column is each team's chance of being available when you choose${D.picked >= 0.05 ? `; ${pct(D.picked)} of the time a higher captain takes you first` : ""}. From ${when}.</p>`;
+  if (D.cap >= 0.3) return `<p class="draft"><b>${esc(me)} is ${ord(D.rank)} in the rankings: about ${pct(D.cap)} to choose as a captain, usually ${ord(D.seed)} to choose.</b> ${(() => { const best = ev ? ev.teams.filter((t) => t.n !== me && (D.there.get(t.n) ?? 0) >= 0.5).sort((a, b) => D.there.get(b.n) * (b.rating ?? 0) - D.there.get(a.n) * (a.rating ?? 0)).slice(0, 3) : [];
+    return best.length ? ` Best bets still likely there: ${best.map((t) => `<a href="#team-${esc(t.n)}">${esc(t.n)}</a> (${pct(D.there.get(t.n))})`).join(", ")}.` : ""; })()} The Still there column is each team's chance of being available when you choose${D.picked >= 0.05 ? `; ${pct(D.picked)} of the time a higher captain takes you first` : ""}. From ${when}.</p>`;
   return `<p class="draft"><b>${esc(me)} is ${D.rank ? ord(D.rank) : "unranked"}: about ${pct(D.picked)} to be picked${D.pickers.length ? `, most often by ${D.pickers.map(([n, p]) => `${esc(n)} (${pct(p)})`).join(", ")}` : ""}.</b> From ${when}.</p>`;
 }
 /* teams already picked during alliance selection, per event, on this device */
@@ -748,7 +749,7 @@ function pickTable(ev, me, key) {
   const SN = !evStarted(ev), D = draftForecast(ev, me, tk);
   const num = (t, k) => rowNums(ev, t)[k];
   const val = { rating: (t) => t.rating ?? -1, avg: (t) => num(t, "avg") ?? -1, skills: (t) => num(t, "skills") ?? -1,
-    still: (t) => t.n === me || !D?.there?.get(t.n) ? -1 : D.there.get(t.n) * 1000 + (t.rating ?? 0), video: (t) => REP[t.n] ? (REP[t.n].n ?? 0) : -1,
+    still: (t) => t.n === me || !D?.there?.get(t.n) ? -1 : D.there.get(t.n) * (t.rating ?? 0), video: (t) => REP[t.n] ? (REP[t.n].n ?? 0) : -1,
     fit: (t) => { if (t.n === me) return -1e9; const f = pickFit(me, t.n); return (f ? (f.ok ? 2 : 0.5) : REP[t.n] ? 1 : 0) * 1000 + (t.rating ?? 0); },
     tog: (t) => togTrips(t.n) ?? -1, pins: (t) => REP[t.n]?.sections?.scored?.pts ?? -1, mix: (t) => MS[t.n].score }[key];
   const MS = key === "mix" ? mixScores(ev) : null;
@@ -756,7 +757,7 @@ function pickTable(ev, me, key) {
   const eid0 = evId(ev), full = PICK_ALL.has(eid0) || all.length <= 16;
   const list = full ? all : all.filter((t, i) => i < 12 || t.n === me);
   let rank = 0;
-  return `${draftLine(D, me)}<table class="pick"><thead><tr><th class="n">#</th><th>Team</th><th class="n">Rating</th><th class="n">${SN ? "Season record" : "Record"}</th><th class="n" ${SN ? 'title="Average alliance score over the events it has played this season"' : ""}>Points</th><th class="n">${SN ? "Best skills" : "Skills"}</th>${D && D.cap >= 0.3 ? '<th class="n" title="Chance it is still available when you choose, from the rankings">Still there</th>' : ""}${MS ? '<th class="n">Mix</th>' : ""}<th class="n" title="How often its alliance won the autonomous bonus (official results)">Auton</th><th class="n" title="Pin points a match on video, scaled across streams">Pins</th><th class="n" title="Trips to the other alliance's Toggles a match">Trips</th><th>How it plays</th>${me && REP[me] ? "<th>With you</th>" : ""}<th><span class="sr">Picked</span></th></tr></thead><tbody>
+  return `${draftLine(D, me, ev)}<table class="pick"><thead><tr><th class="n">#</th><th>Team</th><th class="n">Rating</th><th class="n">${SN ? "Season record" : "Record"}</th><th class="n" ${SN ? 'title="Average alliance score over the events it has played this season"' : ""}>Points</th><th class="n">${SN ? "Best skills" : "Skills"}</th>${D && D.cap >= 0.3 ? '<th class="n" title="Chance it is still available when you choose, from the rankings">Still there</th>' : ""}${MS ? '<th class="n">Mix</th>' : ""}<th class="n" title="How often its alliance won the autonomous bonus (official results)">Auton</th><th class="n" title="Pin points a match on video, scaled across streams">Pins</th><th class="n" title="Trips to the other alliance's Toggles a match">Trips</th><th>How it plays</th>${me && REP[me] ? "<th>With you</th>" : ""}<th><span class="sr">Picked</span></th></tr></thead><tbody>
     ${list.map((t) => { const f = pickFit(me, t.n), gone = tk.has(t.n), rn = rowNums(ev, t); return `<tr data-pick-n="${esc(t.n)}" class="${t.n === me ? "me" : ""}${gone ? " taken" : ""}"><td class="n">${gone ? "–" : ++rank}</td><td><b><a href="#team-${esc(t.n)}">${esc(t.n)}</a></b><small style="display:block;color:var(--mute)">${esc(t.name || "")}</small></td><td class="n">${t.rating != null ? Math.round(t.rating) : "–"}</td><td class="n">${esc(rn.record || "–")}</td><td class="n">${rn.avg != null ? Math.round(rn.avg) : "–"}</td><td class="n">${rn.skills ?? "–"}</td>${D && D.cap >= 0.3 ? `<td class="n">${t.n === me || gone || D.there.get(t.n) == null ? "–" : D.there.get(t.n) < 0.03 ? `<span class="still gone">Gone</span>` : `<span class="still" style="--v:${D.there.get(t.n).toFixed(2)}">${pct(D.there.get(t.n))}</span>`}</td>` : ""}${MS ? `<td class="n">${MS[t.n].score >= 0 ? Math.round(MS[t.n].score * 100) + (MS[t.n].part ? "<small>*</small>" : "") : "–"}</td>` : ""}
       <td class="n">${autonShare(t.n) ? pct(autonShare(t.n).share) : "–"}</td><td class="n">${REP[t.n]?.sections?.scored ? Math.round(REP[t.n].sections.scored.pts) : "–"}</td><td class="n">${togTrips(t.n) != null ? togTrips(t.n).toFixed(1) : "–"}</td>
       <td>${REP[t.n] ? `<div class="tags">${(REP[t.n].tags.length ? REP[t.n].tags : ["Scouted"]).slice(0, 1).map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : `<span class="role" style="color:var(--mute);font-size:13px">Not on video yet</span>`}</td>${me && REP[me] ? `<td>${f ? `<span class="fit ${f.ok ? "ok" : "no"}">${f.text}</span>` : `<span class="role" style="color:var(--mute);font-size:13px">–</span>`}</td>` : ""}<td>${t.n === me ? "" : `<button type="button" class="take" data-n="${esc(t.n)}" aria-pressed="${gone}">${gone ? "Picked" : "Mark picked"}</button>`}</td></tr>`; }).join("")}
