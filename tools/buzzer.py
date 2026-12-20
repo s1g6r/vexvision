@@ -24,7 +24,8 @@ def buzz(R):
         # seconds left on the match clock when it last changed colour (None if it never changed in driver control)
         took = ss[k][0] if k > 0 and ss[k][0] > drv else None
         left = None if took is None else max(0, round(end - took))
-        tog[wall] = [last, left, took]  # took: replay time, for a Watch button
+        seen = max(0, round(end - ss[-1][0]))  # seconds left on the clock at the last reading of this wall
+        tog[wall] = [last, left, took, seen]  # took: replay time, for a Watch button
     mid = {"red": 0, "blue": 0}
     for r in R.get("robots") or []:
         pts = [p for p in r.get("path") or [] if p[0] <= end]
