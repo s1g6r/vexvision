@@ -305,3 +305,15 @@ tips. Print checks keep the one-page plan on one page.
 97. Game plan with the same team typed twice ("2360A & 2360A vs...") built a nonsense plan. It now asks for four different teams.
 98. Event prep for a finished event with a team that wasn't there said "before the schedule comes out"; that part now only shows before a schedule exists.
 99. Pipeline: tools/finalize.py now runs the buzzer summaries after it merges the replay index, so new replays get "How its losses went" data without a manual step.
+100. Goal check after 100 rounds, the big one. Measured against "help 2360A win more matches and pick better
+     partners, with usable scouting that never shows unknowns as known":
+     - Win more matches: the plan card per match, the Toggle reader rebuild (most matches now have read Toggles),
+       "how its losses went" per opponent with the 54%/25% league baseline, played-before history, shareable replay
+       moments for the drive team.
+     - Pick better partners: alliance forecast with auton-clash flags and the best fitting pick, Shortlist,
+       partners-before records, notes on the pick list, a row list that works on tablets.
+     - Usable: words on the home page at once, both big files load in the background, phone forms fold away, every
+       section can be opened at once, prints fixed.
+     - Honest: small samples say so (one/two matches, under six sightings), "Robots like yours" only calls a winner
+       past the luck margin, loading/failed states never draw "no scouting".
+     Nothing has drifted from the goal. Rounds 101+ keep the same loop.
