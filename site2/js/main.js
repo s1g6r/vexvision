@@ -1,6 +1,7 @@
-import { createField } from "./field3d.js";
-import { mountReplay } from "./replay.js";
-import { analyzeImage } from "./analyze.js";
+// The 3D library (about 420 KB compressed) is loaded only when a 3D view is about to be shown, so it never holds up
+// Event prep, a team page or a plan on slow wifi: ensure3D() before the hero, Read a frame or a replay is built.
+let createField = null, P3D = null;
+const ensure3D = () => (P3D ||= import("./field3d.js").then((m) => { createField = m.createField; }));
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -88,6 +89,7 @@ function loadMatches(teams, rep = REP) {
     .then((ms) => { RM[t] = Array.isArray(ms) ? ms : []; RM_MISS.delete(t); })
     .catch(() => { RM[t] = []; RM_MISS.add(t); RM_FAIL[t] = Date.now(); delete RM_P[t]; }))));
 }
+const viewOf0 = (h) => (/^(plan(-|$)|event-|prep$|team-|report-|compare-|teams$|result$)/.test(h) ? "" : "3d");   // front page, replay, Read a frame
 const viewOfEarly = (h) => (/^(team-|report-|compare-|teams$|result$)/.test(h) ? "teams" : "");
 const haveMatches = (teams) => teams.every((t) => !t || !REP[t] || rmHave(t));
 function matchesOf(t) {
@@ -117,13 +119,14 @@ const LG = (() => { const T = STRAT.trip_success; const tripIn = T && T.took ? M
 const NOOP = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : typeof k === "symbol" || k === "then" ? undefined : k === "length" ? 0 : NOOP), apply: () => NOOP, set: () => true });
 function no3d(e) { console.warn("3D view unavailable:", e?.message || e); document.documentElement.classList.add("no3d"); return NOOP; }
 function stageField(canvas, marks, frame, opts = {}) {
+  if (!createField) { console.error("vexvision: a 3D view was used before the 3D library loaded"); return NOOP; }
   try { return stageField3d(canvas, marks, frame, opts); } catch (e) { return no3d(e); }
 }
 // a 3D view built the first time anything uses it: opening the site on Event prep, a team page or a plan then builds
 // no 3D at all (on a slow phone that saved seconds before the first screen)
 function lazyStage(make) {
   let real = null;
-  const get = () => (real ||= make());
+  const get = () => { if (real) return real; const r = make(); if (createField) real = r; return r; };   // not kept if the library wasn't in yet
   return new Proxy({}, { get: (t, k) => { const r = get(), v = r[k]; return typeof v === "function" ? v.bind(r) : v; }, set: (t, k, v) => { get()[k] = v; return true; } });
 }
 function stageField3d(canvas, marks, frame, opts = {}) {
@@ -266,10 +269,10 @@ function fadeLines(to, ms) {
   const step = (now) => { const t = clamp((now - t0) / ms, 0, 1); m.opacity = from + (to - from) * t; H.touch(); if (t < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
-const startIntro = () => { H.placeLabels("photo"); intro(); };
+const startIntro = () => ensure3D().then(() => { H.placeLabels("photo"); intro(); });
 // (an img with no src counts as "complete": the photo only gets its src on the front page, so wait for a real load)
 if (photo.getAttribute("src") && photo.complete && photo.naturalWidth) startIntro(); else photo.addEventListener("load", startIntro, { once: true });
-$("#h-replay").addEventListener("click", () => { document.documentElement.classList.remove("seen"); intro(); });
+$("#h-replay").addEventListener("click", () => { document.documentElement.classList.remove("seen"); ensure3D().then(intro); });
 
 // nav background after the hero
 const nav = $("#nav");
@@ -289,25 +292,26 @@ window.__S = S;
 let sMode = "photo", sIndex = 1;
 // Read a frame's broadcast photos (about 100 KB each) are only fetched once that page is shown, so they don't
 // compete with the scouting data when the site opens on another page
-let readSeen = false;
+let readSeen = false, s3d = false;   // s3d: the 3D library is in, so Read a frame's 3D view can be built
 const readImg = (img, src) => { if (readSeen) img.src = src; else img.dataset.lazySrc = src; };
 function revealRead() {
   const first = !readSeen; readSeen = true;
   document.querySelectorAll("#read img[data-lazy-src]").forEach((i) => { i.src = i.dataset.lazySrc; delete i.dataset.lazySrc; });
-  if (first) pickMatch(sIndex);   // builds the 3D view and puts the chosen frame on it
+  if (first) ensure3D().then(() => { s3d = true; pickMatch(sIndex); });   // builds the 3D view and puts the chosen frame on it
 }
 function pickMatch(i) {
   sIndex = i; const f = frames[i];
   $("#matches").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.i === String(i)));
   readImg(sphoto, f.img); sphoto.alt = `${f.match} at ${f.event}, as broadcast`;
-  if (readSeen) { S.setFrame(f); setMode("photo", true); }   // the 3D view is built once Read a frame is shown (revealRead)
+  if (s3d) { S.setFrame(f); setMode("photo", true); }   // the 3D view is built once Read a frame is shown (revealRead)
   $("#s-tag").textContent = `${f.event} · ${f.match}${f.clock ? " · " + f.clock + " left" : ""}`;
   $("#s-vs").innerHTML = f.red.length || f.blue.length
     ? `<span class="r">${f.red.map(esc).join(" &amp; ")}</span><span class="m">vs</span><span class="b">${f.blue.map(esc).join(" &amp; ")}</span>` : "";
   $("#s-facts").innerHTML = f.robots.map((r, k) => `<div class="fact" style="--c:var(--${r.side || "mute"})"><div class="k"><i></i>${r.side ? (r.side === "red" ? "Red" : "Blue") + " alliance" : "Alliance colour not read"}</div><b>${esc(r.team || "Robot " + (k + 1))}</b><span>${where(r)}</span></div>`).join("");
-  if (readSeen) requestAnimationFrame(() => S.placeLabels("photo"));
+  if (s3d) requestAnimationFrame(() => S.placeLabels("photo"));
 }
 function setMode(m, instant) {
+  if (!s3d) return;
   sMode = m;
   [...document.querySelectorAll("#read .seg button")].forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === m));
   const boxes = [...$("#s-marks").children];
@@ -334,6 +338,8 @@ async function useFile(file) {
   setView("read"); $("#read").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   stage.classList.add("busy");
   try {
+    await ensure3D(); s3d = true;
+    const { analyzeImage } = await import("./analyze.js");
     const f = await analyzeImage(file, (m) => ownStatus(m));
     stage.classList.remove("busy");
     if (f.error) { sphoto.src = f.url; stage.classList.remove("three"); $("#s-marks").innerHTML = ""; return ownStatus(f.error, true); }
@@ -560,6 +566,8 @@ const cornfield = (() => {
   return mine.find(([, e]) => e.date >= today) || mine[mine.length - 1] || next || [...evList].sort((a, b) => b[1].date.localeCompare(a[1].date))[0];
 })();
 if (cornfield) $("#prep-ev").value = cornfield[0];
+// the 3D library: right away on the pages that show 3D, otherwise a few seconds after the scouting data, ready for later
+if (viewOf0(decodeURIComponent(location.hash.slice(1))) === "3d") ensure3D(); else P_REP.then(() => setTimeout(ensure3D, 3000));
 // start the per-team match files for the page being opened as soon as the reports land, instead of after the rest of
 // the page has been set up (registered before the main reports handler, so REP isn't filled yet: pass the reports)
 P_REP.then((r) => {
@@ -2173,6 +2181,7 @@ async function loadReplay(id, autoplay, start = null) {
   const SCORING = await (window.__scoring ??= fetch("data/scoring.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
   const no3dNote = () => { const st = rpRoot.querySelector(".rp-stage"); if (st && !st.querySelector(".rp-no3d")) st.insertAdjacentHTML("afterbegin", `<p class="rp-no3d">This browser couldn't start the 3D field, so replays can't play here. Everything else on the site works.</p>`); };
   if (document.documentElement.classList.contains("no3d")) return no3dNote();
+  const { mountReplay } = await import("./replay.js");
   try { current = await mountReplay(rpRoot, pk ? `data/replays/pack/${pk}.json#${id}` : `data/replays/${id}.json`, { reduced, autoplay, start, scoring: SCORING[id] || null, names: Object.fromEntries(Object.entries(OFF.teams || {}).map(([k, v]) => [k, v.name])) }); } catch (e) { if (!/webgl/i.test(String(e?.message || e))) throw e; current = null; no3d(e); no3dNote(); return; }
 }
 Promise.resolve(IDX).then((idx) => {
