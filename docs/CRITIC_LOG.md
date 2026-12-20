@@ -326,3 +326,7 @@ tips. Print checks keep the one-page plan on one page.
 107. "Plan a match against X" now jumps straight to the full plan when your team has a scheduled match against X coming up (partner and the other opponent filled in); otherwise it fills what it can as before.
 108. Pit crew during an event: the next match's header now says how many qualification matches are left before it ("2 matches before this one", "Up next"), once results have started coming in. Tested by replaying Great Lakes #1 as if it were live from Qual 20.
 109. Phone Event prep on event day (simulated): the event header took a third of the screen. Its facts now sit on two short lines under a smaller title, so the next match's plan starts higher.
+110. Goal check after 110 rounds: on target. 101-110 polished event-day use (matches-before-yours, compact phone
+     header, plan-against jumping to your scheduled match, shortlist from team pages), accessibility (heading
+     levels, axe clean), and wide-screen alignment. The forecast's "from the final rankings / current rankings"
+     wording follows the event's status, checked on a simulated live event.
