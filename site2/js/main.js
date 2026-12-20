@@ -185,7 +185,7 @@ function stageField(canvas, marks, frame, opts = {}) {
 /* ---------- hero: the real broadcast frame, then the same match in 3D ---------- */
 const hero = $(".hero"), heroFrame = frames[0];
 const photo = $("#h-photo"), hcanvas = $("#h-canvas"), hmarks = $("#h-marks");
-photo.src = heroFrame.img;
+// the photo's src is set by the inline script in index.html when the page opens on the front page, or by setView() later
 const narrow = innerWidth < 760;
 const H = stageField(hcanvas, hmarks, heroFrame, { idle: reduced ? 0 : 0.00045, fov: 30, target: narrow ? [0.1, -0.45, 0.2] : [-0.55, 0.55, 0.45] });
 const heroRest = { az: -0.62, el: 0.4, dist: 6.4 };
@@ -237,10 +237,15 @@ const stage = $("#stage"), sphoto = $("#s-photo");
 const S = stageField($("#s-canvas"), $("#s-marks"), frames[1] || frames[0], { idle: 0, fov: 32 });
 window.__S = S;
 let sMode = "photo", sIndex = 1;
+// Read a frame's broadcast photos (about 100 KB each) are only fetched once that page is shown, so they don't
+// compete with the scouting data when the site opens on another page
+let readSeen = false;
+const readImg = (img, src) => { if (readSeen) img.src = src; else img.dataset.lazySrc = src; };
+function revealRead() { readSeen = true; document.querySelectorAll("#read img[data-lazy-src]").forEach((i) => { i.src = i.dataset.lazySrc; delete i.dataset.lazySrc; }); }
 function pickMatch(i) {
   sIndex = i; const f = frames[i];
   $("#matches").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.i === String(i)));
-  sphoto.src = f.img; sphoto.alt = `${f.match} at ${f.event}, as broadcast`;
+  readImg(sphoto, f.img); sphoto.alt = `${f.match} at ${f.event}, as broadcast`;
   S.setFrame(f);
   setMode("photo", true);
   $("#s-tag").textContent = `${f.event} · ${f.match}${f.clock ? " · " + f.clock + " left" : ""}`;
@@ -265,7 +270,7 @@ function setMode(m, instant) {
 }
 function renderMatchList() {
   $("#matches").innerHTML = `<button type="button" class="mine" id="own" aria-pressed="false"><span class="up">Your screenshot</span><span><b>Try your own</b><span>Drop, paste or pick a broadcast frame</span></span></button>` +
-    frames.map((f, i) => `<button type="button" aria-pressed="false" data-i="${i}"><img src="${f.img}" alt="" loading="lazy"><span><b>${esc(f.match)}</b><span>${esc(f.event)}</span></span></button>`).join("");
+    frames.map((f, i) => `<button type="button" aria-pressed="false" data-i="${i}"><img ${readSeen ? "src" : "data-lazy-src"}="${f.img}" alt="" loading="lazy"><span><b>${esc(f.match)}</b><span>${esc(f.event)}</span></span></button>`).join("");
   $("#matches").querySelectorAll("[data-i]").forEach((b) => b.addEventListener("click", () => pickMatch(+b.dataset.i)));
   $("#own").addEventListener("click", () => $("#own-file").click());
 }
@@ -1800,6 +1805,8 @@ function markHeading(v = document.body.dataset.view) {
   }
 }
 function setView(v) {
+  if (v === "home" && !photo.getAttribute("src")) photo.src = heroFrame.img;
+  if (v === "read") revealRead();
   if (document.body.dataset.view === v) return;
   document.body.dataset.view = v;
   document.querySelectorAll(".nav a.l, .nav-sm a").forEach((a) => { const on = viewOf(a.getAttribute("href").slice(1)) === v && v !== "home" || (v === "home" && a.getAttribute("href") === "#replay"); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
@@ -1851,7 +1858,7 @@ function route() {
   if (h === "teams" || h === "team-" || h === "report-") { q.value = ""; teamsHome(); }
 }
 {
-  window.VV = { matchRecap, toStage: () => toStage(), STARS, nextEv: () => cornfield, metBefore, evKey, lossesBlock, lossTip, matchBrief, foldWhy, togglePlan, fightLine, UI, UI_SET, TRY, PHONE, UI_AREAS, ALT, $, esc, OFF, REP, TS, IDX, IDXM, NOREP, NOTES, TAKEN, T, frames, evList, ord, pct, bar, tlink, shortEv, evName, evDate, rank, nOn, thumb, watchSpr,
+  window.VV = { revealRead, matchRecap, toStage: () => toStage(), STARS, nextEv: () => cornfield, metBefore, evKey, lossesBlock, lossTip, matchBrief, foldWhy, togglePlan, fightLine, UI, UI_SET, TRY, PHONE, UI_AREAS, ALT, $, esc, OFF, REP, TS, IDX, IDXM, NOREP, NOTES, TAKEN, T, frames, evList, ord, pct, bar, tlink, shortEv, evName, evDate, rank, nOn, thumb, watchSpr,
     teamRows, coverage, reportParts, matchList, sideLine, scoutBlock, officialBlock, noteBox, watchouts, teamCard, planBlock, jumpStrip, matchView, evMatches, pickTable, pickFit, mixScores, autonClash,
     showTeam, showReport, sentenceFor, lead, fromN, watchBtn, repAvg, GKEY, PICK_SORTS, fillEvents, pickMatch, where, statsLink, yt, ytAt, drawNew: () => drawNew(), loadReplay: (...a) => loadReplay(...a), rpThumb: (x) => thumb(TH?.map?.[x.id] ? x.id : x.video) };
   try { await import("./options.js"); } catch (e) { console.error(e); }

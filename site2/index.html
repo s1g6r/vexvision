@@ -14,6 +14,18 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0b0a'/%3E%3Cpath d='M16 6 26 16 16 26 6 16Z' fill='none' stroke='%23efe9dd' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23f2c230'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- the whole JS module graph starts downloading with the page, instead of each file only after the one that imports it -->
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/vendor/three.module.js">
+<link rel="modulepreload" href="js/vendor/three.core.js">
+<link rel="modulepreload" href="js/field3d.js">
+<link rel="modulepreload" href="js/replay.js">
+<link rel="modulepreload" href="js/analyze.js">
+<link rel="modulepreload" href="js/ml/calib.js">
+<link rel="modulepreload" href="js/ml/detect.js">
+<link rel="modulepreload" href="js/ml/field.js">
+<link rel="modulepreload" href="js/ml/linalg.js">
+<link rel="modulepreload" href="js/options.js">
 <!-- the data files start downloading with the page, not after the 3D library loads (main.js fetches the same URLs) -->
 <link rel="preload" href="data/official.json" as="fetch" crossorigin>
 <link rel="preload" href="data/reports.json" as="fetch" crossorigin>
@@ -652,7 +664,9 @@ body[data-view]:not([data-view="home"]) main > .sec{padding-top:calc(68px + clam
 <main id="main">
 <header class="hero" id="top">
   <div class="giant disp" aria-hidden="true">VEXVISION</div>
-  <img class="photo" id="h-photo" src="data/frames/hero.jpg" fetchpriority="high" alt="Qual 19 at the Great Planes Signature event, as broadcast">
+  <img class="photo" id="h-photo" data-src="data/frames/hero.jpg" alt="Qual 19 at the Great Planes Signature event, as broadcast">
+  <script>/* the big broadcast photo is only fetched when the page opens on the front page (main.js loads it later if you go there) */
+  (function(){var h=decodeURIComponent(location.hash.slice(1));if(!/^(plan(-|$)|event-|prep$|team-|report-|compare-|teams$|result$|read$)/.test(h)){var i=document.getElementById("h-photo");i.fetchPriority="high";i.src=i.dataset.src}})()</script>
   <canvas id="h-canvas" aria-label="The same match rebuilt in 3D. Drag to look around."></canvas>
   <div class="marks" id="h-marks"></div>
   <div class="shade"></div>
