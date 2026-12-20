@@ -1730,7 +1730,7 @@ function route() {
     return;
   }
   document.body.dataset.print = h.startsWith("event-") ? "prep" : h.startsWith("team-") || h.startsWith("report-") ? "teams" : h.startsWith("plan-") ? "plan" : "";
-  if (h.startsWith("watch=")) { const w = watchOf(h); if (w) { setTimeout(() => { const st = rpRoot.querySelector(".rp-stage") || rpRoot; scrollTo({ top: st.getBoundingClientRect().top + scrollY - 90, behavior: "instant" }); }, 300); if (rpReady) loadReplay(w.id, false, w.t); return; } }
+  if (h.startsWith("watch=")) { const w = watchOf(h); if (w) { setTimeout(() => { const st = rpRoot.querySelector(".rp-stage") || rpRoot; scrollTo({ top: st.getBoundingClientRect().top + scrollY - document.getElementById("nav").getBoundingClientRect().bottom - (innerWidth <= 640 ? 50 : 12), behavior: "instant" }); }, 300); if (rpReady) loadReplay(w.id, false, w.t); return; } }
   if (h.startsWith("plan-")) { const [a, b, c, d] = h.slice(5).toUpperCase().split("-"); showPlan(a, b, c, d); land(document.getElementById("plan")); return; }
   if (h.startsWith("event-")) { const [, eid, ...rest] = h.split("-"); showEvent(eid, rest.join("-").toUpperCase() || null); land($("#prep")); return; }
   if (h.startsWith("report-") && h.length > 7) { const id = h.slice(7).toUpperCase(); q.value = id; showReport(id); land($("#result")); return; }
