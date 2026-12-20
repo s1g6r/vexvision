@@ -136,3 +136,7 @@ the home page right away, "Likely gone" on the phone pick list, open every secti
 scores on replay cards, plus fit-and-finish bugs a real user would hit (clipped view switch, see-through menu, replay
 taller than a laptop). Nothing shown as known that isn't. Next: Game plan page on laptop (long), Event prep with a
 schedule on laptop, keyboard use.
+41. Keyboard user: tabbing through Game plan reaches every control in order and each one shows a focus ring. No change.
+42. Skeptic on "Robots like yours": it said one way of playing "did best" and another "did worst", then added that
+    gaps under about 29 points could be luck, when the gap itself was 12. Now it only calls a best way when the gap
+    beats the luck margin (worked out properly now, about 20 points here); otherwise it says it's a hint, not a rule.

@@ -1451,7 +1451,9 @@ function likeCard(me, ov) {
   return `<div class="gp-card like"><h4>Robots like yours<small>the 40 closest in speed, scoring pace and rating</small></h4>
     <p class="sp-lead">Closest: ${L.near.slice(0, 6).map((t) => `<a href="#report-${esc(t)}">${esc(t)}</a>`).join(", ")}. Across ${L.n} of their matches, here's how each way of playing did against what their ratings predicted (points of margin).</p>
     <div class="like-cols"><ul>${L.roles.map(line).join("")}</ul><ul>${L.trips.map(line).join("")}${L.ends.map(line).join("")}</ul></div>
-    ${best && worst && best.m - worst.m >= 4 ? `<p class="spd-note">For robots like yours, <b>${esc(best.name.toLowerCase())}</b> did best and <b>${esc(worst.name.toLowerCase())}</b> did worst. Gaps under about ${Math.round(2 * (best.se + worst.se))} points could be luck.</p>` : `<p class="spd-note">No way of playing clearly beat the others for robots like yours, so go with the calls above.</p>`}
+    ${best && worst && best.m - worst.m >= 4 ? (best.m - worst.m >= 2 * Math.hypot(best.se, worst.se)
+      ? `<p class="spd-note">For robots like yours, <b>${esc(best.name.toLowerCase())}</b> did best and <b>${esc(worst.name.toLowerCase())}</b> did worst, by about ${Math.round(best.m - worst.m)} points: more than luck would explain.</p>`
+      : `<p class="spd-note"><b>${esc(best.name)}</b> came out ahead and <b>${esc(worst.name.toLowerCase())}</b> behind, but a ${Math.round(best.m - worst.m)}-point gap over this many matches could easily be luck (it would need to be about ${Math.round(2 * Math.hypot(best.se, worst.se))}), so treat it as a hint, not a rule.</p>`) : `<p class="spd-note">No way of playing clearly beat the others for robots like yours, so go with the calls above.</p>`}
     <details class="like-new"><summary>New robot? Use its numbers</summary>${form}</details></div>`;
 }
 /* ---------- Game plan: what to do against two given opponents, from every tracked match ---------- */
