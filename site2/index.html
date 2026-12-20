@@ -42,6 +42,12 @@ p{margin:0}.mute{color:var(--mute)}
 .brand i{font-style:normal;color:var(--gold)}
 .nav a.l{font-size:14.5px;color:var(--mute);text-decoration:none}.nav a.l:hover{color:var(--ink)}
 @media(max-width:720px){.nav a.l{display:none}}
+/* narrow screens: the views as a scrollable row under the bar, since each one is its own page now */
+.nav-sm{display:none}
+@media(max-width:720px){.nav-sm{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 16px 10px;background:rgba(12,11,10,.95)}.nav-sm::-webkit-scrollbar{display:none}
+  .nav-sm a{flex:none;font-size:13.5px;color:var(--mute);text-decoration:none;padding:7px 12px;border-radius:999px;border:1px solid var(--line)}
+  .nav-sm a[aria-current="page"]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+  html body[data-view]:not([data-view="home"]) > .sec{padding-top:calc(68px + 46px + 20px)}}
 /* hero */
 .hero{position:relative;height:100svh;min-height:600px;overflow:hidden;background:radial-gradient(70% 60% at 50% 62%,#24201c 0%,#0c0b0a 70%)}
 .hero .giant{position:absolute;left:0;right:0;top:9%;text-align:center;font-size:clamp(90px,21vw,360px);color:#efe9dd;opacity:0;transform:translateY(40px);transition:opacity 1s ease .1s,transform 1.2s cubic-bezier(.2,.7,.2,1);pointer-events:none;white-space:nowrap;letter-spacing:-.01em}
@@ -499,6 +505,25 @@ a{color:#111}
 .like-form button{grid-column:1/-1;justify-self:start}
 @media(max-width:640px){.like-cols{grid-template-columns:1fr}.spd{font-size:12.5px}.gp-top h3{font-size:28px}}
 .rep-sec h4.sub{margin-top:18px}
+
+/* one view at a time: each menu item is its own page instead of one long scroll (Dec 19, laptop feedback) */
+body[data-view]:not([data-view="home"]) > .hero,body[data-view]:not([data-view="home"]) > .ticker,body[data-view]:not([data-view="home"]) > #replay,
+body[data-view]:not([data-view="read"]) > #read,body[data-view]:not([data-view="teams"]) > #teams,
+body[data-view]:not([data-view="plan"]) > #plan,body[data-view]:not([data-view="prep"]) > #prep{display:none}
+body[data-view]:not([data-view="home"]) > .sec{padding-top:calc(68px + clamp(24px,4vh,48px))}
+.nav a.l[aria-current="page"]{color:var(--ink)}
+.nav a.l[aria-current="page"]::after{content:"";display:block;height:2px;border-radius:2px;background:var(--gold);margin-top:4px}
+/* laptop-height screens: less dead space above and around section headings */
+@media(max-height:950px) and (min-width:641px){
+  .sec{padding:clamp(44px,6vh,80px) 0}
+  h2{font-size:clamp(36px,4.2vw,60px)}
+  .head{margin-bottom:28px}
+}
+.pick-all{margin-top:14px}
+@media(min-width:641px){table.pick td,table.pick th{padding-left:8px;padding-right:8px}table.pick .fit{white-space:normal;max-width:240px;display:inline-block}}
+.ev-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}.ev-meta .ev-acts{margin:0}
+.ev-title{font-size:clamp(44px,6vw,84px)}@media(max-height:950px) and (min-width:641px){.ev-title{font-size:clamp(40px,4.6vw,64px)}.tname:not(.ev-title){font-size:clamp(72px,8.5vw,120px)}}
+@media print{body[data-view] > section.sec{display:block!important}.pick-all{display:none}}
 </style>
 </head>
 <body>
@@ -507,7 +532,7 @@ a{color:#111}
   <a class="l" href="#replay">Replay</a><a class="l" href="#read">Read a frame</a>
   <a class="l" href="#teams">Teams</a><a class="l" href="#plan">Game plan</a><a class="l" href="#prep">Event prep</a>
   <a class="btn ghost" href="#teams">Look up a team</a>
-</div></nav>
+</div><div class="nav-sm" aria-label="Pages"><a href="#replay">Replay</a><a href="#read">Read a frame</a><a href="#teams">Teams</a><a href="#plan">Game plan</a><a href="#prep">Event prep</a></div></nav>
 
 <header class="hero" id="top">
   <div class="giant disp" aria-hidden="true">VEXVISION</div>

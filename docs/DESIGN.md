@@ -153,3 +153,9 @@ Brief: for 2360A's drive team and scouts, make the buzzer-time Toggle fight visi
 - The calls, "When to go": one extra sentence only when the opponents' late share is clearly high (28%+) or low (12% or less). No new row, so the sheet stays the same length.
 - Scanner: still the same 29 findings as before; nothing new from these changes. Removed 272 dead selectors left from How it's won; full-page screenshots of the main views were identical before and after apart from the moving video.
 - Replay "Pins scored" panel reuses the Toggle strip's card, row and jump-button styles so the two read as one timeline block. Dots are the only new mark: Pin colour fill, a thin ring in the bar colour so close dots stay apart, size 6 to 14 px by halves. Checked at 1280 and 390 px.
+
+## Dec 19: views and laptop density
+- One view per menu item instead of one long scroll: the first thing on screen is always the thing the menu item promised. Hero and replay are the home view.
+- Event prep: one match open at a time (option C, decided for all screens). Pick list: numbers in columns (Auton, Pins, Trips) so rows are one line tall and comparable down the column; play style is a single tag.
+- Laptop-height media query (≤950 px tall, wider than phones): section padding about half, h2 to 60 px max, event title 64 px, team number 120 px.
+- Checked at 1366×768, 1440×900 and 390×844. Scanner (fresh install) reports 6 findings, all pre-existing patterns (two side borders, Geist font note, hero image, the ticker loop); none from these changes.

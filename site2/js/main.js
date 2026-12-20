@@ -16,7 +16,9 @@ const PHONE_PICK = { prep: "c", pick: "c", team: "c", rp: "b", read: "c", evpick
 const UI_SET = (() => { const q = new URLSearchParams(location.search), o = {}; UI_AREAS.forEach((k) => { const v = (q.get(k) || "").toLowerCase(); if (/^[a-d]$/.test(v)) o[k] = v; }); return o; })();
 const TRY = Object.keys(UI_SET).length > 0 || new URLSearchParams(location.search).has("try");
 const UI = {};
-const setUI = () => UI_AREAS.forEach((k) => { const v = UI_SET[k] || (PHONE.matches ? PHONE_PICK[k] : ""); if (v && v !== "a") UI[k] = v; else delete UI[k]; });
+// Dec 19: laptops take the same layouts as phones (one match at a time, search-first replay picker, folded sections)
+const LAPTOP_PICK = { ...PHONE_PICK, pick: "a", read: "a" };   // wider screens keep the full pick-list table, and the frame reader open on its own page
+const setUI = () => UI_AREAS.forEach((k) => { const v = UI_SET[k] || (PHONE.matches ? PHONE_PICK : LAPTOP_PICK)[k]; if (v && v !== "a") UI[k] = v; else delete UI[k]; });
 setUI();
 const ALT = {};
 const alt = (area) => ALT[area]?.[UI[area]];
@@ -251,7 +253,7 @@ renderMatchList();
 const ownStatus = (m, err) => { const s = $("#own-status"); s.textContent = m; s.classList.toggle("err", !!err); s.hidden = !m; };
 async function useFile(file) {
   if (!file || !file.type.startsWith("image/")) return ownStatus("That isn't an image. Use a PNG or JPG screenshot of a broadcast.", true);
-  $("#read").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+  setView("read"); $("#read").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   stage.classList.add("busy");
   try {
     const f = await analyzeImage(file, (m) => ownStatus(m));
@@ -460,7 +462,13 @@ function officialBlock(id) {
 const evList = Object.entries(OFF.events).sort((a, b) => b[1].date.localeCompare(a[1].date));
 const fillEvents = () => { $("#prep-ev").innerHTML = alt("evpick") ? alt("evpick")(evList) : evList.map(([k, e]) => `<option value="${k}">${esc(e.short.replace(/ \(Fall 2026\)$/, ""))} · ${esc(e.date)}${e.matches.length ? "" : " · no schedule yet"}</option>`).join(""); };
 fillEvents();
-const cornfield = evList.find(([, e]) => /Cornfield/.test(e.short) && e.matches.length);
+// the event Event prep opens on: the saved team's next event (2360A by default), else its latest one, else Cornfield
+const cornfield = (() => {
+  let me = "2360A"; try { me = localStorage.getItem("vv-me") || me; } catch {}
+  const today = new Date().toISOString().slice(0, 10);
+  const mine = evList.filter(([, e]) => e.teams.some((t) => t.n === me)).sort((a, b) => a[1].date.localeCompare(b[1].date));
+  return mine.find(([, e]) => e.date >= today) || mine[mine.length - 1] || evList.find(([, e]) => /Cornfield/.test(e.short) && e.matches.length);
+})();
 if (cornfield) $("#prep-ev").value = cornfield[0];
 $("#prep-team").value = "2360A";
 $("#prep-form").addEventListener("submit", (e) => { e.preventDefault(); location.hash = `event-${$("#prep-ev").value}-${$("#prep-team").value.trim().toUpperCase()}`; });
@@ -661,18 +669,27 @@ const saveTaken = () => { try { localStorage.setItem("vv-taken", JSON.stringify(
 const evId = (ev) => Object.keys(OFF.events).find((k) => OFF.events[k] === ev);
 const curSort = () => document.querySelector(".pick-sort button[aria-pressed=true]")?.dataset.sort || "rating";
 const pickList = (ev, me, key) => (alt("pick") || pickTable)(ev, me, key);
+const PICK_ALL = new Set();   // events whose pick list is shown in full
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".pick-all"); if (!b) return;
+  const w = document.getElementById("pick-wrap"); PICK_ALL.add(w.dataset.ev);
+  w.innerHTML = pickList(OFF.events[w.dataset.ev], w.dataset.me || null, curSort());
+});
 function pickTable(ev, me, key) {
   const tk = new Set(TAKEN[evId(ev)] || []);
   const val = { rating: (t) => t.rating ?? -1, avg: (t) => t.avg ?? -1, skills: (t) => t.skills ?? -1, video: (t) => REP[t.n] ? (REP[t.n].n ?? 0) : -1,
     fit: (t) => { if (t.n === me) return -1e9; const f = pickFit(me, t.n); return (f ? (f.ok ? 2 : 0.5) : REP[t.n] ? 1 : 0) * 1000 + (t.rating ?? 0); },
     tog: (t) => togTrips(t.n) ?? -1, pins: (t) => REP[t.n]?.sections?.scored?.pts ?? -1, mix: (t) => MS[t.n].score }[key];
   const MS = key === "mix" ? mixScores(ev) : null;
-  const list = [...ev.teams].sort((a, b) => tk.has(a.n) - tk.has(b.n) || val(b) - val(a));
+  const all = [...ev.teams].sort((a, b) => tk.has(a.n) - tk.has(b.n) || val(b) - val(a));
+  const eid0 = evId(ev), full = PICK_ALL.has(eid0) || all.length <= 16;
+  const list = full ? all : all.filter((t, i) => i < 12 || t.n === me);
   let rank = 0;
-  return `<table class="pick"><thead><tr><th class="n">#</th><th>Team</th><th class="n">Rating</th><th class="n">Record</th><th class="n">Points</th><th class="n">Skills</th>${MS ? '<th class="n">Mix</th>' : ""}<th>How it plays</th>${me && REP[me] ? "<th>With you</th>" : ""}<th><span class="sr">Picked</span></th></tr></thead><tbody>
+  return `<table class="pick"><thead><tr><th class="n">#</th><th>Team</th><th class="n">Rating</th><th class="n">Record</th><th class="n">Points</th><th class="n">Skills</th>${MS ? '<th class="n">Mix</th>' : ""}<th class="n" title="How often its alliance won the autonomous bonus (official results)">Auton</th><th class="n" title="Pin points a match on video, scaled across streams">Pins</th><th class="n" title="Trips to the other alliance's Toggles a match">Trips</th><th>How it plays</th>${me && REP[me] ? "<th>With you</th>" : ""}<th><span class="sr">Picked</span></th></tr></thead><tbody>
     ${list.map((t) => { const f = pickFit(me, t.n), gone = tk.has(t.n); return `<tr data-pick-n="${esc(t.n)}" class="${t.n === me ? "me" : ""}${gone ? " taken" : ""}"><td class="n">${gone ? "–" : ++rank}</td><td><b><a href="#team-${esc(t.n)}">${esc(t.n)}</a></b><small style="display:block;color:var(--mute)">${esc(t.name || "")}</small></td><td class="n">${t.rating != null ? Math.round(t.rating) : "–"}</td><td class="n">${esc(t.record || "–")}</td><td class="n">${t.avg != null ? Math.round(t.avg) : "–"}</td><td class="n">${t.skills ?? "–"}</td>${MS ? `<td class="n">${MS[t.n].score >= 0 ? Math.round(MS[t.n].score * 100) + (MS[t.n].part ? "<small>*</small>" : "") : "–"}</td>` : ""}
-      <td>${REP[t.n] ? `<div class="tags">${(REP[t.n].tags.length ? REP[t.n].tags : ["Scouted"]).map((x) => `<span class="tag">${esc(x)}</span>`).join("")}${autonShare(t.n) ? `<span class="tag">Auton bonus ${pct(autonShare(t.n).share)}</span>` : ""}${REP[t.n]?.sections?.scored ? `<span class="tag tog">${Math.round(REP[t.n].sections.scored.pts)} Pin points a match</span>` : ""}${togTrips(t.n) != null ? `<span class="tag tog">${togTrips(t.n).toFixed(1)} Toggle trips a match</span>` : ""}</div>` : `<span class="role" style="color:var(--mute);font-size:13px">Not on video yet</span>`}</td>${me && REP[me] ? `<td>${f ? `<span class="fit ${f.ok ? "ok" : "no"}">${f.text}</span>` : `<span class="role" style="color:var(--mute);font-size:13px">–</span>`}</td>` : ""}<td>${t.n === me ? "" : `<button type="button" class="take" data-n="${esc(t.n)}" aria-pressed="${gone}">${gone ? "Picked" : "Mark picked"}</button>`}</td></tr>`; }).join("")}
-    </tbody></table>`;
+      <td class="n">${autonShare(t.n) ? pct(autonShare(t.n).share) : "–"}</td><td class="n">${REP[t.n]?.sections?.scored ? Math.round(REP[t.n].sections.scored.pts) : "–"}</td><td class="n">${togTrips(t.n) != null ? togTrips(t.n).toFixed(1) : "–"}</td>
+      <td>${REP[t.n] ? `<div class="tags">${(REP[t.n].tags.length ? REP[t.n].tags : ["Scouted"]).slice(0, 1).map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : `<span class="role" style="color:var(--mute);font-size:13px">Not on video yet</span>`}</td>${me && REP[me] ? `<td>${f ? `<span class="fit ${f.ok ? "ok" : "no"}">${f.text}</span>` : `<span class="role" style="color:var(--mute);font-size:13px">–</span>`}</td>` : ""}<td>${t.n === me ? "" : `<button type="button" class="take" data-n="${esc(t.n)}" aria-pressed="${gone}">${gone ? "Picked" : "Mark picked"}</button>`}</td></tr>`; }).join("")}
+    </tbody></table>${full ? "" : `<button type="button" class="btn ghost pick-all">Show all ${all.length} teams</button>`}`;
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest(".take, .take-clear"); if (!b) return;
@@ -696,7 +713,10 @@ document.addEventListener("click", (e) => {
   const w = document.getElementById("pick-wrap"), ev = OFF.events[w.dataset.ev], me = w.dataset.me || null;
   const key = document.querySelector(".pick-sort button[aria-pressed=true]")?.dataset.sort || "rating";
   const MS = key === "mix" ? mixScores(ev) : null;
-  const order = [...w.querySelectorAll("[data-pick-n]")].map((a) => a.dataset.pickN);
+  // every team, even while the page shows only the top of the list
+  const had = PICK_ALL.has(w.dataset.ev); PICK_ALL.add(w.dataset.ev);
+  const tmp = document.createElement("div"); tmp.innerHTML = pickList(ev, me, key); if (!had) PICK_ALL.delete(w.dataset.ev);
+  const order = [...tmp.querySelectorAll("[data-pick-n]")].map((a) => a.dataset.pickN);
   const byN = Object.fromEntries(ev.teams.map((t) => [t.n, t]));
   const q = (v) => { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
   const head = ["Rank", "Team", "Name", "Rating", "Record", "Points a match", "Skills", ...(MS ? ["Your mix"] : []), "How it plays", "Matches on video", ...(me && REP[me] ? ["With " + me] : []), "Picked", "Your notes"];
@@ -732,9 +752,9 @@ document.addEventListener("click", (e) => {
 });
 function evHeader(ev, eid, me) {
   const onVideo = ev.teams.filter((t) => REP[t.n]).length;
-  return `<h3 class="tname disp" style="font-size:clamp(48px,7vw,96px)">${esc(ev.short.replace(/ \(Fall 2026\)$/, ""))}</h3>
-    <div class="tstats"><span>${esc(ev.date)}</span><span><b>${ev.teams.length}</b> teams</span><span><b>${onVideo}</b> scouted on video</span>${OFF.fetched ? `<span>Results checked ${esc(new Date(OFF.fetched).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}</span>` : ""}</div>
-    <div class="ev-acts"><button type="button" class="btn ghost" onclick="print()">Print this page</button>${ev.teams.some((t) => NOTES[t.n]) ? `<button type="button" class="btn ghost copy-notes" data-ev="${esc(eid)}">Copy my notes for this event</button>` : ""}</div>
+  return `<h3 class="tname disp ev-title">${esc(ev.short.replace(/ \(Fall 2026\)$/, ""))}</h3>
+    <div class="ev-meta"><div class="tstats"><span>${esc(ev.date)}</span><span><b>${ev.teams.length}</b> teams</span><span><b>${onVideo}</b> scouted on video</span>${OFF.fetched ? `<span>Results checked ${esc(new Date(OFF.fetched).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}</span>` : ""}</div>
+    <div class="ev-acts"><button type="button" class="btn ghost" onclick="print()">Print this page</button>${ev.teams.some((t) => NOTES[t.n]) ? `<button type="button" class="btn ghost copy-notes" data-ev="${esc(eid)}">Copy my notes for this event</button>` : ""}</div></div>
     ${me && !ev.teams.some((t) => t.n === me) ? `<p class="scout-note">${esc(me)} isn't on this event's team list.</p>` : ""}`;
 }
 /* one match from one team's point of view */
@@ -1043,6 +1063,7 @@ function showTeam(id) {
 document.addEventListener("click", (e) => {
   const c = e.target.closest("[data-plan-op]"); if (c) { e.preventDefault(); planWith({ op1: c.dataset.planOp }); }
   const b = e.target.closest("[data-replay]"); if (!b) return;
+  setView("home");
   document.getElementById("replay").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   loadReplay(b.dataset.replay, true, b.dataset.t != null ? +b.dataset.t : null);
 });
@@ -1076,6 +1097,9 @@ $("#find").addEventListener("submit", (e) => {
    unless the reader starts scrolling on their own */
 let landTimer = null;
 function land(el) {
+  const sec = el.closest("section.sec, header.hero");
+  if (sec) setView(sec.id === "replay" || sec.classList.contains("hero") ? "home" : sec.id === "teams" ? "teams" : sec.id);
+  if (el === sec) { window.scrollTo(0, 0); return; }     // a whole page: start at its top
   el.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   clearInterval(landTimer);
   let left = 12; const stop = () => { clearInterval(landTimer); ["wheel", "touchstart", "keydown"].forEach((k) => removeEventListener(k, stop)); };
@@ -1407,8 +1431,17 @@ function planWith(o) {
   planIn("me")?.addEventListener("change", () => planPicker(planIn("me").value.trim().toUpperCase()));
   try { const me = localStorage.getItem("vv-me") || "2360A"; if (planIn("me") && !planIn("me").value) { planIn("me").value = me; planPicker(me); } } catch {}
 }
+/* which page of the site a link belongs to */
+const viewOf = (h) => /^(plan)(-|$)/.test(h) ? "plan" : /^(event-|prep$)/.test(h) ? "prep" : /^(team-|report-|teams$|result$)/.test(h) ? "teams" : h === "read" ? "read" : "home";
+function setView(v) {
+  if (document.body.dataset.view === v) return;
+  document.body.dataset.view = v;
+  document.querySelectorAll(".nav a.l, .nav-sm a").forEach((a) => { const on = viewOf(a.getAttribute("href").slice(1)) === v && v !== "home" || (v === "home" && a.getAttribute("href") === "#replay"); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  window.scrollTo(0, 0);
+}
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
+  setView(viewOf(h));
   document.body.dataset.print = h.startsWith("event-") ? "prep" : h.startsWith("team-") || h.startsWith("report-") ? "teams" : h.startsWith("plan-") ? "plan" : "";
   if (h.startsWith("plan-")) { const [a, b, c, d] = h.slice(5).toUpperCase().split("-"); showPlan(a, b, c, d); land(document.getElementById("plan")); return; }
   if (h.startsWith("event-")) { const [, eid, ...rest] = h.split("-"); showEvent(eid, rest.join("-").toUpperCase() || null); land($("#prep")); return; }
@@ -1424,7 +1457,7 @@ function route() {
   fillEvents(); if (cornfield && !location.hash.startsWith("#event-")) $("#prep-ev").value = cornfield[0];
 }
 addEventListener("hashchange", route); route();
-if (!location.hash.startsWith("#event-") && cornfield) showEvent(cornfield[0], "2360A");
+if (!location.hash.startsWith("#event-") && cornfield) { let me = "2360A"; try { me = localStorage.getItem("vv-me") || me; } catch {} showEvent(cornfield[0], me); }
 /* turning a tablet or narrowing a window across the phone width swaps the event prep, pick list and team layouts in place */
 PHONE.addEventListener("change", () => {
   setUI(); const ev = $("#prep-ev").value, me = $("#prep-team").value.trim().toUpperCase(); fillEvents(); $("#prep-ev").value = ev;

@@ -442,3 +442,12 @@
 - `credit.py` now keeps earlier credit for matches it can't redo, so a partial workspace never drops data from the site.
 - The Mac now holds a backup of `work/raw` and the stack timelines (`macjob/restore/work.tgz.00`, `.01`; join and untar).
 - 117 of the 231 missing matches still have clips on the Mac (mostly Cornfield and Great Lakes), and are queued on the Mac's always-on queue. The other 114 (Signature stream windows read by cloud workers) have no clip left; their credit and reports stay as published.
+
+### Dec 19, evening: one page at a time (Sagar: too much on the first page, overload on a laptop)
+- The site was one 23,400 px page: hero, replay, frame reader, teams, Game plan and Event prep stacked, with Event prep filled in for 2360A at Cornfield and every one of its matches fully open (13,600 px) plus the whole pick list (3,700 px).
+- Each menu item is now its own view (`setView`, `body[data-view]`); links and replay buttons switch views. The menu marks the current one; phones get the same links as a scrollable row under the bar.
+- Laptops take the layouts phones already used: Event prep shows one match at a time (the Q7 / Q13 ... strip switches between them, next match first), replay picker is search-first, team page sections fold. The pick list keeps its table on laptops and the frame reader stays open on its own page.
+- Pick list: the top 12 teams (plus yours) with "Show all N teams"; Auton bonus, Pins and Toggle trips are now number columns instead of a pile of tags, with one play-style tag per team. The spreadsheet download still has every team.
+- Event prep opens on 2360A's next event (or the saved team's), not Cornfield.
+- Laptop-height screens (≤950 px tall) get less space above section headings and smaller event and team titles.
+- Heights at 1366×768: Event prep 18,584 → 3,435 px; Game plan 4,431; report 6,183; home (hero + replay) 2,930.
