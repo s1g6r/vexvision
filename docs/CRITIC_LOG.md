@@ -155,3 +155,7 @@ schedule on laptop, keyboard use.
 47. Phone user on Game plan: same problem as Event prep, the four team boxes and match picker pushed the plan off the
     first screen. Same fix: "Change teams or match". Also caught that round 46's "hide on wide screens" rule had
     landed inside a phone-only block, so laptops showed a stray button for a few minutes; fixed, with a site check.
+48. Scout in the stands taking notes on a phone: typing a note per team between matches is slow. Added quick-note
+    buttons under every notes box (fast drive, good intake, auton missed, broke down...) that add to the note; they
+    end up in the pick list and the copied notes like typed text. Also "#team-" with no number now opens the
+    Teams page instead of "No video names  yet".

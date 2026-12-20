@@ -317,7 +317,15 @@ const autonRank = (v) => { AUTON_ALL ??= Object.keys(OFF.teams || {}).map(autonS
 const NOTES = (() => { try { return JSON.parse(localStorage.getItem("vv-notes") || "{}"); } catch { return {}; } })();
 const saveNotes = () => { try { localStorage.setItem("vv-notes", JSON.stringify(NOTES)); } catch {} };
 const noteBox = (id) => `<div class="notes"><label for="note-${esc(id)}">Your notes on ${esc(id)}</label>
-  <textarea id="note-${esc(id)}" data-note="${esc(id)}" rows="3" placeholder="What you saw in the pits or from the stands: drivetrain, intake, what they told you. Saved on this device only.">${esc(NOTES[id] || "")}</textarea></div>`;
+  <textarea id="note-${esc(id)}" data-note="${esc(id)}" rows="3" placeholder="What you saw in the pits or from the stands: drivetrain, intake, what they told you. Saved on this device only.">${esc(NOTES[id] || "")}</textarea>
+  <div class="note-quick" role="group" aria-label="Quick notes">${QUICK_NOTES.map((x) => `<button type="button" class="chipbtn" data-quick="${esc(id)}">${esc(x)}</button>`).join("")}</div></div>`;
+const QUICK_NOTES = ["Fast drive", "Slow drive", "Good intake", "Auton worked", "Auton missed", "Plays defence", "Broke down", "Easy to work with"];
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-quick]"); if (!b) return;
+  const t = document.getElementById(`note-${b.dataset.quick}`); if (!t) return;
+  t.value = `${t.value.trim() ? t.value.trim().replace(/[.;,]?$/, ";") + " " : ""}${b.textContent.toLowerCase()}`;
+  t.dispatchEvent(new Event("input", { bubbles: true }));
+});
 document.addEventListener("click", async (e) => {
   const b = e.target.closest(".copy-notes"); if (!b) return;
   const ev = OFF.events[b.dataset.ev];
@@ -1632,9 +1640,9 @@ function route() {
   document.body.dataset.print = h.startsWith("event-") ? "prep" : h.startsWith("team-") || h.startsWith("report-") ? "teams" : h.startsWith("plan-") ? "plan" : "";
   if (h.startsWith("plan-")) { const [a, b, c, d] = h.slice(5).toUpperCase().split("-"); showPlan(a, b, c, d); land(document.getElementById("plan")); return; }
   if (h.startsWith("event-")) { const [, eid, ...rest] = h.split("-"); showEvent(eid, rest.join("-").toUpperCase() || null); land($("#prep")); return; }
-  if (h.startsWith("report-")) { const id = h.slice(7).toUpperCase(); q.value = id; showReport(id); land($("#result")); return; }
-  if (h.startsWith("team-")) { const id = h.slice(5).toUpperCase(); q.value = id; sugg.classList.remove("open"); showTeam(id); land($("#result")); return; }
-  if (h === "teams") { q.value = ""; teamsHome(); }
+  if (h.startsWith("report-") && h.length > 7) { const id = h.slice(7).toUpperCase(); q.value = id; showReport(id); land($("#result")); return; }
+  if (h.startsWith("team-") && h.length > 5) { const id = h.slice(5).toUpperCase(); q.value = id; sugg.classList.remove("open"); showTeam(id); land($("#result")); return; }
+  if (h === "teams" || h === "team-" || h === "report-") { q.value = ""; teamsHome(); }
 }
 {
   window.VV = { matchBrief, foldWhy, togglePlan, fightLine, UI, UI_SET, TRY, PHONE, UI_AREAS, ALT, $, esc, OFF, REP, TS, IDX, IDXM, NOREP, NOTES, TAKEN, T, frames, evList, ord, pct, bar, tlink, shortEv, evName, evDate, rank, nOn, thumb, watchSpr,
