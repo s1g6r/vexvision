@@ -120,11 +120,11 @@ document.addEventListener("click", (e) => {
 function pickRows(ev, me, key) {
   const tpl = document.createElement("template"); tpl.innerHTML = V.pickTable(ev, me, key);
   const heads = [...tpl.content.querySelectorAll("thead th")].map((th) => th.textContent.trim());
-  const col = (name) => heads.indexOf(name);
+  const col = (name) => { for (const h of name.split("|")) { const i = heads.indexOf(h); if (i >= 0) return i; } return -1; };
   return { heads, rows: [...tpl.content.querySelectorAll("tbody tr")].map((tr) => { const td = [...tr.children];
     const cell = (name) => col(name) >= 0 ? td[col(name)] : null;
     return { n: tr.dataset.pickN, cls: tr.className, r: td[0].textContent.trim(), name: td[1].querySelector("small")?.textContent || "",
-      rating: cell("Rating")?.textContent.trim(), record: cell("Record")?.textContent.trim(), avg: cell("Points")?.textContent.trim(), skills: cell("Skills")?.textContent.trim(),
+      rating: cell("Rating")?.textContent.trim(), record: cell("Record|Season record")?.textContent.trim(), avg: cell("Points")?.textContent.trim(), skills: cell("Skills|Best skills")?.textContent.trim(), still: cell("Still there")?.textContent.trim(),
       mix: cell("Mix")?.innerHTML, how: cell("How it plays")?.innerHTML, fit: cell("With you")?.innerHTML, take: td[td.length - 1].innerHTML }; }), table: tpl.innerHTML };
 }
 const dash = (v) => v && v !== "–" ? v : "–";
@@ -132,15 +132,16 @@ reg("pick", "b", (ev, me, key) => {
   const { rows, table } = pickRows(ev, me, key);
   return `<div class="pick-b">${table}<ol class="pk-cards">${rows.map((x) => `<li class="pk-card ${x.cls}">
     <div class="pk-top"><span class="pk-r">${esc(x.r)}</span><div class="pk-t"><a href="#team-${esc(x.n)}">${esc(x.n)}</a><small>${esc(x.name)}</small></div><span class="pk-rt"><b>${esc(dash(x.rating))}</b><small>rating</small></span></div>
-    <div class="pk-nums">${esc(dash(x.record))} · ${esc(dash(x.avg))} points · skills ${esc(dash(x.skills))}${x.mix ? ` · mix ${x.mix}` : ""}</div>
+    <div class="pk-nums">${esc(dash(x.record))} · ${esc(dash(x.avg))} points · skills ${esc(dash(x.skills))}${x.still && x.still !== "–" ? ` · ${esc(x.still)} still there` : ""}${x.mix ? ` · mix ${x.mix}` : ""}</div>
     <div class="pk-how">${x.how || ""}${x.fit && !/>–</.test(x.fit) ? x.fit : ""}${x.take ? `<span class="pk-act">${x.take}</span>` : ""}</div></li>`).join("")}</ol></div>`;
 });
 reg("pick", "c", (ev, me, key) => {
   const { rows, heads } = pickRows(ev, me, key);
-  return `<div class="pk-c">${V.pickTable(ev, me, key).replace(/ data-pick-n="[^"]*"/g, "")}<div class="pk-c-head" aria-hidden="true"><span>#</span><span>Team</span><span>Rating</span><span></span></div>${rows.map((x) => `<details class="pk-row ${x.cls}" data-pick-n="${esc(x.n)}">
-    <summary><span class="pk-r">${esc(x.r)}</span><span class="pk-t"><b>${esc(x.n)}</b><small>${esc(x.name)}</small></span><span class="pk-rt">${esc(dash(x.rating))}</span><span class="pk-act">${x.take}</span></summary>
-    <div class="pk-more"><dl><div><dt>Record</dt><dd>${esc(dash(x.record))}</dd></div><div><dt>Points a match</dt><dd>${esc(dash(x.avg))}</dd></div><div><dt>Skills</dt><dd>${esc(dash(x.skills))}</dd></div>${x.mix ? `<div><dt>Your mix</dt><dd>${x.mix}</dd></div>` : ""}</dl>
-    <div class="pk-how">${x.how || ""}${x.fit && !/>–</.test(x.fit) ? x.fit : ""}</div><a class="more" href="#team-${esc(x.n)}">Team page</a></div></details>`).join("")}</div>`;
+  const full = V.pickTable(ev, me, key).replace(/ data-pick-n="[^"]*"/g, ""), more = (full.match(/<button type="button" class="btn ghost pick-all">[^<]*<\/button>/) || [""])[0];
+  return `<div class="pk-c">${full.replace(more, "")}<div class="pk-c-head" aria-hidden="true"><span>#</span><span>Team</span><span>Rating</span><span></span></div>${rows.map((x) => `<details class="pk-row ${x.cls}" data-pick-n="${esc(x.n)}">
+    <summary><span class="pk-r">${esc(x.r)}</span><span class="pk-t"><b>${esc(x.n)}</b><small>${esc(x.name)}</small></span><span class="pk-rt">${esc(dash(x.rating))}${x.still && /%/.test(x.still) ? `<small class="pk-still">${esc(x.still)} there</small>` : ""}</span><span class="pk-act">${x.take}</span></summary>
+    <div class="pk-more"><dl><div><dt>Record</dt><dd>${esc(dash(x.record))}</dd></div><div><dt>Points a match</dt><dd>${esc(dash(x.avg))}</dd></div><div><dt>Skills</dt><dd>${esc(dash(x.skills))}</dd></div>${x.still && x.still !== "–" ? `<div><dt>Still there when you choose</dt><dd>${esc(x.still)}</dd></div>` : ""}${x.mix ? `<div><dt>Your mix</dt><dd>${x.mix}</dd></div>` : ""}</dl>
+    <div class="pk-how">${x.how || ""}${x.fit && !/>–</.test(x.fit) ? x.fit : ""}</div><a class="more" href="#team-${esc(x.n)}">Team page</a></div></details>`).join("")}${more}</div>`;
 });
 /* in option C the Mark picked button sits in the row's summary: don't let it fold the row open */
 document.addEventListener("click", (e) => { if (e.target.closest(".pk-row summary .take")) e.preventDefault(); }, true);

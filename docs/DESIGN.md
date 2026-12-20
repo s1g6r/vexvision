@@ -159,3 +159,9 @@ Brief: for 2360A's drive team and scouts, make the buzzer-time Toggle fight visi
 - Event prep: one match open at a time (option C, decided for all screens). Pick list: numbers in columns (Auton, Pins, Trips) so rows are one line tall and comparable down the column; play style is a single tag.
 - Laptop-height media query (≤950 px tall, wider than phones): section padding about half, h2 to 60 px max, event title 64 px, team number 120 px.
 - Checked at 1366×768, 1440×900 and 390×844. Scanner (fresh install) reports 6 findings, all pre-existing patterns (two side borders, Geist font note, hero image, the ticker loop); none from these changes.
+
+## Dec 19 evening
+- Game plan leads with one card of six labelled lines (gold labels, 150 px label column, one line each); detail cards keep their decisions but hide the reasoning behind a pill "Show the numbers" in each card's title row. Print shows all of it.
+- Pick list "Still there": a pill whose gold fill scales with the chance; under 3% it reads "Gone" in muted text so the column isn't a wall of 0%.
+- Teams page: two-column list (team, name, rating, one play tag) under the search, one row per team, no cards.
+- Scanner: same 6 pre-existing findings, nothing new.

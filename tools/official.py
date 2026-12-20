@@ -112,7 +112,8 @@ def main():
         for t in e["teams"]:
             g = agg.get(t["number"])
             tl.append({"n": t["number"], "name": t.get("name"), "rank": t.get("rank"), "record": t.get("record"), "rating": t.get("rating_now") or t.get("rating_pre"),
-                       "skills": t.get("skills"), "avg": round(sum(g["scored"]) / len(g["scored"]), 1) if g and g["scored"] else None})
+                       "skills": t.get("skills"), "avg": round(sum(g["scored"]) / len(g["scored"]), 1) if g and g["scored"] else None,
+                       "pre": t.get("rating_pre"), "div": t.get("div")})
         events[eid] = {"name": e["name"], "short": ours.get(eid, e["name"]), "date": e["date"], "status": e.get("status"), "teams": tl, "matches": ms}
     # when the results were last pulled, so the site can say how fresh they are
     stamp = os.path.join(a.official, "fetched.txt")

@@ -66,12 +66,24 @@ async def main():
                         await pg.wait_for_function("!!document.querySelector('#plan-out .gp') && document.querySelectorAll('#plan-out .gp-card').length >= 3", timeout=20000)
                     except Exception:
                         problems.append(f"{screen} home: the game plan didn't build")
-                    miss = await pg.evaluate("['.calls', '.speed', '.like', '.calls-check'].filter((c) => !document.querySelector('#plan-out ' + c))")
+                    miss = await pg.evaluate("['.gp-brief', '.calls', '.speed', '.like', '.calls-check'].filter((c) => !document.querySelector('#plan-out ' + c))")
                     if miss:
                         problems.append(f"{screen} home: the game plan is missing {', '.join(miss)}")
                     sw = await pg.evaluate("document.documentElement.scrollWidth")
                     if sw > st["w"] + 1:
                         problems.append(f"{screen} home: the game plan makes the page {sw} px wide")
+                    # the Teams page before a search lists the teams at the next event
+                    await pg.evaluate("location.hash = 'teams'")
+                    try:
+                        await pg.wait_for_function("document.querySelectorAll('#result .th-row').length >= 4", timeout=10000)
+                    except Exception:
+                        problems.append(f"{screen} home: the Teams page has no team list before a search")
+                    # the alliance selection forecast shows on a finished event with rankings
+                    await pg.evaluate("location.hash = 'event-65014-2360S'")
+                    try:
+                        await pg.wait_for_function("!!document.querySelector('#prep-out .draft')", timeout=15000)
+                    except Exception:
+                        problems.append(f"{screen} home: the alliance selection forecast is missing on Great Lakes #1")
                 want = {"report": ".fight-sec", "event prep": ".tp"}.get(name)
                 if want and not await pg.query_selector(want):
                     problems.append(f"{screen} {name}: {want} (Toggle fight) is missing")

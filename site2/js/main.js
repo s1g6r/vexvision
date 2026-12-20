@@ -631,7 +631,7 @@ function togglePlan(me, partner, op) {
     <p class="role">From these teams' tracked matches: trips are visits to the other alliance's Toggles. Your side is bottom left.</p></div></div>`;
 }
 /* ---------- pick list ---------- */
-const PICK_SORTS = [["rating", "Rating"], ["avg", "Points"], ["skills", "Skills"], ["video", "Most on video"], ["tog", "Toggle trips"], ["pins", "Pins on video"], ["fit", "Fits with you"], ["mix", "Your mix"]];
+const PICK_SORTS = [["rating", "Rating"], ["avg", "Points"], ["skills", "Skills"], ["video", "Most on video"], ["tog", "Toggle trips"], ["pins", "Pins on video"], ["fit", "Fits with you"], ["still", "Still there"], ["mix", "Your mix"]];
 const togTrips = (n) => { const F = REP[n]?.sections?.fight; return F && F.n >= 2 ? F.trips : null; };
 /* your own mix: each slider weighs one thing, compared only with the other teams at this event */
 const MIX_KEYS = [["rating", "Rating", (t) => t.rating], ["avg", "Points a match", (t) => t.avg], ["skills", "Skills", (t) => t.skills],
@@ -667,6 +667,63 @@ function pickFit(me, n) {
   const park = pm != null && pn != null && !tog ? (pn >= 0.4 && pm < 0.25 ? " · parks at the end, which you rarely do" : pn < 0.15 && pm < 0.15 ? " · neither of you parks" : "") : "";
   return { ok: true, text: "Autons fit" + tog + park };
 }
+/* season numbers, for events that haven't started: record and best skills from the season table, points as the average over every event played */
+const seasonOf = (n) => OFF.teams?.[n]?.season || null;
+const seasonAvg = (n) => { let s = 0, k = 0; for (const e of OFF.teams?.[n]?.events || []) if (e.avg_scored != null && e.played) { s += e.avg_scored * e.played; k += e.played; } return k ? s / k : null; };
+const evStarted = (ev) => ev.teams.some((t) => t.record);
+const rowNums = (ev, t) => evStarted(ev) ? { record: t.record, avg: t.avg, skills: t.skills }
+  : { record: seasonOf(t.n)?.record ?? null, avg: seasonAvg(t.n), skills: seasonOf(t.n)?.skills ?? null };
+/* ---------- alliance selection forecast ----------
+   From the qualification rankings: each captain in turn takes a team, picked at random with odds fitted to
+   308 real alliance selections from 20 finished divisions (rank counts most, then rating going in and skills).
+   Run many times, it gives each team's chance of still being there when you pick. Checked on those divisions:
+   teams given about 70% were still there 71% of the time, and so on across the range. Before rankings exist
+   the guess is too rough to show (teams given 20% and 60% were both still there about half the time). */
+const DRAFT_BETA = [4, 2, 2];
+const allianceCount = (n) => n >= 32 ? 16 : n >= 24 ? 12 : 8;
+function draftForecast(ev, me, gone = new Set()) {
+  const T = ev.teams.filter((t) => t.rank != null && t.div !== null);
+  if (T.length < Math.max(8, ev.teams.length * 0.6)) return null;
+  const divs = new Set(T.map((t) => t.div)); if (divs.size > 1) return null;
+  const N = T.length, mp = Math.max(...T.map((t) => t.pre ?? t.rating ?? 0)) || 1, ms = Math.max(...T.map((t) => t.skills ?? 0)) || 1;
+  const U = new Map(T.map((t) => [t.n, Math.exp(DRAFT_BETA[0] * (1 - (t.rank - 1) / N) + DRAFT_BETA[1] * (t.pre ?? t.rating ?? 0) / mp + DRAFT_BETA[2] * (t.skills ?? 0) / ms)]));
+  const ranked = T.map((t) => t.n).sort((a, b) => ev.teams.find((x) => x.n === a).rank - ev.teams.find((x) => x.n === b).rank);
+  const nAll = allianceCount(ev.teams.length), done = gone.size;
+  // alliances already formed: their picks are marked; their captains are taken to be the best-ranked unmarked teams
+  const capsDone = ranked.filter((n) => !gone.has(n)).slice(0, done);
+  if (me && (gone.has(me) || capsDone.includes(me))) return { me, settled: true };
+  const R = 600, there = new Map(ranked.map((n) => [n, 0])), pickers = new Map();
+  let cap = 0, picked = 0, seedSum = 0;
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let r = 0; r < R; r++) {
+    const used = new Set([...gone, ...capsDone]);
+    for (let k = done; k < nAll; k++) {
+      const c = ranked.find((n) => !used.has(n)); if (!c) break;
+      used.add(c);
+      if (c === me) { cap++; seedSum += k + 1; ranked.forEach((n) => { if (!used.has(n)) there.set(n, there.get(n) + 1); }); }
+      const pool = ranked.filter((n) => !used.has(n)); if (!pool.length) break;
+      let x = rnd() * pool.reduce((a, n) => a + U.get(n), 0), p = pool[pool.length - 1];
+      for (const n of pool) { x -= U.get(n); if (x <= 0) { p = n; break; } }
+      used.add(p);
+      if (p === me) { picked++; pickers.set(c, (pickers.get(c) || 0) + 1); }
+      if (c === me || p === me) { /* your alliance is set; keep going so later captains are right */ }
+    }
+  }
+  const mine = ev.teams.find((t) => t.n === me);
+  return { me, rank: mine?.rank ?? null, nAll, done, cap: cap / R, picked: picked / R, seed: cap ? seedSum / cap : null,
+    there: new Map([...there].map(([n, c]) => [n, cap ? c / cap : null])),
+    pickers: [...pickers].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, c]) => [n, c / R]),
+    final: ev.status === "done" };
+}
+function draftLine(D, me) {
+  if (!D || !me) return "";
+  if (D.settled) return `<p class="draft"><b>${esc(me)} is already on an alliance.</b></p>`;
+  const when = D.final ? "the final rankings" : `the rankings as of ${esc(new Date(OFF.fetched).toLocaleString([], { hour: "numeric", minute: "2-digit" }))}; they can still move until qualifications end`;
+  const ord = (k) => { const r = Math.round(k); return r + (["th", "st", "nd", "rd"][(r % 100 > 10 && r % 100 < 14) ? 0 : r % 10] || "th"); };
+  if (D.cap >= 0.3) return `<p class="draft"><b>${esc(me)} is ${ord(D.rank)} in the rankings: about ${pct(D.cap)} to choose as a captain, usually ${ord(D.seed)} to choose.</b> The Still there column is each team's chance of being available when you choose${D.picked >= 0.05 ? `; ${pct(D.picked)} of the time a higher captain takes you first` : ""}. From ${when}.</p>`;
+  return `<p class="draft"><b>${esc(me)} is ${D.rank ? ord(D.rank) : "unranked"}: about ${pct(D.picked)} to be picked${D.pickers.length ? `, most often by ${D.pickers.map(([n, p]) => `${esc(n)} (${pct(p)})`).join(", ")}` : ""}.</b> From ${when}.</p>`;
+}
 /* teams already picked during alliance selection, per event, on this device */
 const TAKEN = (() => { try { return JSON.parse(localStorage.getItem("vv-taken") || "{}"); } catch { return {}; } })();
 const saveTaken = () => { try { localStorage.setItem("vv-taken", JSON.stringify(TAKEN)); } catch {} };
@@ -681,7 +738,10 @@ document.addEventListener("click", (e) => {
 });
 function pickTable(ev, me, key) {
   const tk = new Set(TAKEN[evId(ev)] || []);
-  const val = { rating: (t) => t.rating ?? -1, avg: (t) => t.avg ?? -1, skills: (t) => t.skills ?? -1, video: (t) => REP[t.n] ? (REP[t.n].n ?? 0) : -1,
+  const SN = !evStarted(ev), D = draftForecast(ev, me, tk);
+  const num = (t, k) => rowNums(ev, t)[k];
+  const val = { rating: (t) => t.rating ?? -1, avg: (t) => num(t, "avg") ?? -1, skills: (t) => num(t, "skills") ?? -1,
+    still: (t) => t.n === me || !D?.there?.get(t.n) ? -1 : D.there.get(t.n) * 1000 + (t.rating ?? 0), video: (t) => REP[t.n] ? (REP[t.n].n ?? 0) : -1,
     fit: (t) => { if (t.n === me) return -1e9; const f = pickFit(me, t.n); return (f ? (f.ok ? 2 : 0.5) : REP[t.n] ? 1 : 0) * 1000 + (t.rating ?? 0); },
     tog: (t) => togTrips(t.n) ?? -1, pins: (t) => REP[t.n]?.sections?.scored?.pts ?? -1, mix: (t) => MS[t.n].score }[key];
   const MS = key === "mix" ? mixScores(ev) : null;
@@ -689,8 +749,8 @@ function pickTable(ev, me, key) {
   const eid0 = evId(ev), full = PICK_ALL.has(eid0) || all.length <= 16;
   const list = full ? all : all.filter((t, i) => i < 12 || t.n === me);
   let rank = 0;
-  return `<table class="pick"><thead><tr><th class="n">#</th><th>Team</th><th class="n">Rating</th><th class="n">Record</th><th class="n">Points</th><th class="n">Skills</th>${MS ? '<th class="n">Mix</th>' : ""}<th class="n" title="How often its alliance won the autonomous bonus (official results)">Auton</th><th class="n" title="Pin points a match on video, scaled across streams">Pins</th><th class="n" title="Trips to the other alliance's Toggles a match">Trips</th><th>How it plays</th>${me && REP[me] ? "<th>With you</th>" : ""}<th><span class="sr">Picked</span></th></tr></thead><tbody>
-    ${list.map((t) => { const f = pickFit(me, t.n), gone = tk.has(t.n); return `<tr data-pick-n="${esc(t.n)}" class="${t.n === me ? "me" : ""}${gone ? " taken" : ""}"><td class="n">${gone ? "–" : ++rank}</td><td><b><a href="#team-${esc(t.n)}">${esc(t.n)}</a></b><small style="display:block;color:var(--mute)">${esc(t.name || "")}</small></td><td class="n">${t.rating != null ? Math.round(t.rating) : "–"}</td><td class="n">${esc(t.record || "–")}</td><td class="n">${t.avg != null ? Math.round(t.avg) : "–"}</td><td class="n">${t.skills ?? "–"}</td>${MS ? `<td class="n">${MS[t.n].score >= 0 ? Math.round(MS[t.n].score * 100) + (MS[t.n].part ? "<small>*</small>" : "") : "–"}</td>` : ""}
+  return `${draftLine(D, me)}<table class="pick"><thead><tr><th class="n">#</th><th>Team</th><th class="n">Rating</th><th class="n">${SN ? "Season record" : "Record"}</th><th class="n" ${SN ? 'title="Average alliance score over the events it has played this season"' : ""}>Points</th><th class="n">${SN ? "Best skills" : "Skills"}</th>${D && D.cap >= 0.3 ? '<th class="n" title="Chance it is still available when you choose, from the rankings">Still there</th>' : ""}${MS ? '<th class="n">Mix</th>' : ""}<th class="n" title="How often its alliance won the autonomous bonus (official results)">Auton</th><th class="n" title="Pin points a match on video, scaled across streams">Pins</th><th class="n" title="Trips to the other alliance's Toggles a match">Trips</th><th>How it plays</th>${me && REP[me] ? "<th>With you</th>" : ""}<th><span class="sr">Picked</span></th></tr></thead><tbody>
+    ${list.map((t) => { const f = pickFit(me, t.n), gone = tk.has(t.n), rn = rowNums(ev, t); return `<tr data-pick-n="${esc(t.n)}" class="${t.n === me ? "me" : ""}${gone ? " taken" : ""}"><td class="n">${gone ? "–" : ++rank}</td><td><b><a href="#team-${esc(t.n)}">${esc(t.n)}</a></b><small style="display:block;color:var(--mute)">${esc(t.name || "")}</small></td><td class="n">${t.rating != null ? Math.round(t.rating) : "–"}</td><td class="n">${esc(rn.record || "–")}</td><td class="n">${rn.avg != null ? Math.round(rn.avg) : "–"}</td><td class="n">${rn.skills ?? "–"}</td>${D && D.cap >= 0.3 ? `<td class="n">${t.n === me || gone || D.there.get(t.n) == null ? "–" : D.there.get(t.n) < 0.03 ? `<span class="still gone">Gone</span>` : `<span class="still" style="--v:${D.there.get(t.n).toFixed(2)}">${pct(D.there.get(t.n))}</span>`}</td>` : ""}${MS ? `<td class="n">${MS[t.n].score >= 0 ? Math.round(MS[t.n].score * 100) + (MS[t.n].part ? "<small>*</small>" : "") : "–"}</td>` : ""}
       <td class="n">${autonShare(t.n) ? pct(autonShare(t.n).share) : "–"}</td><td class="n">${REP[t.n]?.sections?.scored ? Math.round(REP[t.n].sections.scored.pts) : "–"}</td><td class="n">${togTrips(t.n) != null ? togTrips(t.n).toFixed(1) : "–"}</td>
       <td>${REP[t.n] ? `<div class="tags">${(REP[t.n].tags.length ? REP[t.n].tags : ["Scouted"]).slice(0, 1).map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : `<span class="role" style="color:var(--mute);font-size:13px">Not on video yet</span>`}</td>${me && REP[me] ? `<td>${f ? `<span class="fit ${f.ok ? "ok" : "no"}">${f.text}</span>` : `<span class="role" style="color:var(--mute);font-size:13px">–</span>`}</td>` : ""}<td>${t.n === me ? "" : `<button type="button" class="take" data-n="${esc(t.n)}" aria-pressed="${gone}">${gone ? "Picked" : "Mark picked"}</button>`}</td></tr>`; }).join("")}
     </tbody></table>${full ? "" : `<button type="button" class="btn ghost pick-all">Show all ${all.length} teams</button>`}`;
@@ -725,7 +785,7 @@ document.addEventListener("click", (e) => {
   const q = (v) => { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
   const head = ["Rank", "Team", "Name", "Rating", "Record", "Points a match", "Skills", ...(MS ? ["Your mix"] : []), "How it plays", "Matches on video", ...(me && REP[me] ? ["With " + me] : []), "Picked", "Your notes"];
   const rows = order.map((n, i) => { const t = byN[n], f = pickFit(me, n);
-    return [(TAKEN[w.dataset.ev] || []).includes(n) ? "" : i + 1, n, t.name, t.rating != null ? Math.round(t.rating) : "", t.record, t.avg != null ? Math.round(t.avg) : "", t.skills, ...(MS ? [MS[n].score >= 0 ? Math.round(MS[n].score * 100) : ""] : []),
+    return [(TAKEN[w.dataset.ev] || []).includes(n) ? "" : i + 1, n, t.name, t.rating != null ? Math.round(t.rating) : "", rowNums(ev, t).record, rowNums(ev, t).avg != null ? Math.round(rowNums(ev, t).avg) : "", rowNums(ev, t).skills, ...(MS ? [MS[n].score >= 0 ? Math.round(MS[n].score * 100) : ""] : []),
       REP[n] ? (REP[n].tags.join("; ") || "Scouted") : "", REP[n]?.n ?? 0, ...(me && REP[me] ? [f ? f.text : ""] : []), (TAKEN[w.dataset.ev] || []).includes(n) ? "Yes" : "", NOTES[n] || ""]; });
   const csv = "\ufeff" + [head, ...rows].map((r) => r.map(q).join(",")).join("\r\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
@@ -778,8 +838,8 @@ function evMatches(ev, me, mine) {
 }
 function evPick(ev, eid, me) {
   return `<h4 class="disp" style="font-size:34px;margin:40px 0 12px">Pick list</h4>
-    <p class="scout-note">Every team here. Rating is from going into the event; tags come from the matches we've watched.${me && REP[me] ? ` "With you" compares each team's most-run auton with ${esc(me)}'s.` : ""}</p>
-    <div class="pick-sort" role="group" aria-label="Sort the pick list">${PICK_SORTS.filter(([k]) => k !== "fit" || (me && REP[me])).map(([k, label]) => `<button type="button" data-sort="${k}" aria-pressed="${k === "rating"}">${label}</button>`).join("")}</div>
+    <p class="scout-note">Every team here. Rating is from going into the event${evStarted(ev) ? "" : "; record, points and skills are from the season so far, since this event hasn't started"}; tags come from the matches we've watched.${me && REP[me] ? ` "With you" compares each team's most-run auton with ${esc(me)}'s.` : ""}</p>
+    <div class="pick-sort" role="group" aria-label="Sort the pick list">${PICK_SORTS.filter(([k]) => (k !== "fit" || (me && REP[me])) && (k !== "still" || draftForecast(ev, me)?.cap >= 0.3)).map(([k, label]) => `<button type="button" data-sort="${k}" aria-pressed="${k === "rating"}">${label}</button>`).join("")}</div>
     <div id="pick-mix-slot"></div>
     <p class="scout-note pick-help">During alliance selection, mark each team as it's picked: the best teams left move to the top. <button type="button" class="take-clear" ${(TAKEN[eid] || []).length ? "" : "hidden"}>Clear picks</button></p>
     <div class="scroll" id="pick-wrap" data-ev="${esc(eid)}" data-me="${esc(me || "")}">${pickList(ev, me, "rating")}</div>
@@ -1014,6 +1074,7 @@ function reportParts(id) {
 }
 const WHEN = ["Autonomous", "First 45 s of driver", "Next 30 s", "Last 30 s"];
 function showReport(id) {
+  addRecent(id);
   if (alt("team")?.report) return alt("team").report(id);
   const P = reportParts(id), out = $("#result");
   if (!P) { out.innerHTML = `<div class="empty"><p><b>No scouting report for ${esc(id)} yet.</b> A report needs at least one match where we can tell which robot is ${esc(id)}.</p><a class="btn ghost" href="#team-${esc(id)}">Back to ${esc(id)}</a></div>`; return; }
@@ -1043,7 +1104,23 @@ function drawRoutes(c, R) {
   g.globalAlpha = 1;
 }
 
+/* the Teams page before a search: teams you looked at, and the teams at your next event */
+const recent = () => { try { return JSON.parse(localStorage.getItem("vv-recent") || "[]"); } catch { return []; } };
+const addRecent = (id) => { try { localStorage.setItem("vv-recent", JSON.stringify([id, ...recent().filter((x) => x !== id)].slice(0, 8))); } catch {} };
+function teamsHome() {
+  const out = $("#result"); if (!out) return;
+  let me = "2360A"; try { me = localStorage.getItem("vv-me") || me; } catch {}
+  const R = recent();
+  const ev = cornfield ? OFF.events[cornfield[0]] : null;
+  const list = ev ? ev.teams.filter((t) => t.n !== me).sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1)).slice(0, 12) : [];
+  const row = (t) => { const r = REP[t.n], tag = r ? (r.tags[0] || "Scouted") : null;
+    return `<a class="th-row" href="#team-${esc(t.n)}"><b>${esc(t.n)}</b><small>${esc(t.name || "")}</small><span class="th-rt">${t.rating != null ? Math.round(t.rating) : "–"}</span>${tag ? `<span class="tag">${esc(tag)}</span>` : `<span class="th-none">Not on video yet</span>`}</a>`; };
+  out.innerHTML = (R.length ? `<div class="picks th-recent"><span>You looked at</span>${R.map((n) => `<a href="#team-${esc(n)}">${esc(n)}</a>`).join("")}</div>` : "")
+    + (list.length ? `<div class="th-next"><div class="th-head"><h3 class="disp">At ${esc(ev.short.replace(/ \(Fall 2026\)$/, ""))}</h3><span>${esc(ev.date)} · the ${list.length} highest-rated of ${ev.teams.length} teams${ev.teams.some((t) => t.n === me) ? `, with ${esc(me)}` : ""}</span><a class="more" href="#event-${esc(cornfield[0])}-${esc(me)}">All of them in Event prep</a></div>
+      <div class="th-grid"><div class="th-cols" aria-hidden="true"><span>Team</span><span>Rating</span><span>How it plays</span></div>${list.map(row).join("")}</div></div>` : "");
+}
 function showTeam(id) {
+  addRecent(id);
   if (alt("team")?.team) return alt("team").team(id);
   const t = T.get(id), out = $("#result");
   if (!t && !OFF.teams[id] && !TS[id]) {
@@ -1151,6 +1228,7 @@ function scorePlan(me, partner, op) {
   const decision = showYellow === "yes" ? `<b>Show yellow</b> in your own quadrants: each yellow half is worth about ${r1(vOpen)} against these two, more than your colour's 5.`
     : showYellow === "guard" ? `<b>Show your colour unless you'll guard.</b> A yellow half in your quadrants is worth about ${r1(vOpen)} against these two, ${vOpen >= 5 ? "barely more than your colour's sure 5, and it can swing to −10" : "less than your colour's sure 5"}. With a robot near the Toggle when they come it rises to about ${r1(vGuard)}, so show yellow only in a quadrant you'll guard${cold ? `. They mostly come for your ${hot} Toggle: yellow is safest in your ${cold} quadrant, and in your ${hot} one only if a robot will stay near that Toggle at the end` : ""}.`
     : `<b>Show your colour.</b> These two make ${trips.toFixed(1)} trips a match to the other alliance's Toggles between them; against pairs like that, alliances kept their own Toggle ${pct(b.kept)} of the time and lost it ${pct(b.lost)}. That makes a yellow half in your quadrants worth about ${r1(vOpen)} (about ${r1(vGuard)} even with a guard), ${vGuard >= 5 ? "not enough above your colour's sure 5 to risk the −10" : "less than your colour's sure 5"}.`;
+  PB.show = showYellow === "yes" ? "Show yellow in your own quadrants." : showYellow === "guard" ? `Show your colour, except yellow in a quadrant you'll guard${cold ? ` (safest: your ${cold} one)` : ""}.` : "Show your colour in your own quadrants; hide yellow under the Cups.";
   const cup = showYellow === "no" ? "Put the yellow half of each Pin where the next Cup's gray side covers it, so your colour stays showing. Leave yellow/yellow Pins out of your quadrants."
     : showYellow === "guard" ? `In the quadrant you guard, hide your colour's half under the gray side and keep yellow showing; yellow/yellow Pins go there too. Everywhere else, hide yellow.`
     : "Hide your colour's half under each Cup's gray side and keep yellow showing; this is where yellow/yellow Pins pay best.";
@@ -1171,6 +1249,7 @@ function scorePlan(me, partner, op) {
 // A Toggle you take and keep turns every yellow half in that quadrant from +10 for them into +10 for you: 20 points of margin each.
 // Steals in the last minute at local events stuck about 1 time in 6, and a trip costs roughly 20 seconds of scoring.
 const FT = 3.281;
+let PB = {};   // short versions of each call, collected while the plan's cards are built, for the plan-on-one-card at the top
 function holdRate() {
   const L = STRAT.trip_success?.by_level?.local || [], last = L.slice(1);
   const t = last.reduce((a, b) => a + b.trips, 0), h = last.reduce((a, b) => a + b.held, 0);
@@ -1195,6 +1274,8 @@ function autonRow(me, partner, op) {
   if (all.some(([, x]) => !x)) return "";
   const us = (all[0][1].share + all[1][1].share) / 2, them = (all[2][1].share + all[3][1].share) / 2;
   const each = all.map(([n, x]) => `${esc(n)} ${pct(x.share)}`).join(", ");
+  PB.auton = us - them >= 0.15 ? `Run your best routine: your alliance wins the bonus more often (${pct(us)} to ${pct(them)}).`
+    : them - us >= 0.15 ? `Play it safe and set both your Toggles: they win the bonus more often (${pct(them)} to ${pct(us)}).` : `About even on the bonus (${pct(us)} to ${pct(them)}): run the routine that runs cleanest.`;
   const say = us - them >= 0.15 ? "Your autons win the bonus more often. Run your best routine and don't take risks for it."
     : them - us >= 0.15 ? "Their autons win the bonus more often. Don't chase it: a safe routine that sets both your Toggles is worth more than a risky one that loses the bonus anyway."
     : "About even on the bonus, so it comes down to which autons run clean on the day.";
@@ -1208,6 +1289,7 @@ function whoScores(op) {
   const [a, b] = sc[0].s.pts >= sc[1].s.pts ? sc : [sc[1], sc[0]];
   const share = a.s.pts / tot;
   const W = a.s.where, place = W ? (W.own >= 0.5 ? "mostly on its own Alliance Goals" : W.neutral >= 0.5 ? "mostly on the neutral Goals" : W.center >= 0.35 ? "a lot of it on the Center Goal" : "spread across its Alliance Goals and the neutral Goals") : "";
+  if (share >= 0.62) PB.who = `Get in ${esc(a.n)}'s way: it does most of their scoring (about ${Math.round(a.s.pts)} of ${Math.round(tot)} Pin points).`;
   const say = share >= 0.62 ? `<b>${esc(a.n)} does most of their scoring</b>: about ${Math.round(a.s.pts)} of their ${Math.round(tot)} Pin points a match${place ? `, ${place}` : ""}. Getting in ${esc(a.n)}'s way costs them more than getting in ${esc(b.n)}'s.`
     : `They share the scoring: ${esc(a.n)} about ${Math.round(a.s.pts)} Pin points a match, ${esc(b.n)} about ${Math.round(b.s.pts)}. Slowing down either one costs them about the same.`;
   return `<div><dt>Who scores for them<small>Pins, from video</small></dt><dd>${say}</dd></div>`;
@@ -1240,6 +1322,7 @@ function callSheet(me, partner, op) {
   const when = retakes != null && retakes >= 0.5 ? `They take lost Toggles back (${back} of ${lost}${fast.length ? `, often within ${Math.round(Math.min(...fast))} s` : ""}), so get there in the last 25 seconds, when a taken Toggle came back only ${pct(RL[2]?.back ?? 0.06)} of the time here.`
     : retakes != null && retakes <= 0.34 ? `They rarely take a lost Toggle back (${back} of ${lost}), so you can go as early as 0:45 and get back to scoring.`
     : `Decide at 0:45 and be on it by 0:30. Earlier than that, taken Toggles came back ${pct(RL[0]?.back ?? 0.57)} of the time here; in the last 20 seconds only ${pct(RL[2]?.back ?? 0.06)}.`;
+  PB.when = retakes != null && retakes >= 0.5 ? "late" : retakes != null && retakes <= 0.34 ? "early" : "mid";
   // when they put Pins on: if they stack late, a quadrant keeps growing after the 0:45 count
   const W = op.map((n) => S(n).scored).filter((x) => x?.when && x.n >= 3);
   const wTot = W.reduce((a, x) => a + x.own + x.yellow, 0);
@@ -1250,6 +1333,7 @@ function callSheet(me, partner, op) {
     const st = stakeOf(op, side);
     if (!st) return `<div><dt>${label}</dt><dd>We haven't seen these two in a match where the stream shows their Goals clearly. Use the count at 0:45 below.</dd></div>`;
     const ev = p * 20 * st.all - cost;
+    (PB.tog = PB.tog || []).push({ side, lvl: st.all >= need + 1 ? 3 : st.all >= need ? 2 : st.all >= need - 1 ? 1 : 0, halves: st.all, label: side === "left" ? "their right Toggle (over their left quadrant)" : "their top Toggle (over their bottom quadrant)" });
     const verdict = st.all >= need + 1 ? (guards ? `<b>Go if it's open.</b>` : `<b>Go for it.</b>`) : st.all >= need ? `<b>Worth a look.</b>` : st.all >= need - 1 ? `<b>Close call: go if you count ${need} or more at 0:45.</b>` : `<b>Usually not worth the trip.</b>`;
     return `<div><dt>${label}<small>their own ${side} quadrant</small></dt><dd>${verdict} They usually finish with about ${r1(st.all)} yellow halves there (${r1(st.own)} on their Alliance Goal, the rest on the neutral Goal beside it). Taking that Toggle swings about ${Math.round(20 * st.all)} points; with steals sticking about 1 time in ${oneIn}, a trip is worth about ${ev >= 0 ? "+" : "−"}${r1(Math.abs(ev))} on average.<span class="sp-how">From ${st.n} matches of ${st.teams === 2 ? "these two" : "one of them"} where we could see the Goals at the buzzer; yellow was on their Alliance Goals in ${st.yellow}. These are the halves the camera can see; a few more usually hide inside Goals and Cups.</span></dd></div>`;
   };
@@ -1260,8 +1344,10 @@ function callSheet(me, partner, op) {
     const side = mine.reduce((a, g) => a + g.left, 0) >= mine.reduce((a, g) => a + g.bottom, 0) ? "left" : "bottom";
     const h = mine.reduce((a, g) => a + g[side + "_stake"], 0) / mine.length;
     const hs = hotSide(op).hot;
+    PB.mine = `Watch your ${side} Toggle${hs === side ? ", the one they come for" : ""}: with ${need + 1} or more yellow halves showing there at 0:30, keep a robot near it until 0:05.`;
     return `You usually leave about ${r1(h)} yellow halves in your ${side} quadrant${hs === side ? `, and that's the Toggle these two come for most` : hs ? ` (they come for your ${hs} Toggle more)` : ""}${b ? `. Against pairs that make ${trips.toFixed(1)} trips a match, alliances lost their own Toggle ${pct(b.lost)} of the time` : ""}. If you see ${need + 1} or more yellow halves showing there at 0:30, keep a robot near that Toggle until 0:05, then park.`;
   })() : `If you have ${need + 1} or more yellow halves showing in one of your quadrants at 0:30, keep a robot near that Toggle until 0:05, then park.`;
+  PB.need = need;
   return `<div class="gp-card sp calls"><h4>The calls</h4>
     <p class="sp-lead">Every yellow half in a quadrant is 20 points of margin to whoever holds its Toggle at the buzzer. A trip to their Toggle costs about ${tripS} seconds of scoring (about ${Math.round(cost)} points for your alliance) and sticks about 1 time in ${oneIn}, so it pays once there are about <b>${need} or more</b> yellow halves in that quadrant.</p>
     <dl class="sp-rows">
@@ -1392,6 +1478,17 @@ function planPicker(me) {
     const v = matchView(m, me); return `<option value="${i}">${esc(shortEv(ev.short || ev.name))} · ${esc(m.m)} · with ${esc(v.partner.join(", "))} vs ${esc(v.op.join(" & "))}${done ? ` (${v.res} ${v.my}–${v.th})` : ""}</option>`; }).join("")}</select>` : "";
   el.querySelector("select")?.addEventListener("change", (e) => { const x = ms[+e.target.value]; if (!x) return; const v = matchView(x.m, me); location.hash = `plan-${[me, v.partner[0], ...v.op].join("-")}`; });
 }
+function planBrief() {
+  const T = (PB.tog || []).sort((a, b) => b.lvl - a.lvl || b.halves - a.halves), best = T[0];
+  const tog = !T.length ? `Count the yellow halves in each of their quadrants at 0:45: ${PB.need || 3} or more and that Toggle is worth a trip.`
+    : best.lvl >= 2 ? `Go for ${best.label}: about ${(Math.round(best.halves * 10) / 10)} yellow halves usually ride on it. ${{ early: "Go as early as 0:45; they rarely take one back.", late: "Go in the last 25 seconds, since they take Toggles back.", mid: "Decide at 0:45 and be on it by 0:30." }[PB.when || "mid"]}`
+    : best.lvl === 1 ? `Go for ${best.label} only if you count ${PB.need} or more yellow halves there at 0:45. ${{ early: "If you do, go right away; they rarely take one back.", late: "If you do, go in the last 25 seconds, since they take Toggles back.", mid: "If you do, be on it by 0:30." }[PB.when || "mid"]}`
+    : `Their Toggles usually aren't worth a trip (too few yellow halves). Keep scoring unless you count ${PB.need} or more at 0:45.`;
+  const rows = [["Auton", PB.auton], ["Score", PB.show], ["Their Toggles", tog], ["Their scorer", PB.who], ["Your Toggles", PB.mine], ["Last seconds", "Into the Midfield in the last 5 to 2 seconds. Hands off every Toggle for the last 3."]].filter(([, v]) => v);
+  return `<div class="gp-brief"><h4>The plan</h4><ol>${rows.map(([k, v]) => `<li><b>${k}</b><span>${v}</span></li>`).join("")}</ol><p class="role">Each line comes from the cards below; open "Show the numbers" on any card for where it comes from.</p></div>`;
+}
+document.addEventListener("click", (e) => { const b = e.target.closest(".why-btn"); if (!b) return; const c = b.closest(".gp-card"); const on = c.classList.toggle("why"); b.setAttribute("aria-expanded", on); b.textContent = on ? "Hide the numbers" : "Show the numbers"; });
+const whyBtn = '<button type="button" class="why-btn" aria-expanded="false">Show the numbers</button>';
 function showPlan(me, partner, op1, op2) {
   const out = document.getElementById("plan-out"); if (!out) return;
   [me, partner, op1, op2].forEach((v, i) => { planIn(PLAN_KEYS[i]).value = v || ""; });
@@ -1401,9 +1498,12 @@ function showPlan(me, partner, op1, op2) {
   const unknown = all.filter((n) => !OFF.teams?.[n] && !REP[n]);
   if (unknown.length) { out.innerHTML = `<p class="scout-note">We don't have ${unknown.map(esc).join(" or ")} in this season's results yet. Check the number.</p>`; return; }
   try { localStorage.setItem("vv-me", me); } catch {}
+  PB = {};
   const op = [op1, op2], odds = planOdds(me, partner, op), tp = togglePlan(me, partner, op);
+  const calls = callSheet(me, partner, op), sp = scorePlan(me, partner, op);
+  const addWhy = (h) => h.includes("sp-how") ? h.replace(/<\/h4>/, `${whyBtn}</h4>`) : h;
   out.innerHTML = `<div class="gp-top"><h3>${esc(me)} &amp; ${esc(partner)} vs ${esc(op1)} &amp; ${esc(op2)}</h3>${odds ? `<span class="gp-odds">Going by season ratings: <b>${Math.round(odds.win * 100)}%</b> to win, about ${odds.pts >= 0 ? "+" : "−"}${Math.abs(Math.round(odds.pts))} points</span>` : ""}</div>
-    <div class="gp"><div class="gp-main">${callSheet(me, partner, op)}${scorePlan(me, partner, op) || `<div class="gp-card"><p class="scout-note">There aren't enough tracked matches of these opponents to say what to score where. The rules below still apply.</p></div>`}${tp}${planBlock(me, partner, op)}</div>
+    ${planBrief()}<div class="gp"><div class="gp-main">${addWhy(calls)}${addWhy(sp) || `<div class="gp-card"><p class="scout-note">There aren't enough tracked matches of these opponents to say what to score where. The rules below still apply.</p></div>`}${tp}${planBlock(me, partner, op)}</div>
     <div class="gp-side">${speedCard(me, partner, op)}<h4 class="disp" style="font-size:26px;margin:6px 0 0">Who you're up against</h4>${op.map((n) => planCard(n, "op")).join("")}
       <h4 class="disp" style="font-size:26px;margin:6px 0 0">Your partner</h4>${planCard(partner, "partner")}<div class="like-slot">${likeCard(me)}</div></div></div>
     ${planRules()}
@@ -1450,7 +1550,8 @@ function route() {
   if (h.startsWith("plan-")) { const [a, b, c, d] = h.slice(5).toUpperCase().split("-"); showPlan(a, b, c, d); land(document.getElementById("plan")); return; }
   if (h.startsWith("event-")) { const [, eid, ...rest] = h.split("-"); showEvent(eid, rest.join("-").toUpperCase() || null); land($("#prep")); return; }
   if (h.startsWith("report-")) { const id = h.slice(7).toUpperCase(); q.value = id; showReport(id); land($("#result")); return; }
-  if (h.startsWith("team-")) { const id = h.slice(5).toUpperCase(); q.value = id; sugg.classList.remove("open"); showTeam(id); land($("#result")); }
+  if (h.startsWith("team-")) { const id = h.slice(5).toUpperCase(); q.value = id; sugg.classList.remove("open"); showTeam(id); land($("#result")); return; }
+  if (h === "teams") { q.value = ""; teamsHome(); }
 }
 {
   window.VV = { togglePlan, fightLine, UI, UI_SET, TRY, PHONE, UI_AREAS, ALT, $, esc, OFF, REP, TS, IDX, IDXM, NOREP, NOTES, TAKEN, T, frames, evList, ord, pct, bar, tlink, shortEv, evName, evDate, rank, nOn, thumb, watchSpr,

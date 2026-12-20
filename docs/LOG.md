@@ -453,3 +453,13 @@
 - Heights at 1366×768: Event prep 18,584 → 3,435 px; Game plan 4,431; report 6,183; home (hero + replay) 2,930.
 - Replay thumbnail sheets re-encoded at 1280 px (they show as 64 to 150 px thumbnails): 10.8 MB to 5.5 MB in the repo, about half the download on the home page.
 - Startup: all data files now download at once instead of one after another, and the per-match Goal visit lists the site never reads are dropped from reports.json (6.5 to 5.2 MB). App ready on a fresh load went from about 5.3 s to under 4 s.
+
+## Dec 19 (evening): stronger pages, alliance selection forecast
+
+- Pick list: before an event starts, Record, Points and Skills were all blank. They now show the season record, the average alliance score over every event played, and best skills, with the headers saying so.
+- Alliance selection forecast (Event prep pick list, once rankings are posted). Each captain picks at random with odds fitted to 308 real alliance selections from 20 finished divisions (rank first, then rating going in, then skills); 600 runs give each team's chance of still being there when you choose. Calibration on those divisions: teams given 10-20% were still there 24% of the time, 50-60% → 51%, 70-80% → 71%, 80-90% → 83%. Exact picks are much harder (the model's top choice was the real pick only 18% of the time), so it shows chances, not a predicted draft. With rankings guessed from ratings instead (before any matches), teams given 20% and 60% were both still there about half the time, so it stays hidden until rankings exist. Marked picks during selection update it. Model: tools in /home/claude/work/draft (fit.py); weights [4, 2, 2] are in main.js as DRAFT_BETA.
+- official.json events now carry each team's rating going in ("pre") and division.
+- Game plan: a short "The plan" card at the top (auton, what to score, their Toggles, their scorer, your Toggles, last seconds), built from the same numbers as the cards below. The long explanations under each call are behind "Show the numbers"; printing shows everything.
+- Teams page: before a search it lists teams you looked at and the 12 highest-rated teams at your next event.
+- Correction: 2360A isn't on Great Lakes #2's team list (it never was in the official data), so Event prep opens on Cornfield Clash Winter, its next registered event.
+- Site check now covers the plan card, the Teams list and the forecast.
