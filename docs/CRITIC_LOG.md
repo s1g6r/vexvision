@@ -354,3 +354,4 @@ tips. Print checks keep the one-page plan on one page.
 130. Goal check after 130 rounds: on target. 121-130: offline use verified (works with the network cut after one
      visit), text sweeps over 50 random plans and event pages with a site-check guard, render speed on a slow
      phone, share sheet on phones for plans/notes/replays, and "pick up where you left off".
+131. Coach reading a report: "Its alliance wins the autonomous bonus: 32% of its matches" sat beside a big "24%", which was actually the share of teams it beats. Ranking numbers now read "beats 24%" (autonomous bonus and the speed ranks).

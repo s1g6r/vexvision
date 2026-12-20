@@ -968,6 +968,8 @@ function showEvent(eid, me) {
 /* ---------- full scouting report ---------- */
 const mmss2 = (s) => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 const watchBtn = (m, t, label) => NOREP.has(m.id) ? "" : `<button type="button" class="watch" data-replay="${esc(m.id)}" ${t != null ? `data-t="${(+t).toFixed(1)}"` : ""}>${esc(label)}</button>`;
+// a bar for a ranking: the number reads "beats 24%" so it isn't mistaken for the rate in the line beside it
+const rankBar = (v) => `<span class="bar"><i style="width:${Math.min(100, Math.round(v * 100))}%"></i></span><b class="num rkn"><small>beats</small>${pct(v)}</b>`;
 const bar = (v, cls = "", label = true) => `<span class="bar ${cls}"><i style="width:${Math.min(100, Math.round(v * 100))}%"></i></span>${label ? `<b class="num">${pct(v)}</b>` : ""}`;
 /* which report section a summary sentence belongs to, so each sentence is said once, next to its detail */
 const sentenceFor = (R) => {
@@ -1127,7 +1129,7 @@ function reportParts(id) {
   const kinds = SC.by_kind || {}, ktot = Object.values(kinds).reduce((a, v) => a + v, 0) || 1;
   const KN = { own: "Its own Alliance Goals", neutral: "Neutral Goals", center: "Center Goal", opp: "The other alliance's Goals" };
   const cm = SC.carry;
-  const rankLine = (k, label, sub) => RK[k] != null ? `<div class="meter"><span class="k">${label}<small>${sub}</small></span>${bar(RK[k])}</div>` : "";
+  const rankLine = (k, label, sub) => RK[k] != null ? `<div class="meter"><span class="k">${label}<small>${sub}</small></span>${rankBar(RK[k])}</div>` : "";
   const drive = [
     ["On the other side", S.defence?.other_side ?? avg((m) => m.other_side), "Past the Autonomous Line"],
     ["Up against an opponent there", S.defence?.near_opp_their_side ?? avg((m) => m.near_opp_their_side), "Within a robot's length of one of them"],
@@ -1139,7 +1141,7 @@ function reportParts(id) {
       <details class="used"><summary>The ${n} match${n === 1 ? "" : "es"} used${events.length ? `, at ${events.map((e) => esc(shortEv(e))).join(", ")}` : ""}</summary><ul class="ml cards">${cards}</ul></details>
       <p class="cap">Everything below comes from where the robot drove and what it carried in these matches, so it mostly says how ${esc(id)} plays. Scoring is read only where the stream shows the Goals clearly.</p></section>`,
     auton: A ? `<section class="rep-sec rep-grid">
-      <div><h4>Autonomous</h4>${fromN(A.seen, "matches where we saw it")}${lead(autonLead)}${AS ? `<div class="meters"><div class="meter"><span class="k">Its alliance wins the autonomous bonus<small>${pct(AS.share)} of its ${AS.n} qualification matches, ties counted as half (official results)</small></span>${bar(autonRank(AS.share) ?? 0)}</div></div><p class="cap">The bar is the share of teams this season it beats at that.</p>` : ""}<canvas class="heat auton big" width="360" height="360" data-team="${esc(id)}" aria-label="${esc(id)}'s autonomous routes"></canvas>
+      <div><h4>Autonomous</h4>${fromN(A.seen, "matches where we saw it")}${lead(autonLead)}${AS ? `<div class="meters"><div class="meter"><span class="k">Its alliance wins the autonomous bonus<small>${pct(AS.share)} of its ${AS.n} qualification matches, ties counted as half (official results)</small></span>${rankBar(autonRank(AS.share) ?? 0)}</div></div><p class="cap">The bar and number are the share of teams this season it beats at that.</p>` : ""}<canvas class="heat auton big" width="360" height="360" data-team="${esc(id)}" aria-label="${esc(id)}'s autonomous routes"></canvas>
         <p class="cap">Its own side is at the bottom left. A filled dot is where it starts.${st?.auton_ft ? ` Moves about ${Math.round(st.auton_ft)} ft in the first 15 seconds.` : ""}</p></div>
       <div class="variants">${autonHtml}</div>
     </section>` : "",
