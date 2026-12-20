@@ -116,3 +116,6 @@ the Mac), team_stats.json still loads up front (2.8 MB raw).
     to never open the Toggle fight or the robot section (the user's worry about people missing things). Added an
     "Open every section" button under the summary that flips to "Close every section", and stays right if sections
     are opened one by one.
+35. Coach scouting the next opponent: the only "Plan a match against them" link sat inside the folded Toggle
+    fight section, so from a team page there was no visible way to turn scouting into a plan. It's now a button
+    under the team's name (not shown on your own team), and it updates the address so Back returns to the team.

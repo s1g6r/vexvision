@@ -1580,6 +1580,7 @@ function planWith(o) {
   if (o.op1) { const me = planIn("me").value.trim().toUpperCase() || (() => { try { return localStorage.getItem("vv-me") || ""; } catch { return ""; } })();
     planIn("me").value = me; planIn("op1").value = o.op1; planIn("op2").value = ""; planIn("partner").value = ""; planPicker(me);
     document.getElementById("plan-out").innerHTML = `<p class="scout-note">Add your partner and the other opponent, or pick one of your matches.</p>`; }
+  if (location.hash !== "#plan") history.pushState(null, "", "#plan");   // so Back returns to the page you came from
   land(document.getElementById("plan")); (planIn("me").value ? planIn("partner") : planIn("me")).focus({ preventScroll: true });
 }
 {

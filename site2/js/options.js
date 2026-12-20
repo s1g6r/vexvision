@@ -152,8 +152,10 @@ function teamHead(id) {
   for (const r of rows) { const mine = r.red?.includes(id) ? r.red : r.blue?.includes(id) ? r.blue : []; for (const p of mine) if (p !== id) pc.set(p, (pc.get(p) || 0) + 1); }
   const partners = [...pc].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => k);
   return `<h3 class="tname disp">${esc(id)}</h3>${OFF.teams[id]?.name ? `<p class="rep-sub">${esc(OFF.teams[id].name)}</p>` : ""}
-    ${partners.length ? `<div class="tstats"><span>Partnered with ${partners.map((p) => V.tlink(p)).join(", ")}</span></div>` : ""}`;
+    ${partners.length ? `<div class="tstats"><span>Partnered with ${partners.map((p) => V.tlink(p)).join(", ")}</span></div>` : ""}
+    ${id !== myTeam() ? `<p class="th-acts"><a class="btn ghost" href="#plan" data-plan-op="${esc(id)}">Plan a match against ${esc(id)}</a></p>` : ""}`;
 }
+const myTeam = () => { try { return localStorage.getItem("vv-me") || "2360A"; } catch { return "2360A"; } };
 const known = (id) => V.T.get(id) || OFF.teams[id] || TS[id];
 const unknown = (id) => `<div class="empty"><p><b>No Override video names ${esc(id)} yet.</b> A team shows up once a match, reveal or skills video title includes its number.</p></div>`;
 function scoutSummary(id) {
@@ -344,6 +346,7 @@ css.textContent = `
 .tb-tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .tb-panel > .rep-sec:first-child{margin-top:12px}
 .tf-sum{margin:18px 0 8px}
+.th-acts{margin:14px 0 0}
 .tf-all{display:flex;justify-content:flex-end;margin:4px 0 -2px}
 .fold{margin-top:12px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
 .fold > summary{list-style:none;cursor:pointer;padding:16px 18px;display:grid;gap:2px}
