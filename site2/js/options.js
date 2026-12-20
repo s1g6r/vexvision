@@ -274,6 +274,8 @@ reg("rp", "b", (el, list, load, first) => {
     const b = ev.target.closest("#rpf-res button"); if (!b) return;
     el.querySelectorAll("#rpf-res button").forEach((x) => x.setAttribute("aria-pressed", x === b));
     load(b.dataset.id, true);
+    const st = document.querySelector("#rp .rp-stage")?.getBoundingClientRect();   // field off screen (phones): bring it up
+    if (st && (st.top > innerHeight * 0.6 || st.bottom < 120)) V.toStage();
   });
   draw();
 });
