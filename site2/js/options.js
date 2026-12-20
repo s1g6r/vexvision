@@ -206,6 +206,7 @@ function foldTeam(id, open) {
     ${P ? fold("Which Goals and what it carries", top && P.ktot > 1 ? `Most often ${KN[top[0]]}` : "", P.goals, open) : ""}
     ${P ? fold("Driver control", S.defence?.other_side != null ? `${V.pct(S.defence.other_side)} of it on the other side` : "", P.driver, open) : ""}
     ${P?.fight ? fold("The Toggle fight", S.fight ? `${S.fight.trips.toFixed(1)} trips a match to the other alliance's Toggles` : "", P.fight, open) : ""}
+    ${(() => { const L = V.lossesBlock(id); return L ? fold("How its losses went", L.sub, L.html, open) : ""; })()}
     ${P ? fold("The robot", rk != null ? `Faster than ${V.pct(rk)} of robots we tracked` : "", P.robot, open) : ""}
     ${fold("Matches", `${cov.rows.length} on video, ${cov.named} used for scouting`, `${cov.html}${cov.rows.length ? V.matchList(id, cov.rows) : ""}${P ? usedList(P) : ""}`, false)}
     ${V.noteBox(id)}</div>`;
@@ -358,6 +359,7 @@ css.textContent = `
 .tf-sum{margin:18px 0 8px}
 .th-acts{margin:14px 0 0}
 .rp-res{font-size:12.5px;color:var(--mute)}.rp-res .r{color:var(--red);font-style:normal}.rp-res .b{color:var(--blue);font-style:normal}.rp-res.w{color:#5fd08a}.rp-res.l{color:#e58a8a}
+.loss-list{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:10px}.loss-list li{padding:10px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.5}.loss-list .watch{margin-left:6px}
 .tf-all{display:flex;justify-content:flex-end;margin:4px 0 -2px}
 .fold{margin-top:12px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
 .fold > summary{list-style:none;cursor:pointer;padding:16px 18px;display:grid;gap:2px}

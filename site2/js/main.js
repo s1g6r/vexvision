@@ -1645,7 +1645,7 @@ function route() {
   if (h === "teams" || h === "team-" || h === "report-") { q.value = ""; teamsHome(); }
 }
 {
-  window.VV = { matchBrief, foldWhy, togglePlan, fightLine, UI, UI_SET, TRY, PHONE, UI_AREAS, ALT, $, esc, OFF, REP, TS, IDX, IDXM, NOREP, NOTES, TAKEN, T, frames, evList, ord, pct, bar, tlink, shortEv, evName, evDate, rank, nOn, thumb, watchSpr,
+  window.VV = { lossesBlock, matchBrief, foldWhy, togglePlan, fightLine, UI, UI_SET, TRY, PHONE, UI_AREAS, ALT, $, esc, OFF, REP, TS, IDX, IDXM, NOREP, NOTES, TAKEN, T, frames, evList, ord, pct, bar, tlink, shortEv, evName, evDate, rank, nOn, thumb, watchSpr,
     teamRows, coverage, reportParts, matchList, sideLine, scoutBlock, officialBlock, noteBox, watchouts, teamCard, planBlock, jumpStrip, matchView, evMatches, pickTable, pickFit, mixScores, autonClash,
     showTeam, showReport, sentenceFor, lead, fromN, watchBtn, repAvg, GKEY, PICK_SORTS, fillEvents, pickMatch, where, statsLink, yt, ytAt, drawNew: () => drawNew(), loadReplay: (...a) => loadReplay(...a), rpThumb: (x) => thumb(TH?.map?.[x.id] ? x.id : x.video) };
   try { await import("./options.js"); } catch (e) { console.error(e); }
@@ -1700,6 +1700,44 @@ function showReal(on) {
 }
 document.addEventListener("click", (e) => { const b = e.target.closest(".rp-real"); if (b) showReal(b.getAttribute("aria-pressed") !== "true"); });
 /* one line on what decided a replayed match: the score, Toggles that changed hands and held, and the Midfield count */
+/* how a team's losses on video ended, from the buzzer summary in index.json: its own Toggles, theirs, the Midfield */
+function lossesBlock(id) {
+  const WALL = { red: [["S", "bottom"], ["W", "left"]], blue: [["N", "bottom"], ["E", "left"]] };
+  const clock = (l) => `${Math.floor(l / 60)}:${String(l % 60).padStart(2, "0")} left`;
+  const rows = [], tally = { lost: 0, unset: 0, mid: 0, read: 0 }, wins = { lost: 0, read: 0 };
+  for (const x of IDX) {
+    if (!x.bz) continue;
+    const A = (x.red || []).includes(id) ? "red" : (x.blue || []).includes(id) ? "blue" : null; if (!A) continue;
+    const o = OFF.matches?.[x.id]; if (!o || o.rs == null || (!o.rs && !o.bs)) continue;
+    const O = A === "red" ? "blue" : "red", my = o[A === "red" ? "rs" : "bs"], th = o[A === "red" ? "bs" : "rs"];
+    if (my > th) { // wins, to compare against: did it still end with one of its own Toggles in their colour?
+      const ts = WALL[A].map(([w]) => x.bz.t[w]).filter(Boolean); if (ts.length) { wins.read++; if (ts.some((t) => t[0] === O)) wins.lost++; } }
+    if (my >= th) continue;
+    const bits = []; let steal = null, any = false;
+    for (const [w, name] of WALL[A]) { const t = x.bz.t[w]; if (!t) continue; any = true;
+      if (t[0] === O) { bits.push(`its ${name} Toggle ended ${O}${t[1] != null ? `, taken with ${clock(t[1])}` : ""}`); if (t[2] != null && !steal) steal = t[2]; }
+      else if (t[0] !== A) bits.push(`its ${name} Toggle wasn't set at the buzzer`); }
+    for (const [w, name] of WALL[O]) { const t = x.bz.t[w]; if (t) { any = true; if (t[0] === A) bits.push(`it held their ${name} Toggle`); } }
+    let midLost = false;
+    if (x.bz.m) { const [r, b] = x.bz.m, mine = A === "red" ? r : b, theirs = A === "red" ? b : r;
+      if (theirs > mine) { midLost = true; bits.push(`they had more robots in the Midfield (${theirs} to ${mine})`); } }
+    if (any) tally.read++;
+    if (bits.some((b) => b.includes("ended " + O))) tally.lost++;
+    if (bits.some((b) => b.includes("wasn't set"))) tally.unset++;
+    if (midLost) tally.mid++;
+    rows.push({ x, my, th, bits, steal, ev: evName(x.event || "") });
+  }
+  if (!rows.length) return null;
+  rows.sort((a, b) => evDate(b.x.event).localeCompare(evDate(a.x.event)) || rank(a.x.match) - rank(b.x.match));
+  const n = rows.length, parts = [];
+  if (tally.lost) parts.push(`ended with one of its own Toggles in the other colour in ${tally.lost}`);
+  if (tally.mid) parts.push(`lost the Midfield count in ${tally.mid}`);
+  if (tally.unset) parts.push(`left a Toggle unset in ${tally.unset}`);
+  const sub = `${n} loss${n === 1 ? "" : "es"} on video`;
+  const lead = parts.length ? `<p class="sp-lead">Of ${id}'s ${n} loss${n === 1 ? "" : "es"} on video, it ${parts.join(", ")}${tally.read < n ? ` (the camera read Toggles in ${tally.read})` : ""}.${wins.read >= 3 ? ` In its wins that happened ${wins.lost} of ${wins.read} times${n >= 3 && tally.read >= 3 && tally.lost / tally.read >= wins.lost / wins.read + 0.25 ? `, so losing a Toggle goes with its losses far more than its wins: make it defend them` : ""}.` : ""}${n < 3 ? " Only a few losses, so read these one by one." : ""}</p>` : `<p class="sp-lead">${n} loss${n === 1 ? "" : "es"} on video, and nothing the camera read at the buzzer (Toggles, Midfield) went against it, so they came down to scoring.</p>`;
+  const html = `${lead}<ul class="loss-list">${rows.map((r) => `<li><b>${esc(r.x.match)}</b> <span class="mute">${esc(r.ev.replace(/ Signature$/, ""))}</span> · lost ${r.my}–${r.th}<br>${r.bits.length ? esc(r.bits.join("; ").replace(/^./, (c) => c.toUpperCase())) + "." : "Nothing read at the buzzer went against it."} ${watchBtn(r.x, r.steal != null ? Math.max(0, r.steal - 6) : null, r.steal != null ? "Watch the steal" : "Watch")}</li>`).join("")}</ul>`;
+  return { sub, html };
+}
 function storyOf(R) {
   const o = OFF.matches?.[R.id], drv = R.driver ?? 15, end = drv + 105, bits = [];
   const clock = (t) => { const c = Math.max(0, Math.round(t <= 15 ? t : 15 + (t - drv))), l = Math.max(0, 120 - c); return `${Math.floor(l / 60)}:${String(l % 60).padStart(2, "0")} left`; };

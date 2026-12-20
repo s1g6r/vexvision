@@ -162,3 +162,13 @@ schedule on laptop, keyboard use.
 49. Captain at alliance selection: notes taken on team pages during the day never showed on the pick list, the one
     place they matter most (only in the CSV). The laptop pick list now shows each team's note under its name, and
     the phone list marks rows with "your note" and shows it when the row is opened.
+50. Coach scouting an opponent ("how do teams beat them?") and reviewing our own losses: nothing on the site lined up
+    a team's losses with what happened at the buzzer. New "How its losses went" section on every team page: each
+    loss on video with the score, which of its Toggles ended in the other colour and when it was taken, whether it
+    lost the Midfield count, and a button that jumps the replay to just before the steal. The summary compares
+    losses with wins (2360A: a Toggle went over in 3 of 4 losses but 1 of 15 wins) and only draws a conclusion with
+    3+ losses. Backed by a small buzzer summary per replay in index.json (tools/buzzer.py, +5 KB gzipped).
+
+Goal check after 50 rounds: on target, and this round is the most direct "win more matches" feature of the night:
+it tells you how a specific opponent loses. Open: printing of the new section (prints with the team page), keep
+checking claims for small samples.

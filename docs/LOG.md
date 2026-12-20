@@ -507,3 +507,10 @@
   clip again exactly as first cut (same stream, start and four pieces, so the same time base as its perception file),
   re-reads it with the bar finder and deletes it. Then: pull `macjob/restore/tog_v3`, copy to `data/strategy/toggles_v3`,
   run toggle_flips, strategy_site, pack_replays and the report merge as on Dec 20.
+
+## Dec 20, buzzer summaries
+- tools/buzzer.py adds a "bz" field to each replay in site2/data/replays/index.json: the last colour read on each
+  Toggle wall with seconds left when it last changed and the replay time of that change, plus Midfield robot counts
+  at the end (only robots still tracked in the last 10 s). Run it after anything that rewrites index.json
+  (merge_index, mark_replays, batch_replays), then pack_replays.
+- Used by the team page's "How its losses went" section.
