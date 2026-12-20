@@ -65,7 +65,7 @@ addEventListener("resize", watchSpr);
 new MutationObserver(watchSpr).observe(document.body, { childList: true, subtree: true });
 const IDX = await P_IDX;
 const NOREP = new Set(IDX.filter((x) => x.replay === false).map((x) => x.id));
-const REP = await P_REP;
+const REP = {};   // filled in place once reports.json lands (see the data-ready block near route())
 const STRAT = await P_STRAT;
 const LG = (() => { const T = STRAT.trip_success; const tripIn = T && T.took ? Math.round(T.trips / T.took) : null, h = T && T.took ? T.held / T.took : 0.5;
   return { tripIn, holdWord: h >= 0.6 ? "most" : h >= 0.4 ? "about half" : "fewer than half" }; })();
@@ -1692,7 +1692,7 @@ function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   setView(viewOf(h));
   // team, event and plan pages read team_stats.json: until it lands, say so rather than draw a page with gaps
-  if (!window.__tsReady && /^(team-.|report-.|event-|plan-)/.test(h)) {
+  if (!window.__tsReady && (/^(team-.|report-.|event-|plan-)/.test(h) || h === "teams")) {
     tsWaiting = true;
     const out = h.startsWith("event-") ? $("#prep-out") : h.startsWith("plan-") ? document.getElementById("plan-out") : $("#result");
     if (out) out.innerHTML = `<p class="scout-note">Loading the scouting data…</p>`;
@@ -1716,7 +1716,9 @@ function route() {
 }
 addEventListener("hashchange", () => { route(); setTimeout(markHeading, 0); }); route(); setTimeout(markHeading, 0);
 // TS_READY: fill TS in place (other modules hold the same object), then redraw a page that uses it, keeping the scroll
-P_TS.then((d) => { Object.assign(TS, d || {}); window.__tsReady = true; if (tsWaiting) { tsWaiting = false; route(); setTimeout(markHeading, 0); }
+Promise.all([P_TS, P_REP]).then(([d, r]) => { Object.assign(TS, d || {}); Object.assign(REP, r || {}); window.__tsReady = true; PREC.clear(); VREC.clear();
+  { const dl = document.getElementById("plan-teams"); if (dl) dl.innerHTML = [...new Set([...Object.keys(OFF.teams || {}), ...Object.keys(REP)])].sort().map((n) => `<option value="${esc(n)}">`).join(""); }
+  if (tsWaiting) { tsWaiting = false; route(); setTimeout(markHeading, 0); }
   // the Event prep page drawn at load for your next event: draw it again now that the data is all here
   else if (!location.hash.startsWith("#event-") && cornfield && !(document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) { const y = scrollY; let me = "2360A"; try { me = localStorage.getItem("vv-me") || me; } catch {} showEvent(cornfield[0], me); if (document.body.dataset.view === "prep") scrollTo({ top: y, behavior: "instant" }); } });
 /* on event day: while Event prep is open, pick up new official results (the site refreshes them about every 20 minutes)
@@ -1744,7 +1746,8 @@ P_TS.then((d) => { Object.assign(TS, d || {}); window.__tsReady = true; if (tsWa
   setInterval(freshen, 4 * 60e3);
   document.addEventListener("visibilitychange", freshen);
 }
-if (!location.hash.startsWith("#event-") && cornfield) { let me = "2360A"; try { me = localStorage.getItem("vv-me") || me; } catch {} showEvent(cornfield[0], me); }
+if (!window.__tsReady && $("#prep-out") && !$("#prep-out").innerHTML) $("#prep-out").innerHTML = `<p class="scout-note">Loading the scouting data…</p>`;
+if (window.__tsReady && !location.hash.startsWith("#event-") && cornfield) { let me = "2360A"; try { me = localStorage.getItem("vv-me") || me; } catch {} showEvent(cornfield[0], me); }
 /* turning a tablet or narrowing a window across the phone width swaps the event prep, pick list and team layouts in place */
 PHONE.addEventListener("change", () => {
   setUI(); const ev = $("#prep-ev").value, me = $("#prep-team").value.trim().toUpperCase(); fillEvents(); $("#prep-ev").value = ev;

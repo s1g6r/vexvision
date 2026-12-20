@@ -242,3 +242,8 @@ camera can tell" or give counts).
     event and plan pages say "Loading the scouting data…" until it lands, then draw, instead of drawing with gaps
     (a first try redrew in place and briefly said "No scouting for 2360A yet", which is the kind of wrong negative
     the site must not show, so it waits instead). The Event prep page drawn at load is redrawn once the data is in.
+73. Ran the site check against the live site after round 72's deploy: passes on phone and laptop.
+74. Same idea for reports.json (4.6 MB, 700 KB gzipped): the home page's 3D field, the replay viewer and Read a frame
+    no longer wait for it. Pages that need it (Teams list, team, event, plan) show "Loading the scouting data…"
+    until both big files are in, then draw. Tested with both files held back 4 s: no page drew an empty or wrong
+    scouting state.
