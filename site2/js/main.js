@@ -1789,7 +1789,7 @@ Promise.all([P_TS, P_REP]).then(([d, r]) => {
     try {
       const r = await fetch("data/official.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) return;
       const N = await r.json(); if (!N?.fetched || N.fetched === OFF.fetched) return;
-      Object.assign(OFF, N);
+      Object.assign(OFF, N); PREC.clear(); VREC.clear(); BUZZ_LG = null;   // records and baselines read the results: work them out again
       const ev = $("#prep-ev").value, me = $("#prep-team").value.trim().toUpperCase() || null;
       if (!OFF.events[ev] || document.activeElement?.closest?.("#prep-out input, #prep-out textarea, #prep-out select")) return;
       const y = scrollY, sort = curSort(); showEvent(ev, me); scrollTo({ top: y, behavior: "instant" });
