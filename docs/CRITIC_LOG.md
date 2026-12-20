@@ -250,3 +250,7 @@ camera can tell" or give counts).
 75. Live site check after round 74's deploy: passes.
 76. Team page for a team with no video (321R): "No scouting for 321R yet" read like a site gap. It now says none of
     its matches are on video, points to the official results below and suggests your own notes.
+77. Rookie reading a team summary: "Scorer in 5 of 5" uses a role name the site never explains. The chip now says
+    what it means ("Scorer in 5 of 5: stayed home and scored"; likewise Locker, Guard, Raider).
+    (Also checked: the clips still on the Mac (Cornfield Clash and Great Lakes) were all re-read with the new Toggle
+    reader already; the remaining ~900 Signature matches still need the download the Mac's own Terminal can do.)

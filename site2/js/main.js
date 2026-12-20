@@ -958,6 +958,7 @@ const fromN = (k, what = "matches") => `<span class="from">from ${k} ${k === 1 ?
 /* the report's sections, built once, so every layout of the team page shows the same sentences and numbers */
 /* ---------- the Toggle fight: what a team does about Toggles, from tracked positions and readable Toggle colours ---------- */
 const ROLE_N = { locker: "Locker", guard: "Guard", raider: "Raider", scorer: "Scorer" };
+const ROLE_HOW = { locker: "sat on the other side's Toggles", guard: "stayed near its own Toggles", raider: "spent the match on the other side", scorer: "stayed home and scored" };
 const ROLE_D = { locker: "sits on the other alliance's Toggles", guard: "sits on its own Toggles", raider: "works the other side's Goals", scorer: "stays home and scores" };
 const END_N = { home: "home", mid: "Midfield", far_tog: "on their Toggle", own_tog: "on its own Toggle", far: "on the far side" };
 const plural = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`;
@@ -973,7 +974,7 @@ function fightLine(R) {
   const r = F.roles || {}, top = Object.keys(ROLE_N).sort((a, b) => (r[b] || 0) - (r[a] || 0))[0];
   const own = F.own_end || {}, ownN = (own.ours || 0) + (own.theirs || 0);
   const SCd = R?.sections?.scored;
-  return `<div class="fight-line"><span><b>${ROLE_N[top]}</b> in ${r[top]} of ${F.n}</span>${SCd ? `<span>scores about <b>${Math.round(SCd.pts)}</b> points of Pins a match on video${SCd.own + SCd.yellow > 0 ? ` (<b>${Math.round((100 * SCd.yellow) / (SCd.own + SCd.yellow))}%</b> yellow)` : ""}</span>` : ""}<span><b>${F.trips.toFixed(1)}</b> trips a match to their Toggles</span>${ownN ? `<span>kept its own Toggles <b>${own.ours} of ${ownN}</b> times at the buzzer</span>` : ""}<span>parked in the Midfield in <b>${F.ends?.mid || 0} of ${F.n}</b></span></div>`;
+  return `<div class="fight-line"><span title="${esc(ROLE_HOW[top])}"><b>${ROLE_N[top]}</b> in ${r[top]} of ${F.n}<small class="fl-how">: ${esc(ROLE_HOW[top])}</small></span>${SCd ? `<span>scores about <b>${Math.round(SCd.pts)}</b> points of Pins a match on video${SCd.own + SCd.yellow > 0 ? ` (<b>${Math.round((100 * SCd.yellow) / (SCd.own + SCd.yellow))}%</b> yellow)` : ""}</span>` : ""}<span><b>${F.trips.toFixed(1)}</b> trips a match to their Toggles</span>${ownN ? `<span>kept its own Toggles <b>${own.ours} of ${ownN}</b> times at the buzzer</span>` : ""}<span>parked in the Midfield in <b>${F.ends?.mid || 0} of ${F.n}</b></span></div>`;
 }
 function fightTips(S) {
   const F = S.fight; if (!F) return [];
