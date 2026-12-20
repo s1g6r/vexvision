@@ -90,3 +90,5 @@ an empty clock pill.
     site never reads; dropped (5.3 → 4.6 MB raw, about 730 KB gzipped), also in scout_report.py.
 27. Coach, IPSD League page: the screen-reader labels from round 24 showed on screen ("Event", "Your team"): the
     hiding rule had landed inside the print styles. Moved; the site check now fails if such a label shows.
+28. Tablet widths: at 768 px every menu link wrapped onto two lines. Links stay on one line, tighter below 960 px,
+    and the duplicate "Look up a team" button hides below 900 px (the Teams link does the same).
