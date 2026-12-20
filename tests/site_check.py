@@ -67,6 +67,9 @@ async def main():
                     except Exception:
                         problems.append(f"{screen} home: the game plan didn't build")
                     miss = await pg.evaluate("['.gp-brief', '.calls', '.speed', '.like', '.calls-check'].filter((c) => !document.querySelector('#plan-out ' + c))")
+                    bad = await pg.evaluate(r"(document.getElementById('plan-out').innerText.match(/undefined|NaN|\bhalfs\b|\b1 (matches|halves|times)\b/g) || []).join(', ')")
+                    if bad:
+                        problems.append(f"{screen} home: the game plan text has {bad}")
                     if miss:
                         problems.append(f"{screen} home: the game plan is missing {', '.join(miss)}")
                     sw = await pg.evaluate("document.documentElement.scrollWidth")
