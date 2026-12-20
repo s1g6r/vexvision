@@ -402,3 +402,5 @@ tips. Print checks keep the one-page plan on one page.
 165. Captain torn between two picks: new side-by-side compare page (#compare-A-B[-C-D], for your team). Once you've shortlisted two or more teams, the pick list shows "Compare your shortlist side by side": season rating, record, skills, matches on video, auton fit with you, most-run auton (with how often), Pins on video, Toggle trips, kept its own Toggles, partners-before and against records, how its losses went, and your note. Back returns to the pick list.
 166. Home "At an event" step 4 mentions comparing the shortlist.
 167. Compare page: the kept-Toggles row says it counts only the times the camera could read.
+168. Live site check after the compare page: passes, live script current.
+169. Partner team opening a plan link you sent: the Auton line said "You and 2360C both go…" which reads wrong for 2360C. It now names both teams ("2360A and 2360C both go to your alliance's bottom Alliance Goal").

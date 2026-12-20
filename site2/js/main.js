@@ -1400,7 +1400,8 @@ function autonRow(me, partner, op) {
   const each = all.map(([n, x]) => `${esc(n)} ${pct(x.share)}`).join(", ");
   PB.auton = us - them >= 0.15 ? `Run your best routine: your alliance wins the bonus more often (${pct(us)} to ${pct(them)}).`
     : them - us >= 0.15 ? `Play it safe and set both your Toggles: they win the bonus more often (${pct(them)} to ${pct(us)}).` : `About even on the bonus (${pct(us)} to ${pct(them)}): run the routine that runs cleanest.`;
-  { const c = autonClash(me, partner, true); if (c && !/don't overlap/.test(c)) PB.auton += ` ${c.replace(/^Both autons/, `You and ${partner}`).replace(/^You and (\S+) start/, "You and $1 both start").replace(/^You and (\S+) go/, "You and $1 both go").replace("Check they don't collide", "Check you won't collide")}`; }
+  // named, not "you": a plan link sent to the partner team reads right for them too
+  { const c = autonClash(me, partner, true); if (c && !/don't overlap/.test(c)) PB.auton += ` ${c.replace(/^Both autons start/, `${me} and ${partner} both start`).replace(/^Both autons go/, `${me} and ${partner} both go`).replace(/your own /g, "your alliance's ").replace(/\byour (?!alliance)/g, "your alliance's ").replace("Check they don't collide", "Check they won't collide")}`; }
   const say = us - them >= 0.15 ? "Your autons win the bonus more often. Run your best routine and don't take risks for it."
     : them - us >= 0.15 ? "Their autons win the bonus more often. Don't chase it: a safe routine that sets both your Toggles is worth more than a risky one that loses the bonus anyway."
     : "About even on the bonus, so it comes down to which autons run clean on the day.";
