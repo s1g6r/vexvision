@@ -949,6 +949,7 @@ function evPick(ev, eid, me) {
     <div class="pick-sort" role="group" aria-label="Sort the pick list">${PICK_SORTS.filter(([k]) => (k !== "fit" || (me && REP[me])) && (k !== "still" || draftForecast(ev, me)?.cap >= 0.3)).map(([k, label]) => `<button type="button" data-sort="${k}" aria-pressed="${k === "rating"}">${label}</button>`).join("")}</div>
     <div id="pick-mix-slot"></div>
     <p class="scout-note pick-help">Shortlist the teams you want and they stay at the top. During alliance selection, mark each team as it's picked: the best teams left move up. <button type="button" class="take-clear" ${(TAKEN[eid] || []).length ? "" : "hidden"}>Clear picks</button></p>
+    <p class="scout-note pick-key"><b>Auton</b> how often its alliance won the autonomous bonus · <b>Pins</b> Pin points a match on video · <b>Trips</b> visits to the other alliance's Toggles a match</p>
     <div class="scroll" id="pick-wrap" data-ev="${esc(eid)}" data-me="${esc(me || "")}">${pickList(ev, me, "rating")}</div>
     <button type="button" class="btn ghost pick-csv" style="margin-top:16px">Download the pick list as a spreadsheet</button>`;
 }
