@@ -404,3 +404,4 @@ tips. Print checks keep the one-page plan on one page.
 167. Compare page: the kept-Toggles row says it counts only the times the camera could read.
 168. Live site check after the compare page: passes, live script current.
 169. Partner team opening a plan link you sent: the Auton line said "You and 2360C both go…" which reads wrong for 2360C. It now names both teams ("2360A and 2360C both go to your alliance's bottom Alliance Goal").
+170. Goal check after 170 rounds: on target. 161-170: accessibility (pick-row button outside its header, readable team-label colours, headings on phone pages), a no-change official re-check, the shortlist compare page, and plan wording that reads right for the partner team too.
