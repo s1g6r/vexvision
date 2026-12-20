@@ -919,7 +919,7 @@ document.addEventListener("click", (e) => {
 function evHeader(ev, eid, me) {
   const onVideo = ev.teams.filter((t) => REP[t.n]).length;
   return `<h3 class="tname disp ev-title">${esc(ev.short.replace(/ \(Fall 2026\)$/, ""))}</h3>
-    <div class="ev-meta"><div class="tstats"><span>${esc(ev.date)}</span><span><b>${ev.teams.length}</b> teams</span><span><b>${onVideo}</b> scouted on video</span>${OFF.fetched ? `<span>Results updated <span data-ago="${esc(OFF.fetched)}">${esc(checkedAgo(OFF.fetched))}</span></span>` : ""}</div>
+    <div class="ev-meta"><div class="tstats"><span>${esc(evDay(ev.date))}</span><span><b>${ev.teams.length}</b> teams</span><span><b>${onVideo}</b> scouted on video</span>${OFF.fetched ? `<span>Results updated <span data-ago="${esc(OFF.fetched)}">${esc(checkedAgo(OFF.fetched))}</span></span>` : ""}</div>
     <div class="ev-acts"><button type="button" class="btn ghost" onclick="print()">Print this page</button>${ev.teams.some((t) => NOTES[t.n]) || (STARS[eid] || []).length ? `<button type="button" class="btn ghost copy-notes" data-ev="${esc(eid)}">${CAN_SHARE ? "Send my notes for this event" : "Copy my notes for this event"}</button>` : ""}</div></div>
     ${me && !ev.teams.some((t) => t.n === me) ? `<p class="scout-note">${esc(me)} isn't on this event's team list.</p>` : ""}`;
 }
@@ -1244,7 +1244,7 @@ function teamsHome() {
     return `<a class="th-row" href="#team-${esc(t.n)}"><b>${esc(t.n)}</b><small>${esc(t.name || "")}${cornfield && (STARS[cornfield[0]] || []).includes(t.n) ? ` · <span class="pk-hasnote">on your shortlist</span>` : ""}${NOTES[t.n] ? ` · <span class="pk-hasnote">your note</span>` : ""}</small><span class="th-rt">${t.rating != null ? Math.round(t.rating) : "–"}</span>${tag ? `<span class="tag">${esc(tag)}</span>` : `<span class="th-none">Not on video yet</span>`}</a>`; };
   const meLine = `<p class="th-me"><span>Records and fits on this site are shown for <b>${esc(me)}</b>.</span> <button type="button" class="chipbtn" data-set-me>Not your team?</button><span class="th-me-form" hidden><label class="vh" for="th-me-in">Your team</label><input id="th-me-in" placeholder="Your team, like 2360A" spellcheck="false"><button type="button" class="chipbtn" data-save-me>Save</button></span></p>`;
   out.innerHTML = meLine + (R.length ? `<div class="picks th-recent"><span>You looked at</span>${R.map((n) => `<a href="#team-${esc(n)}">${esc(n)}</a>`).join("")}</div>` : "")
-    + (list.length ? `<div class="th-next"><div class="th-head"><h3 class="disp">At ${esc(ev.short.replace(/ \(Fall 2026\)$/, ""))}</h3><span>${esc(ev.date)} · the ${list.length} highest-rated of ${ev.teams.length} teams${ev.teams.some((t) => t.n === me) ? `, with ${esc(me)}` : ""}. The number is each team's season rating.</span><a class="more" href="#event-${esc(cornfield[0])}-${esc(me)}">All of them in Event prep</a></div>
+    + (list.length ? `<div class="th-next"><div class="th-head"><h3 class="disp">At ${esc(ev.short.replace(/ \(Fall 2026\)$/, ""))}</h3><span>${esc(evDay(ev.date))} · the ${list.length} highest-rated of ${ev.teams.length} teams${ev.teams.some((t) => t.n === me) ? `, with ${esc(me)}` : ""}. The number is each team's season rating.</span><a class="more" href="#event-${esc(cornfield[0])}-${esc(me)}">All of them in Event prep</a></div>
       <div class="th-grid"><div class="th-cols" aria-hidden="true"><span>Team</span><span>Rating</span><span>How it plays</span></div>${list.map(row).join("")}</div></div>` : "");
 }
 function showTeam(id) {
@@ -1941,6 +1941,15 @@ function checkedAgo(iso) {
   if (m >= 0 && m < 60) return m <= 1 ? "just now" : `${m} min ago`;
   if (m >= 60 && m < 6 * 60) return `${Math.round(m / 60)} h ago`;
   return d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+// "Sat, Jan 30 · in 6 weeks" for an event date (ISO in the data); falls back to the raw text
+function evDay(d) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ""); if (!m) return d || "";
+  const t = new Date(+m[1], +m[2] - 1, +m[3]), now = new Date(); now.setHours(0, 0, 0, 0);
+  const days = Math.round((t - now) / 864e5);
+  const day = t.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", ...(t.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) });
+  const rel = days === 0 ? "today" : days === 1 ? "tomorrow" : days > 1 && days < 14 ? `in ${days} days` : days >= 14 && days < 120 ? `in ${Math.round(days / 7)} weeks` : "";
+  return rel ? `${day} · ${rel}` : day;
 }
 function lossesBlock(id) {
   const WALL = { red: [["S", "bottom"], ["W", "left"]], blue: [["N", "bottom"], ["E", "left"]] };
