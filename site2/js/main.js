@@ -1180,6 +1180,7 @@ function showTeam(id) {
 document.addEventListener("click", (e) => {
   const c = e.target.closest("[data-plan-op]"); if (c) { e.preventDefault(); planWith({ op1: c.dataset.planOp }); }
   const b = e.target.closest("[data-replay]"); if (!b) return;
+  if (document.body.dataset.view !== "home" && location.hash !== "#replay") history.pushState(null, "", "#replay");   // Back returns to where you were
   setView("home");
   document.getElementById("replay").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   loadReplay(b.dataset.replay, true, b.dataset.t != null ? +b.dataset.t : null);

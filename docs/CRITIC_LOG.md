@@ -172,3 +172,6 @@ schedule on laptop, keyboard use.
 Goal check after 50 rounds: on target, and this round is the most direct "win more matches" feature of the night:
 it tells you how a specific opponent loses. Open: printing of the new section (prints with the team page), keep
 checking claims for small samples.
+51. Coach jumping from a team page into a replay: every "Watch" button switched to the replay but left the address
+    on the team, so the phone's Back button skipped right past the team page. Watch buttons now add a history step,
+    so Back returns to the team (or Event prep, or Game plan) you came from.
