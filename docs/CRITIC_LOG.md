@@ -337,3 +337,5 @@ tips. Print checks keep the one-page plan on one page.
 115. Phone, Replay page: tapping a match in the picker loaded it into a field that was off screen below, so nothing seemed to happen. When the field isn't in view, picking a match now brings it up.
 116. Event day: "Results checked Dec 20, 2:51 AM" makes you do the maths on whether it's fresh. Within six hours it now says "12 min ago" / "2 h ago"; older checks keep the date.
 117. Home page ticker: the scrolling match names looked clickable but weren't. Matches we rebuilt (15 of 18) now open their replay when clicked (the ticker already pauses under the pointer). "Results checked … min ago" also keeps itself current.
+118. Live site check after the ticker change: passes, and the live script has the latest code.
+119. Screen readers and keyboard: the ticker repeats its list to loop seamlessly, so every match was announced and tabbed through twice. The repeat is now hidden from both.
