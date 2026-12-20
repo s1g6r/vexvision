@@ -837,7 +837,7 @@ function evMatches(ev, me, mine) {
   }).join("") + "</div>";
 }
 function evPick(ev, eid, me) {
-  return `<h4 class="disp" style="font-size:34px;margin:40px 0 12px">Pick list</h4>
+  return `<h4 class="disp" id="pick-list" style="font-size:34px;margin:40px 0 12px;scroll-margin-top:90px">Pick list</h4>
     <p class="scout-note">Every team here. Rating is from going into the event${evStarted(ev) ? "" : "; record, points and skills are from the season so far, since this event hasn't started"}; tags come from the matches we've watched.${me && REP[me] ? ` "With you" compares each team's most-run auton with ${esc(me)}'s.` : ""}</p>
     <div class="pick-sort" role="group" aria-label="Sort the pick list">${PICK_SORTS.filter(([k]) => (k !== "fit" || (me && REP[me])) && (k !== "still" || draftForecast(ev, me)?.cap >= 0.3)).map(([k, label]) => `<button type="button" data-sort="${k}" aria-pressed="${k === "rating"}">${label}</button>`).join("")}</div>
     <div id="pick-mix-slot"></div>
@@ -1487,6 +1487,7 @@ function planBrief() {
   const rows = [["Auton", PB.auton], ["Score", PB.show], ["Their Toggles", tog], ["Their scorer", PB.who], ["Your Toggles", PB.mine], ["Last seconds", "Into the Midfield in the last 5 to 2 seconds. Hands off every Toggle for the last 3."]].filter(([, v]) => v);
   return `<div class="gp-brief"><h4>The plan</h4><ol>${rows.map(([k, v]) => `<li><b>${k}</b><span>${v}</span></li>`).join("")}</ol><p class="role">Each line comes from the cards below; open "Show the numbers" on any card for where it comes from.</p></div>`;
 }
+document.addEventListener("click", (e) => { if (!e.target.closest('[data-uses="pick"]')) return; let k = 0; const go = () => { const el = document.getElementById("pick-list"); if (el && el.offsetParent) el.scrollIntoView({ behavior: "auto" }); else if (k++ < 20) setTimeout(go, 150); }; setTimeout(go, 200); });
 document.addEventListener("click", (e) => { const b = e.target.closest(".why-btn"); if (!b) return; const c = b.closest(".gp-card"); const on = c.classList.toggle("why"); b.setAttribute("aria-expanded", on); b.textContent = on ? "Hide the numbers" : "Show the numbers"; });
 const whyBtn = '<button type="button" class="why-btn" aria-expanded="false">Show the numbers</button>';
 /* keep each call to its verdict and one sentence; the reasoning and numbers move behind "Show the numbers" */

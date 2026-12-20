@@ -22,3 +22,7 @@ Each round: task → worst problem found → fix → site check → commit → d
    steps, last-seconds rules) and each call row was a paragraph. Each row now keeps its verdict and one sentence;
    the rest is behind "Show the numbers" (also on the Toggle plan). The general last-seconds rules start closed and
    say they're the same for every match. Laptop page 4,289 → 3,351 px, 2,441 → 1,868 visible words.
+3. Skeptic (hidden features). Nothing on the front page said Game plan, Event prep or the pick list exist, or when to
+   use them; the main button went to the frame reader. Added a "what to use when" row under the ticker (Before a
+   match → Game plan, The night before → Event prep, Alliance selection → Pick list, Any team → Scouting report);
+   the Pick list tile lands on the pick list itself. Main button is now "Plan a match".

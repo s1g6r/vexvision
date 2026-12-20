@@ -89,6 +89,13 @@ p{margin:0}.mute{color:var(--mute)}
 .hero.rest .drag{opacity:1}
 /* ticker */
 .ticker{border-block:1px solid var(--line);overflow:hidden;background:#100f0d}
+.uses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-top:clamp(28px,4vw,48px)}
+.uses a{display:flex;flex-direction:column;gap:6px;padding:18px 20px 20px;border-radius:22px;background:var(--panel);border:1px solid var(--line);color:inherit;text-decoration:none;transition:border-color .2s,transform .2s}
+.uses a:hover{border-color:color-mix(in oklab,var(--gold) 55%,var(--line));transform:translateY(-2px)}
+.uses small{font-size:12.5px;color:var(--gold);letter-spacing:.02em}.uses b{font:800 30px/1 "Big Shoulders Display",sans-serif}.uses span{font-size:14.5px;line-height:1.45;color:var(--mute)}
+@media(max-width:900px){.uses{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.uses{gap:10px}.uses a{padding:13px 14px;border-radius:18px;gap:4px}.uses b{font-size:23px}.uses span{font-size:12.5px;line-height:1.35}.uses small{font-size:11.5px}}
+@media(prefers-reduced-motion:reduce){.uses a{transition:none}.uses a:hover{transform:none}}
 .ticker .track{display:flex;gap:56px;width:max-content;padding:18px 0;animation:tick 60s linear infinite}
 .ticker:hover .track{animation-play-state:paused}
 @keyframes tick{to{transform:translateX(-50%)}}
@@ -534,7 +541,7 @@ a{color:#111}
 .rep-sec h4.sub{margin-top:18px}
 
 /* one view at a time: each menu item is its own page instead of one long scroll (Dec 19, laptop feedback) */
-body[data-view]:not([data-view="home"]) > .hero,body[data-view]:not([data-view="home"]) > .ticker,body[data-view]:not([data-view="home"]) > #replay,
+body[data-view]:not([data-view="home"]) > .hero,body[data-view]:not([data-view="home"]) > .ticker,body[data-view]:not([data-view="home"]) > .uses,body[data-view]:not([data-view="home"]) > #replay,
 body[data-view]:not([data-view="read"]) > #read,body[data-view]:not([data-view="teams"]) > #teams,
 body[data-view]:not([data-view="plan"]) > #plan,body[data-view]:not([data-view="prep"]) > #prep{display:none}
 body[data-view]:not([data-view="home"]) > .sec{padding-top:calc(68px + clamp(24px,4vh,48px))}
@@ -572,7 +579,7 @@ body[data-view]:not([data-view="home"]) > .sec{padding-top:calc(68px + clamp(24p
     <div>
       <h1>Every robot on the field, read straight from the stream</h1>
       <p class="lede">vexvision watches VEX Override broadcasts and rebuilds each match in 3D: the field, every goal and all four robots, right where they stood.</p>
-      <div class="ctas"><a class="btn solid" href="#read">Watch it read a match</a><a class="btn ghost" href="#teams">Look up a team</a></div>
+      <div class="ctas"><a class="btn solid" href="#plan">Plan a match</a><a class="btn ghost" href="#read">Watch it read a match</a></div>
       <p class="now" id="h-now"></p>
     </div>
 
@@ -581,6 +588,12 @@ body[data-view]:not([data-view="home"]) > .sec{padding-top:calc(68px + clamp(24p
 </header>
 
 <div class="ticker" aria-label="Recent Override matches"><div class="track" id="ticker"></div></div>
+<nav class="uses wrap" aria-label="What to use when">
+  <a href="#plan"><small>Before a match</small><b>Game plan</b><span>Six lines to agree with your partner: auton, what to score, which Toggles, the last seconds.</span></a>
+  <a href="#prep"><small>The night before</small><b>Event prep</b><span>Your schedule with a plan for every match, the teams to know, and a pick list.</span></a>
+  <a href="#prep" data-uses="pick"><small>Alliance selection</small><b>Pick list</b><span>Who fits with you, and each team's chance of still being there when you choose.</span></a>
+  <a href="#teams"><small>Any team, any time</small><b>Scouting report</b><span>How it scores, its autons, how it fights for Toggles, with clips to check.</span></a>
+</nav>
 
 <section class="sec replay" id="replay"><div class="wrap">
   <div class="head">
