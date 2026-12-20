@@ -68,7 +68,8 @@ async def main():
                         await pg.wait_for_function("!!document.querySelector('#plan-out .gp') && document.querySelectorAll('#plan-out .gp-card').length >= 3", timeout=20000)
                     except Exception:
                         problems.append(f"{screen} home: the game plan didn't build")
-                    miss = await pg.evaluate("['.gp-brief', '.calls', '.speed', '.like', '.calls-check'].filter((c) => !document.querySelector('#plan-out ' + c))")
+                    # Robots like yours moved to Labs on Dec 20: the plan keeps a pointer to it
+                    miss = await pg.evaluate("['.gp-brief', '.calls', '.speed', '.like-ptr', '.calls-check'].filter((c) => !document.querySelector('#plan-out ' + c))")
                     bad = await pg.evaluate(r"(document.getElementById('plan-out').innerText.match(/undefined|NaN|\bhalfs\b|\b1 (matches|halves|times)\b/g) || []).join(', ')")
                     if bad:
                         problems.append(f"{screen} home: the game plan text has {bad}")
@@ -77,6 +78,15 @@ async def main():
                     sw = await pg.evaluate("document.documentElement.scrollWidth")
                     if sw > st["w"] + 1:
                         problems.append(f"{screen} home: the game plan makes the page {sw} px wide")
+                    # Labs: the Robots-like-yours tool draws, and the frame reader sits under it
+                    await pg.evaluate("location.hash = 'labs'")
+                    try:
+                        await pg.wait_for_function("!!document.querySelector('#lab-like-out .like-cols') && !!document.querySelector('#read')", timeout=20000)
+                    except Exception:
+                        problems.append(f"{screen} labs: Robots like yours didn't draw")
+                    sw = await pg.evaluate("document.documentElement.scrollWidth")
+                    if sw > st["w"] + 1:
+                        problems.append(f"{screen} labs: the page is {sw} px wide")
                     # screen-reader labels stay out of sight
                     vis = await pg.evaluate("[...document.querySelectorAll('.vh')].filter((e) => e.getBoundingClientRect().width > 2).length")
                     if vis:

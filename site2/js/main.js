@@ -342,7 +342,7 @@ renderMatchList();
 const ownStatus = (m, err) => { const s = $("#own-status"); s.textContent = m; s.classList.toggle("err", !!err); s.hidden = !m; };
 async function useFile(file) {
   if (!file || !file.type.startsWith("image/")) return ownStatus("That isn't an image. Use a PNG or JPG screenshot of a broadcast.", true);
-  setView("read"); $("#read").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+  setView("labs"); $("#read").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   stage.classList.add("busy");
   try {
     await ensure3D(); s3d = true;
@@ -573,6 +573,23 @@ const cornfield = (() => {
   return mine.find(([, e]) => e.date >= today) || mine[mine.length - 1] || next || [...evList].sort((a, b) => b[1].date.localeCompare(a[1].date))[0];
 })();
 if (cornfield) $("#prep-ev").value = cornfield[0];
+// the front page starts with your team: a first visit asks which team you are (Event prep, plans and the pick list are
+// all about it); after that it's one tap into your next event
+function startPanel(edit) {
+  const el = document.getElementById("h-start"), go = document.getElementById("h-go"); if (!el) return;
+  let me = null; try { me = localStorage.getItem("vv-me"); } catch {}
+  const ev = cornfield && OFF.events[cornfield[0]], at = !!(ev && me && ev.teams.some((t) => t.n === me));
+  if (go && cornfield) go.href = `#event-${cornfield[0]}${me ? "-" + me : ""}`;
+  el.innerHTML = me && !edit
+    ? `<span>You're <b>${esc(me)}</b>${at ? `. Next: <a href="#event-${cornfield[0]}-${esc(me)}">${esc(ev.short.replace(/ \(Fall 2026\)$/, ""))}</a>, ${esc(evDay(ev.date))}` : ""}.</span><button type="button" class="chipbtn" data-start-edit>Change team</button>`
+    : `<label for="h-start-in">Which team are you?</label><input id="h-start-in" placeholder="Like 2360A" spellcheck="false" autocomplete="off" value="${esc(me || "")}"><button type="button" class="btn ghost" data-start-save>Go</button><small>Event prep, your match plans and the pick list are all about your team.</small>`;
+}
+startPanel();
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-start-edit]")) { startPanel(true); document.getElementById("h-start-in")?.focus(); }
+  if (e.target.closest("[data-start-save]")) { const v = document.getElementById("h-start-in")?.value.trim().toUpperCase(); if (!v) return; try { localStorage.setItem("vv-me", v); } catch {} location.reload(); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "h-start-in") document.querySelector("[data-start-save]")?.click(); });
 // the 3D library: right away on the pages that show 3D, otherwise a few seconds after the scouting data, ready for later
 if (viewOf0(decodeURIComponent(location.hash.slice(1))) === "3d") ensure3D(); else P_REP.then(() => setTimeout(ensure3D, 3000));
 // start the per-team match files for the page being opened as soon as the reports land, instead of after the rest of
@@ -1726,6 +1743,28 @@ function likeCard(me, ov) {
       : `<p class="spd-note"><b>${esc(best.name)}</b> came out ahead and <b>${esc(worst.name.toLowerCase())}</b> behind, but a ${Math.round(best.m - worst.m)}-point gap over this many matches could easily be luck (it would need to be about ${Math.round(2 * Math.hypot(best.se, worst.se))}), so treat it as a hint, not a rule.</p>`) : `<p class="spd-note">No way of playing clearly beat the others for robots like yours, so go with the calls above.</p>`}
     <details class="like-new"><summary>New robot? Use its numbers</summary>${form}</details></div>`;
 }
+/* ---------- Labs: the experimental tools, one page ---------- */
+const LABS = [["lab-like", "Robots like yours"], ["read", "Read a frame"]];   // more are added to this list as they're built
+let labsTeam = null;
+function labsPage() {
+  const idx = document.getElementById("lab-index");
+  if (idx && !idx.childElementCount) idx.innerHTML = LABS.map(([id, name]) => `<a href="#labs" data-lab="${id}">${esc(name)}</a>`).join("");
+  const out = document.getElementById("lab-like-out"); if (!out) return;
+  if (!window.__tsReady) { out.innerHTML = `<p class="scout-note">Loading the scouting data…</p>`; P_REP.then(() => document.body.dataset.view === "labs" && labsPage()); return; }
+  const me = labsTeam || (() => { try { return localStorage.getItem("vv-me") || "2360A"; } catch { return "2360A"; } })();
+  const inp = document.getElementById("lab-like-in"); if (inp && !inp.value) inp.value = me;
+  const draw = (ov) => {
+    out.innerHTML = likeCard(me, ov);
+    out.querySelectorAll(".like-form").forEach((f) => f.addEventListener("submit", (e) => {
+      e.preventDefault(); const fd = new FormData(f), cyc = parseFloat(fd.get("cyc")), top = parseFloat(fd.get("top"));
+      draw({ cyc: isFinite(cyc) ? cyc : undefined, top: isFinite(top) ? top / FT : undefined });
+      const d = out.querySelector(".like-new"); if (d) d.open = true;
+    }));
+  };
+  draw();
+}
+document.addEventListener("click", (e) => { const a = e.target.closest("[data-lab]"); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.lab)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" }); });
+document.getElementById("lab-like-team")?.addEventListener("submit", (e) => { e.preventDefault(); const v = document.getElementById("lab-like-in").value.trim().toUpperCase(); if (v) { labsTeam = v; labsPage(); } });
 /* ---------- Game plan: what to do against two given opponents, from every tracked match ---------- */
 const PLAN_KEYS = ["me", "partner", "op1", "op2"];
 const planIn = (k) => document.getElementById("plan-" + k);
@@ -1836,19 +1875,16 @@ function showPlan(me, partner, op1, op2) {
   const op = [op1, op2], odds = planOdds(me, partner, op), tp = togglePlan(me, partner, op);
   const calls = callSheet(me, partner, op), sp = scorePlan(me, partner, op);
   const addWhy = (h) => foldWhy(h);
+  // the same four teams in a scheduled match: name it and link back to that event's page
+  const sched = myMatchesAll(me).find(({ m }) => { const v = matchView(m, me); return v.partner[0] === partner && [...v.op].sort().join() === [...op].sort().join(); });
+  const schedLine = sched ? `<p class="scout-note gp-sched">This is ${esc(sched.m.m)} at <a href="#event-${esc(sched.eid)}-${esc(me)}">${esc(sched.ev.short.replace(/ \(Fall 2026\)$/, ""))}</a>${sched.done ? ", already played" : ""}. All of ${esc(me)}'s matches there are in Event prep.</p>` : "";
   out.innerHTML = `<div class="gp-top"><h3>${esc(me)} &amp; ${esc(partner)} vs ${esc(op1)} &amp; ${esc(op2)}</h3>${odds ? `<span class="gp-odds">Going by season ratings: <b>${Math.round(odds.win * 100)}%</b> to win, about ${odds.pts >= 0 ? "+" : "−"}${Math.abs(Math.round(odds.pts))} points</span>` : ""}</div>
-    ${planBrief()}<div class="gp"><div class="gp-main">${addWhy(calls)}${addWhy(sp) || `<div class="gp-card"><p class="scout-note">There aren't enough tracked matches of these opponents to say what to score where. The rules below still apply.</p></div>`}${tp ? `<div class="gp-card tp-card">${foldWhy(tp)}</div>` : ""}${planBlock(me, partner, op)}</div>
+    ${schedLine}${planBrief()}<div class="gp"><div class="gp-main">${addWhy(calls)}${addWhy(sp) || `<div class="gp-card"><p class="scout-note">There aren't enough tracked matches of these opponents to say what to score where. The rules below still apply.</p></div>`}${tp ? `<div class="gp-card tp-card">${foldWhy(tp)}</div>` : ""}${planBlock(me, partner, op)}</div>
     <div class="gp-side">${speedCard(me, partner, op)}${metBefore(me, partner, op)}<h4 class="disp" style="font-size:26px;margin:6px 0 0">Who you're up against</h4>${op.map((n) => planCard(n, "op")).join("")}
-      <h4 class="disp" style="font-size:26px;margin:6px 0 0">Your partner</h4>${planCard(partner, "partner")}<div class="like-slot">${likeCard(me)}</div></div></div>
+      <h4 class="disp" style="font-size:26px;margin:6px 0 0">Your partner</h4>${planCard(partner, "partner")}<p class="scout-note like-ptr">How robots like ${esc(me)}'s did with each way of playing: <a href="#labs">Robots like yours, in Labs</a>.</p></div></div>
     ${planRules()}
     <div class="gp-acts"><button type="button" class="btn ghost" onclick="print()">Print the one-page plan</button><button type="button" class="btn ghost gp-copy">${CAN_SHARE ? "Send this plan" : "Copy a link to this plan"}</button></div>`;
   drawNew();
-  const wireLike = () => out.querySelector(".like-form")?.closest(".like")?.querySelectorAll(".like-form").forEach((f) => f.addEventListener("submit", (e) => {
-    e.preventDefault(); const fd = new FormData(f), cyc = parseFloat(fd.get("cyc")), top = parseFloat(fd.get("top"));
-    out.querySelector(".like-slot").innerHTML = likeCard(me, { cyc: isFinite(cyc) ? cyc : undefined, top: isFinite(top) ? top / FT : undefined });
-    const d = out.querySelector(".like-new"); if (d) d.open = true; wireLike();
-  }));
-  wireLike();
   out.querySelector(".gp-copy").addEventListener("click", async (e) => { const b = e.currentTarget;
     // phones: the share sheet (text it to your partner); elsewhere, copy the link
     if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: `Game plan: ${me} & ${partner} vs ${op1} & ${op2}`, url: location.href }); return; } catch (err) { if (err?.name === "AbortError") return; } }
@@ -1877,7 +1913,7 @@ function planWith(o) {
   try { const me = localStorage.getItem("vv-me") || "2360A"; if (planIn("me") && !planIn("me").value) { planIn("me").value = me; planPicker(me); } } catch {}
 }
 /* which page of the site a link belongs to */
-const viewOf = (h) => /^(plan)(-|$)/.test(h) ? "plan" : /^(event-|prep$)/.test(h) ? "prep" : /^(team-|report-|compare-|teams$|result$)/.test(h) ? "teams" : h === "read" ? "read" : "home";
+const viewOf = (h) => /^(plan)(-|$)/.test(h) ? "plan" : /^(event-|prep$)/.test(h) ? "prep" : /^(team-|report-|compare-|teams$|result$)/.test(h) ? "teams" : h === "read" || h === "labs" ? "labs" : "home";
 function markHeading(v = document.body.dataset.view) {
   document.querySelectorAll("[data-h1]").forEach((h) => { h.removeAttribute("aria-level"); h.removeAttribute("role"); h.removeAttribute("data-h1"); });
   if (v === "home") return;
@@ -1892,11 +1928,11 @@ function markHeading(v = document.body.dataset.view) {
 }
 function setView(v) {
   if (v === "home" && !photo.getAttribute("src")) photo.src = heroFrame.img;
-  if (v === "read") revealRead();
+  if (v === "labs") { revealRead(); labsPage(); }
   if (v === "home") window.__startReplay?.();
   if (document.body.dataset.view === v) return;
   document.body.dataset.view = v;
-  document.querySelectorAll(".nav a.l, .nav-sm a").forEach((a) => { const on = viewOf(a.getAttribute("href").slice(1)) === v && v !== "home" || (v === "home" && a.getAttribute("href") === "#replay"); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  document.querySelectorAll(".nav a.l, .nav-sm a").forEach((a) => { const on = viewOf(a.getAttribute("href").slice(1)) === v && v !== "home" /* the front page, replay included, marks nothing */; on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   // the section on screen carries the page's main heading (the front page's is the hero's h1)
   markHeading(v);
   { const row = document.querySelector(".nav-sm"), cur = row?.querySelector('a[aria-current="page"]');
@@ -1922,7 +1958,7 @@ function pageTitle(h) {
   if (/^(team|report)-./.test(h)) return `${h.replace(/^(team|report)-/, "").toUpperCase()} · ${base}`;
   if (h.startsWith("compare-")) return `${h.slice(8).toUpperCase().split("~")[0].split("-").join(" vs ")} · Compare · ${base}`;
   if (h.startsWith("watch=")) return `Replay · ${base}`;
-  return { teams: `Teams · ${base}`, plan: `Game plan · ${base}`, prep: `Event prep · ${base}`, read: `Read a frame · ${base}` }[h] || "vexvision: VEX Override scouting from the stream";
+  return { teams: `Teams · ${base}`, plan: `Game plan · ${base}`, prep: `Event prep · ${base}`, read: `Read a frame · Labs · ${base}`, labs: `Labs · ${base}` }[h] || "vexvision: VEX Override scouting from the stream";
 }
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
@@ -1943,6 +1979,7 @@ function route() {
   if (h.startsWith("report-") && h.length > 7) { const id = h.slice(7).toUpperCase(); q.value = id; showReport(id); land($("#result")); return; }
   if (h.startsWith("team-") && h.length > 5) { const id = h.slice(5).toUpperCase(); q.value = id; sugg.classList.remove("open"); showTeam(id); land($("#result")); return; }
   if (h === "teams" || h === "team-" || h === "report-") { q.value = ""; teamsHome(); }
+  if (h === "read") setTimeout(() => $("#read").scrollIntoView(), 0);   // old links to Read a frame land on it inside Labs
 }
 {
   window.VV = { revealRead, matchRecap, toStage: () => toStage(), STARS, nextEv: () => cornfield, metBefore, evKey, lossesBlock, lossTip, matchBrief, foldWhy, togglePlan, fightLine, UI, UI_SET, TRY, PHONE, UI_AREAS, ALT, $, esc, OFF, REP, TS, IDX, IDXM, NOREP, NOTES, TAKEN, T, frames, evList, ord, pct, bar, tlink, shortEv, evName, evDate, rank, nOn, thumb, watchSpr,

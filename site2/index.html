@@ -21,11 +21,11 @@
      elsewhere main.js fetches it a few seconds after the scouting data -->
 <script>window.__pre3d=function(){if(window.__pre3dDone)return;window.__pre3dDone=1;["js/field3d.js","js/vendor/three.module.js","js/vendor/three.core.js","js/replay.js"].forEach(function(u){var l=document.createElement("link");l.rel="modulepreload";l.href=u;document.head.appendChild(l)})};
 /* Read a frame: at once. The front page: once its photo has loaded (the inline script after the photo), so the photo isn't sharing the line */
-if(decodeURIComponent(location.hash.slice(1))==="read")window.__pre3d();</script>
+if(/^(read|labs)$/.test(decodeURIComponent(location.hash.slice(1))))window.__pre3d();</script>
 <!-- the data files start with the page (main.js fetches the same URLs). On the front page the big hero photo is what
      people see first, so the data goes at low priority there and the photo gets the line. A team page also preloads that
      team's own two small files (its match detail and stats) -->
-<script>(function(){var h=decodeURIComponent(location.hash.slice(1)),front=!/^(plan(-|$)|event-|prep$|team-|report-|compare-|teams$|result$|read$)/.test(h),
+<script>(function(){var h=decodeURIComponent(location.hash.slice(1)),front=!/^(plan(-|$)|event-|prep$|team-|report-|compare-|teams$|result$|read$|labs$)/.test(h),
 f=front?["data/frames.json"]:["data/frames.json","data/official.json","data/reports_lite.json","data/replays/index.json"];if(/^(team-.|report-.)/.test(h)){var t=encodeURIComponent(h.slice(h.indexOf("-")+1).toUpperCase());f.push("data/rm/"+t+".json","data/ts/"+t+".json")}
 f.forEach(function(u){var l=document.createElement("link");l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href=u;document.head.appendChild(l)})})()</script>
 <style>
@@ -341,6 +341,17 @@ tr.starred td{background:rgba(242,194,48,.06)}
 .how-made{display:block!important;height:auto!important;padding-block:0 28px;color:var(--mute);font-size:13.5px;line-height:1.55}.how-made summary{cursor:pointer;color:var(--mute);margin-bottom:6px}.how-made p{max-width:80ch;margin:6px 0}.how-made b{color:var(--ink);font-weight:600}
 .rt-frames{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 18px}.rt-f{all:unset;cursor:pointer;display:block;border-radius:14px;overflow:hidden;background:var(--panel);border:1px solid var(--line);transition:border-color .2s}.rt-f:hover,.rt-f:focus-visible{border-color:var(--gold)}.rt-f img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}.rt-f span{display:block;padding:10px 12px;font-weight:600;font-size:14px;color:var(--ink)}.rt-f small{display:block;font-weight:400;color:var(--mute);font-size:12px;margin-top:2px}@media(max-width:640px){.rt-frames{grid-template-columns:1fr 1fr}}
 .no3d #h-canvas,.no3d #s-canvas,.no3d #read .seg,.no3d .hero .drag,.no3d #h-replay{display:none!important}.no3d .hero .photo,.no3d .stage.three img{opacity:1!important}.rp-no3d{position:absolute;inset:0;z-index:5;display:grid;place-items:center;margin:0;padding:24px;text-align:center;color:var(--mute);background:var(--panel)}
+.start{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:18px 0 0;font-size:15px;color:var(--ink)}.start a{color:var(--gold)}.start b{font-weight:700}
+.start label{font-weight:600}.start input{font:500 15px Geist,sans-serif;color:var(--ink);background:rgba(12,11,10,.7);border:1px solid var(--line);border-radius:999px;padding:9px 14px;width:150px}
+.start .btn{padding:9px 18px}.start small{flex-basis:100%;color:var(--mute);font-size:13px}@media(max-width:640px){.start label{flex-basis:100%}.start input{flex:1;min-width:0;width:auto}}
+.lab-tag{display:inline-block;font:600 11px/1 Geist,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:999px;padding:6px 10px;margin-bottom:12px}
+.lab-index{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 34px}.lab-index a{font-weight:600;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:9px 16px;background:var(--panel)}.lab-index a:hover{border-color:var(--gold)}
+.lab{border:1px solid var(--line);border-radius:22px;background:var(--panel);padding:clamp(20px,3vw,34px);margin-bottom:28px}
+.lab-h h3{font:800 clamp(28px,3vw,40px)/1.05 "Big Shoulders Display",sans-serif;margin:0 0 8px;text-transform:uppercase}.lab-h p{color:var(--mute);max-width:68ch;margin:0 0 18px}
+.lab-team{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px}.lab-team label{font-weight:600}.lab-team input{font:500 15px Geist,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:9px 14px;width:150px}
+.lab .gp-card.like{margin:0;border:0;padding:0;background:none}.lab .gp-card.like>h4{display:none}
+body[data-view="labs"] main > #read{padding-top:clamp(24px,4vh,48px)}
+.like-ptr{margin:4px 0 0}
 .pick-key{font-size:13px;margin-top:-6px}.pick-key b{color:var(--ink);font-weight:600}@media(max-width:900px){.pick-key{display:none}}
 .th-me{font-size:14px;color:var(--mute);margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.th-me b{color:var(--ink)}.th-me-form{display:inline-flex;gap:6px}.th-me-form[hidden]{display:none}.th-me-form input{font:500 14px Geist,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 12px;width:170px}
 .pt-rec{display:block;color:var(--mute);font-size:12px;margin-top:4px}
@@ -509,7 +520,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 :root{--bg:#fff;--panel:#fff;--panel2:#f2f2f2;--ink:#111;--mute:#555;--line:rgba(0,0,0,.2);color-scheme:light}
 html,body{background:#fff!important;color:#111}
-.nav,.hero,footer,.ticker,#replay,#read,.head,.find,.picks,.pm-jump,.pick-sort,#pick-mix-slot,.btn,.back,.tc-links,.rp-fix,.take,.pick-help{display:none!important}
+.nav,.hero,footer,.ticker,#replay,#read,#labs,.head,.find,.picks,.pm-jump,.pick-sort,#pick-mix-slot,.btn,.back,.tc-links,.rp-fix,.take,.pick-help{display:none!important}
 body[data-print=prep] #teams,body[data-print=teams] #prep{display:none!important}
 body[data-print=plan] #teams,body[data-print=plan] #prep,body[data-print=prep] #plan,body[data-print=teams] #plan,body[data-print=plan] .plan-find,body[data-print=plan] .plan-pick,body[data-print=plan] .gp-acts{display:none!important}
 .gp-card,.gp-rules{break-inside:avoid}.gp{grid-template-columns:1fr!important}
@@ -632,7 +643,7 @@ details .off-head > b{display:none}
 
 /* one view at a time: each menu item is its own page instead of one long scroll (Dec 19, laptop feedback) */
 body[data-view]:not([data-view="home"]) main > .hero,body[data-view]:not([data-view="home"]) main > .ticker,body[data-view]:not([data-view="home"]) main > .uses,body[data-view]:not([data-view="home"]) main > .event-day,body[data-view]:not([data-view="home"]) main > #replay,
-body[data-view]:not([data-view="read"]) main > #read,body[data-view]:not([data-view="teams"]) main > #teams,
+body[data-view]:not([data-view="labs"]) main > #read,body[data-view]:not([data-view="labs"]) main > #labs,body[data-view]:not([data-view="teams"]) main > #teams,
 body[data-view]:not([data-view="plan"]) main > #plan,body[data-view]:not([data-view="prep"]) main > #prep{display:none}
 body[data-view]:not([data-view="home"]) main > .sec{padding-top:calc(68px + clamp(24px,4vh,48px))}
 .nav a.l[aria-current="page"]{color:var(--ink)}
@@ -653,17 +664,17 @@ body[data-view]:not([data-view="home"]) main > .sec{padding-top:calc(68px + clam
 <body>
 <nav class="nav" id="nav"><div class="wrap">
   <a class="brand" href="#top">vex<i>vision</i></a>
-  <a class="l" href="#replay">Replay</a><a class="l" href="#read">Read a frame</a>
-  <a class="l" href="#teams">Teams</a><a class="l" href="#plan">Game plan</a><a class="l" href="#prep">Event prep</a>
+  <a class="l" href="#prep">Event prep</a><a class="l" href="#plan">Game plan</a><a class="l" href="#teams">Teams</a>
+  <a class="l" href="#replay">Replay</a><a class="l labs-l" href="#labs">Labs</a>
   <a class="btn ghost" href="#teams">Look up a team</a>
-</div><div class="nav-sm" aria-label="Pages"><a href="#replay">Replay</a><a href="#read">Read a frame</a><a href="#teams">Teams</a><a href="#plan">Game plan</a><a href="#prep">Event prep</a></div></nav>
+</div><div class="nav-sm" aria-label="Pages"><a href="#prep">Event prep</a><a href="#plan">Game plan</a><a href="#teams">Teams</a><a href="#replay">Replay</a><a href="#labs">Labs</a></div></nav>
 
 <main id="main">
 <header class="hero" id="top">
   <div class="giant disp" aria-hidden="true">VEXVISION</div>
   <img class="photo" id="h-photo" data-src="data/frames/hero.jpg" alt="Qual 19 at the Great Planes Signature event, as broadcast">
   <script>/* the big broadcast photo is only fetched when the page opens on the front page (main.js loads it later if you go there) */
-  (function(){var h=decodeURIComponent(location.hash.slice(1));if(!/^(plan(-|$)|event-|prep$|team-|report-|compare-|teams$|result$|read$)/.test(h)){var i=document.getElementById("h-photo");i.fetchPriority="high";i.addEventListener("load",window.__pre3d,{once:true});i.addEventListener("error",window.__pre3d,{once:true});i.src=i.dataset.src}})()</script>
+  (function(){var h=decodeURIComponent(location.hash.slice(1));if(!/^(plan(-|$)|event-|prep$|team-|report-|compare-|teams$|result$|read$|labs$)/.test(h)){var i=document.getElementById("h-photo");i.fetchPriority="high";i.addEventListener("load",window.__pre3d,{once:true});i.addEventListener("error",window.__pre3d,{once:true});i.src=i.dataset.src}})()</script>
   <canvas id="h-canvas" aria-label="The same match rebuilt in 3D. Drag to look around."></canvas>
   <div class="marks" id="h-marks"></div>
   <div class="shade"></div>
@@ -672,7 +683,8 @@ body[data-view]:not([data-view="home"]) main > .sec{padding-top:calc(68px + clam
     <div>
       <h1>Override scouting, read straight from the stream</h1>
       <p class="lede">vexvision rebuilds every streamed VEX Override match in 3D, then turns it into scouting: how each team plays, a plan for your next match, and who to pick.</p>
-      <div class="ctas"><a class="btn solid" href="#plan">Plan a match</a><a class="btn ghost" href="#replay">Watch a match rebuilt</a></div>
+      <div class="ctas"><a class="btn solid" href="#prep" id="h-go">Get ready for your event</a><a class="btn ghost" href="#replay">Watch a match rebuilt</a></div>
+      <div class="start" id="h-start"></div>
       <p class="now" id="h-now"></p>
       <p class="now resume" id="h-resume" hidden></p>
     </div>
@@ -683,8 +695,8 @@ body[data-view]:not([data-view="home"]) main > .sec{padding-top:calc(68px + clam
 
 <div class="ticker" role="region" aria-label="Recent Override matches"><div class="track" id="ticker"></div></div>
 <nav class="uses wrap" aria-label="What to use when">
-  <a href="#plan"><small>Before a match</small><b>Game plan</b><span>Six lines to agree with your partner: auton, what to score, which Toggles, the last seconds.</span></a>
   <a href="#prep"><small>The night before</small><b>Event prep</b><span>Your schedule with a plan for every match, the teams to know, and a pick list.</span></a>
+  <a href="#plan"><small>Before a match</small><b>Game plan</b><span>Six lines to agree with your partner: auton, what to score, which Toggles, the last seconds.</span></a>
   <a href="#prep" data-uses="pick"><small>Alliance selection</small><b>Pick list</b><span>Who fits with you, your shortlist, and each team's chance of still being there when you choose.</span></a>
   <a href="#teams"><small>Any team, any time</small><b>Scouting report</b><span>How it scores, its autons, its Toggle fights and how its losses went, with clips to check.</span></a>
 </nav>
@@ -730,9 +742,24 @@ body[data-view]:not([data-view="home"]) main > .sec{padding-top:calc(68px + clam
   </div>
 </div></section>
 
-<section class="sec" id="read"><div class="wrap">
+<section class="sec labs" id="labs"><div class="wrap">
   <div class="head">
-    <h2>Pick a match and watch it come apart</h2>
+    <h2>Labs</h2>
+    <p>Newer tools built on the same tracked matches. They work, but they're less proven than Event prep, Game plan and the team pages, and they may change.</p>
+  </div>
+  <nav class="lab-index" id="lab-index" aria-label="Labs tools"></nav>
+  <div class="lab" id="lab-like">
+    <div class="lab-h"><span class="lab-tag">Experimental</span><h3>Robots like yours</h3>
+      <p>Finds the 40 tracked robots closest to yours in speed, scoring pace and rating, then checks which ways of playing beat what their ratings predicted. Try a new robot's numbers before it's built.</p></div>
+    <form class="lab-team" id="lab-like-team"><label for="lab-like-in">Robot</label><input id="lab-like-in" list="plan-teams" spellcheck="false" placeholder="Team number"><button class="btn ghost" type="submit">Show</button></form>
+    <div id="lab-like-out"></div>
+  </div>
+</div></section>
+
+<section class="sec lab-read" id="read"><div class="wrap">
+  <div class="head">
+    <span class="lab-tag">Experimental</span>
+    <h2>Read a frame: watch a match come apart</h2>
     <p>Each one is a real frame from a real broadcast. Flip between what the camera saw and the match vexvision rebuilt from it, from the very same angle, then drag to walk around it. Or drop in your own screenshot: the models run right here in your browser.</p>
   </div>
   <div class="studio">
