@@ -1407,11 +1407,11 @@ function callSheet(me, partner, op) {
     </ol></div></div>`;
 }
 /* ---------- Played before: every official match where you met these opponents, newest first ---------- */
-function metBefore(me, partner, op) {
+function metBefore(me, partner, op, skip = null) {
   const opp = new Set(op.filter(Boolean)), rows = [];
   const rp = new Map(IDX.map((x) => [`${evKey(x.event)}|${x.match}`, x]));
   for (const [, e] of Object.entries(OFF.events || {})) for (const m of e.matches || []) {
-    const side = m.r.includes(me) ? "r" : m.b.includes(me) ? "b" : null; if (!side) continue;
+    const side = m.r.includes(me) ? "r" : m.b.includes(me) ? "b" : null; if (!side || (skip && skip === `${evKey(e.short)}|${m.m}`)) continue;
     const them = side === "r" ? m.b : m.r, vs = them.filter((t) => opp.has(t)); if (!vs.length) continue;
     const done = m.rs != null && (m.rs || m.bs), my = side === "r" ? m.rs : m.bs, th = side === "r" ? m.bs : m.rs;
     rows.push({ e, m, vs, done, my, th, mates: (side === "r" ? m.r : m.b).filter((t) => t !== me), x: rp.get(`${evKey(e.short)}|${m.m}`) });
@@ -1419,7 +1419,7 @@ function metBefore(me, partner, op) {
   if (!rows.length) return "";
   rows.sort((a, b) => b.e.date.localeCompare(a.e.date) || rank(b.m.m) - rank(a.m.m));
   const played = rows.filter((r) => r.done), w = played.filter((r) => r.my > r.th).length;
-  return `<div class="gp-card met"><h4>Played before<small>official results</small></h4>
+  return `<div class="gp-card met"><h4>${skip ? "Other meetings" : "Played before"}<small>official results</small></h4>
     ${played.length ? `<p class="sp-lead">${esc(me)} is ${w}–${played.length - w} against ${[...opp].filter((t) => rows.some((r) => r.vs.includes(t))).map(esc).join(" and ")} in matches already played.</p>` : ""}
     <ul class="met-list">${rows.slice(0, 6).map((r) => `<li><b>${esc(evName(r.e.short).replace(/ Signature$/, ""))} ${esc(r.m.m)}</b> <span class="mute">with ${esc(r.mates.join(" & ") || "–")}, against ${esc(r.vs.join(" & "))}</span>${r.done ? ` <span class="rp-res ${r.my > r.th ? "w" : r.my < r.th ? "l" : ""}">${r.my > r.th ? "Won" : r.my < r.th ? "Lost" : "Tied"} ${r.my}–${r.th}</span>` : " <span class=\"mute\">not played yet</span>"}${r.x && r.x.replay !== false ? ` ${watchBtn(r.x, null, "Watch")}` : ""}</li>`).join("")}</ul></div>`;
 }
@@ -1666,7 +1666,7 @@ function route() {
   if (h === "teams" || h === "team-" || h === "report-") { q.value = ""; teamsHome(); }
 }
 {
-  window.VV = { lossesBlock, lossTip, matchBrief, foldWhy, togglePlan, fightLine, UI, UI_SET, TRY, PHONE, UI_AREAS, ALT, $, esc, OFF, REP, TS, IDX, IDXM, NOREP, NOTES, TAKEN, T, frames, evList, ord, pct, bar, tlink, shortEv, evName, evDate, rank, nOn, thumb, watchSpr,
+  window.VV = { metBefore, evKey, lossesBlock, lossTip, matchBrief, foldWhy, togglePlan, fightLine, UI, UI_SET, TRY, PHONE, UI_AREAS, ALT, $, esc, OFF, REP, TS, IDX, IDXM, NOREP, NOTES, TAKEN, T, frames, evList, ord, pct, bar, tlink, shortEv, evName, evDate, rank, nOn, thumb, watchSpr,
     teamRows, coverage, reportParts, matchList, sideLine, scoutBlock, officialBlock, noteBox, watchouts, teamCard, planBlock, jumpStrip, matchView, evMatches, pickTable, pickFit, mixScores, autonClash,
     showTeam, showReport, sentenceFor, lead, fromN, watchBtn, repAvg, GKEY, PICK_SORTS, fillEvents, pickMatch, where, statsLink, yt, ytAt, drawNew: () => drawNew(), loadReplay: (...a) => loadReplay(...a), rpThumb: (x) => thumb(TH?.map?.[x.id] ? x.id : x.video) };
   try { await import("./options.js"); } catch (e) { console.error(e); }

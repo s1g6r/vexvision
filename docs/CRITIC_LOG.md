@@ -210,3 +210,5 @@ first-screen clutter on phones. Next: a last pass on what a returning user sees 
     here's how it went". New "Played before" card beside the plan: every official match where your team met either
     opponent, newest first, with your partner then, the result, your record against them, and a Watch button when
     the match is on video. Left off the one-page print to keep it one page.
+62. Event prep, match by match: each match now shows "Other meetings" with these opponents (that match itself left
+    out), the same list as the Game plan's "Played before".

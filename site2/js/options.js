@@ -79,7 +79,7 @@ let pcState = null;
 function pcPanel() {
   const { ev, me, mine, i } = pcState, m = mine[i], v = V.matchView(m, me);
   return `<div class="pm pm-c"><div class="pm-head"><b>${esc(m.m)}</b><span>${v.red ? "Red" : "Blue"} alliance${v.win != null ? ` · ${Math.round(v.win * 100)}% to win going in` : ""}</span>${v.done ? `<span class="res">${v.res} ${v.my}–${v.th}</span>` : ""}</div>
-    ${V.matchBrief(me, v.partner[0], v.op)}${planNoCaption(me, v.partner[0], v.op)}${(() => { const tp = V.togglePlan(me, v.partner[0], v.op); return tp ? `<div class="gp-card tp-card">${V.foldWhy(tp)}</div>` : ""; })()}
+    ${V.matchBrief(me, v.partner[0], v.op)}${planNoCaption(me, v.partner[0], v.op)}${(() => { const tp = V.togglePlan(me, v.partner[0], v.op); return tp ? `<div class="gp-card tp-card">${V.foldWhy(tp)}</div>` : ""; })()}${V.metBefore(me, v.partner[0], v.op, `${V.evKey(ev.short)}|${m.m}`)}
     <div class="pm-grid">${v.partner.map((p) => cardOnce(p, v.side, ev, me, clashLine(V.autonClash(me, p, true)))).join("")}${v.op.map((o) => cardOnce(o, v.oside, ev, me, clashLine(V.autonClash(me, o, false)), true)).join("")}</div>
     <div class="pc-step">${i > 0 ? `<button type="button" class="btn ghost" data-pc="${i - 1}">Back to ${esc(shortM(mine[i - 1].m))}</button>` : "<span></span>"}${i < mine.length - 1 ? `<button type="button" class="btn ghost" data-pc="${i + 1}">On to ${esc(shortM(mine[i + 1].m))}</button>` : ""}</div></div>`;
 }
