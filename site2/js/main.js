@@ -948,7 +948,7 @@ function showEvent(eid, me) {
   out.innerHTML = evHeader(ev, eid, me)
     + (here ? (mine.length ? matches(ev, me, mine) : `<p class="scout-note">The match schedule for this event isn't out yet.${known.length ? "" : " The pick list below is ready now."}</p>`) : "")
     + (!mine.length && known.length ? `<h4 class="disp" style="font-size:34px;margin:30px 0 4px">Teams to know</h4>
-      <p class="scout-note">The strongest teams here that we've watched, so you know their autons before the schedule comes out.</p>
+      <p class="scout-note">The strongest teams here that we've watched${ev.matches.length ? "" : ", so you know their autons before the schedule comes out"}.</p>
       <div class="pm-grid know">${known.map((t) => teamCard(t.n, "", ev, here ? me : null, false)).join("")}</div>` : "")
     + noVideo(ev, me)
     + evPick(ev, eid, me);
