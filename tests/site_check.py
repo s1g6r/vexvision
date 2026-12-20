@@ -56,7 +56,8 @@ async def main():
                     strip: document.querySelectorAll('#rp-list > button[data-id]').length, find: !!document.querySelector('#rpf-q')})""")
                 if st["sw"] > st["w"] + 1:
                     problems.append(f"{screen} {name}: page is {st['sw']} px wide on a {st['w']} px screen")
-                if name == "home" and not (st["find"] if mobile else st["strip"] > 10):
+                # since Dec 19 every screen gets the search-first picker (#rpf-q); the old strip still counts if forced
+                if name == "home" and not (st["find"] or st["strip"] > 10):
                     problems.append(f"{screen} home: the replay picker is missing")
                 # the Toggle fight features: the game plan tab, a report's section, a match's Toggle plan
                 if name == "home":
