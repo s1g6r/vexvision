@@ -42,7 +42,7 @@ function cardOnce(n, side, ev, me, extra = "", op = false) {
     ${R?.tags?.length ? `<div class="tags">${R.tags.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : ""}
     ${route ? `<div class="tc-auton"><canvas class="heat auton big" width="200" height="200" data-team="${esc(n)}" aria-label="${esc(n)}'s autonomous routes"></canvas><div class="line"><b>Auton${A.seen > 1 ? `, ${route.count} of ${A.seen}` : ", seen once"}:</b> ${esc(route.text)}.${A.routes.length > 1 ? ` <span class="role">${A.routes.length - 1} other route${A.routes.length > 2 ? "s" : ""}.</span>` : ""}</div></div>` : ""}
     ${W.length ? `<ul class="watch-list">${W.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-    ${V.NOTES[n] ? `<div class="tc-note"><b>Your note:</b> ${esc(V.NOTES[n].length > 160 ? V.NOTES[n].slice(0, 157) + "…" : V.NOTES[n])}</div>` : ""}
+    <details class="tc-notes"><summary>${V.NOTES[n] ? "Your note" : "Add a note"}</summary>${V.noteBox(n)}</details>
     ${R ? `<div class="tc-links">${route ? V.watchBtn({ id: route.typical }, -1, "Watch their auton") : ""}<a class="more" href="#team-${esc(n)}">Team page</a></div><div class="role tc-src">From ${V.nOn(R)} on video</div>` : `<div class="role">Not on video yet</div>`}</div>`;
 }
 
@@ -229,6 +229,10 @@ reg("team", "c", { team: (id) => foldTeam(id, false), report: (id) => foldTeam(i
 let printOpened = [];
 addEventListener("beforeprint", () => { printOpened = [...document.querySelectorAll("#result .tf > details.fold:not([open])")].filter((d) => !/^Matches/.test(d.querySelector("summary b")?.textContent || "")); printOpened.forEach((d) => (d.open = true)); });
 addEventListener("afterprint", () => { printOpened.forEach((d) => (d.open = false)); printOpened = []; });
+// cards' notes: print the ones that have something written
+let notesOpened = [];
+addEventListener("beforeprint", () => { notesOpened = [...document.querySelectorAll(".tc-notes:not([open])")].filter((d) => d.querySelector("textarea")?.value.trim()); notesOpened.forEach((d) => (d.open = true)); });
+addEventListener("afterprint", () => { notesOpened.forEach((d) => (d.open = false)); notesOpened = []; });
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-fold-all]"); if (!b) return;
   const all = [...document.querySelectorAll("#result .tf > details.fold")], open = !all.every((d) => d.open);
@@ -382,6 +386,8 @@ css.textContent = `
 .rp-res{font-size:12.5px;color:var(--mute)}.rp-res .r{color:var(--red);font-style:normal}.rp-res .b{color:var(--blue);font-style:normal}.rp-res.w{color:#5fd08a}.rp-res.l{color:#e58a8a}
 .loss-list{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:10px}.loss-list li{padding:10px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.5}.loss-list .watch{margin-left:6px}
 .pc-queue{margin-left:10px;color:var(--gold);font-size:13.5px;font-weight:600}
+.tc-notes{margin-top:8px}.tc-notes > summary{cursor:pointer;font-size:13.5px;color:var(--gold);list-style:none}.tc-notes > summary::-webkit-details-marker{display:none}.tc-notes .notes{margin:8px 0 0}.tc-notes .notes label{display:none}
+.tc-notes:not([open]) > summary::after{content:""}
 .tf-all{display:flex;justify-content:flex-end;margin:4px 0 -2px}
 @media print{.tf-all,.th-acts,.loss-list .watch{display:none}}
 .fold{margin-top:12px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}

@@ -563,7 +563,7 @@ function teamCard(n, side, ev, me, partner) {
     ${R?.tags?.length ? `<div class="tags">${R.tags.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : ""}
     ${route ? `<div class="tc-auton"><canvas class="heat auton big" width="200" height="200" data-team="${esc(n)}" aria-label="${esc(n)}'s autonomous routes"></canvas>${autonLine}</div>` : ""}
     ${W.length ? `<ul class="watch-list">${W.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-    ${NOTES[n] ? `<div class="tc-note"><b>Your note:</b> ${esc(NOTES[n].length > 160 ? NOTES[n].slice(0, 157) + "…" : NOTES[n])}</div>` : ""}
+    <details class="tc-notes"><summary>${NOTES[n] ? "Your note" : "Add a note"}</summary>${noteBox(n)}</details>
     ${R ? `<div class="tc-links">${route ? watchBtn({ id: route.typical }, -1, "Watch their auton") : ""}<a class="more" href="#report-${esc(n)}">Full report</a></div><div class="role tc-src">From ${nOn(R)} on video</div>` : `<div class="role">Not on video yet</div>`}</div>`;
 }
 /* ---------- match plan: all four most-run autons on one field ---------- */
