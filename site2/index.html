@@ -324,6 +324,7 @@ tr.starred td{background:rgba(242,194,48,.06)}
 .novid-watch{margin:12px 0 0;font-size:14px;color:var(--mute);line-height:1.55}.novid-watch b{color:var(--ink)}
 .cmp-link{margin:4px 0 14px;font-size:14.5px}.cmp-link a{color:var(--gold)}
 .tcmp-wrap{overflow-x:auto;margin-top:16px}@media(max-width:640px){.tcmp-wrap{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.tcmp tbody th,.tcmp thead th:first-child{position:sticky;left:0;background:var(--bg);z-index:1}}.tcmp{border-collapse:collapse;width:100%;min-width:520px;font-size:14.5px}.tcmp th,.tcmp td{text-align:left;vertical-align:top;padding:10px 12px;border-top:1px solid var(--line)}.tcmp thead th{border-top:0;font:800 26px/1 "Big Shoulders Display",sans-serif}.tcmp thead th small{display:block;font:400 12.5px Geist,sans-serif;color:var(--mute);margin-top:4px}.tcmp thead th a{color:var(--ink);text-decoration:none}.tcmp tbody th{color:var(--mute);font-weight:500;width:22%}
+.how-made{display:block!important;height:auto!important;padding-block:0 28px;color:var(--mute);font-size:13.5px;line-height:1.55}.how-made summary{cursor:pointer;color:var(--mute);margin-bottom:6px}.how-made p{max-width:80ch;margin:6px 0}.how-made b{color:var(--ink);font-weight:600}
 .pt-rec{display:block;color:var(--mute);font-size:12px;margin-top:4px}
 .pt-note{display:block;color:var(--gold);font-size:12.5px;max-width:200px}
 .gp-card .met-list,.met-list{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:14px;line-height:1.45}.met-list li{border-top:1px solid var(--line);padding-top:8px}.met-list .watch{margin-left:4px}
@@ -789,7 +790,12 @@ body[data-view]:not([data-view="home"]) main > .sec{padding-top:calc(68px + clam
 <footer><div class="wrap">
   <span>Built by 2360A Arachnid.</span>
   <span>Match frames and videos belong to their channels; each match links to the original.</span>
-</div></footer>
+</div>
+<details class="wrap how-made"><summary>How the numbers are made</summary>
+  <p><b>Official results</b> (records, ranks, ratings, scores, schedules) come from the stats site, refreshed about every 20 minutes around events and a few times a day otherwise.</p>
+  <p><b>Everything about how a team plays</b> (autons, where it scores, Toggle trips, speed) comes from match videos read by two vision models, then checked: robot positions are tracked through each match, Toggle colours are read off the walls (spot-checked by eye, 94 of 94 right on the streams checked), and Pin halves are credited to the robot at that Goal (close to 9 in 10 right in spot checks). Counts run low, because robots hide Goals from the camera.</p>
+  <p><b>Lines say how much they rest on.</b> Habits seen in one or two matches, or under six times, say so; anything the camera couldn't read is shown as unknown, not as zero.</p>
+</details></footer>
 
 <script type="module" src="js/main.js"></script>
 </body>

@@ -411,3 +411,4 @@ tips. Print checks keep the one-page plan on one page.
 174. Compare on phones: the table scrolls sideways with the row names staying put on the left and a fade at the right edge.
 175. WebKit (iPhone engine) pass on the compare page, home, Event prep and a plan: all draw, titles right, no script errors.
 176. Compare with a mistyped team number now says it isn't in this season's results instead of showing a column of dashes with no explanation.
+177. A mentor checking whether to trust the numbers: every page's footer now has "How the numbers are made" (closed by default): what comes from official results and how often it refreshes, what comes from video and how it was spot-checked (Toggles 94 of 94 by eye, Pins close to 9 in 10), and that thin samples say so and unread things show as unknown.
