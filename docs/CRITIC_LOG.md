@@ -92,3 +92,4 @@ an empty clock pill.
     hiding rule had landed inside the print styles. Moved; the site check now fails if such a label shows.
 28. Tablet widths: at 768 px every menu link wrapped onto two lines. Links stay on one line, tighter below 960 px,
     and the duplicate "Look up a team" button hides below 900 px (the Teams link does the same).
+29. Tablet, Event prep: three team cards per row were too narrow at 768 px; two per row between 641 and 900 px.
