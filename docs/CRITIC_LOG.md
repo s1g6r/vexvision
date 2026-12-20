@@ -235,3 +235,5 @@ Goal check after 70 rounds: on target. 61-70 added history to the decisions: "Pl
 prep, "Against 2360A" on team pages, "Partners before" on the pick list, plus shareable replay moments and data
 re-checked. Still nothing shown as known that isn't (records are official results; Toggle lines say "as far as the
 camera can tell" or give counts).
+71. Event prep before the schedule: the "Teams to know" cards now say how you've done with and against each team
+    ("Partnered with 2360A: 3–1 · 2360A against it: 0–1"), from official results.

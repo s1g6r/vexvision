@@ -547,6 +547,7 @@ function teamCard(n, side, ev, me, partner) {
   if (clash) W.unshift(clash);
   return `<div class="tc ${side}"><div class="n"><a href="#team-${esc(n)}">${esc(n)}</a><small>${esc(t.name || "")}</small></div>
     <div class="role">${t.rank ? `${ord(t.rank)} here · ` : ""}${esc(t.record || "")}${t.avg != null ? ` · ${Math.round(t.avg)} points a match` : ""}${t.skills ? ` · skills ${t.skills}` : ""}</div>
+    ${histLine(me, n)}
     ${R?.tags?.length ? `<div class="tags">${R.tags.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : ""}
     ${route ? `<div class="tc-auton"><canvas class="heat auton big" width="200" height="200" data-team="${esc(n)}" aria-label="${esc(n)}'s autonomous routes"></canvas>${autonLine}</div>` : ""}
     ${W.length ? `<ul class="watch-list">${W.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
@@ -772,6 +773,21 @@ document.addEventListener("click", (e) => {
     PICK_ALL.add(w.dataset.ev); w.innerHTML = pickList(OFF.events[w.dataset.ev], w.dataset.me || null, curSort()); undo = w.dataset.ev; });
   addEventListener("afterprint", () => { const w = document.getElementById("pick-wrap"); if (!w || undo == null) return;
     PICK_ALL.delete(undo); undo = null; w.innerHTML = pickList(OFF.events[w.dataset.ev], w.dataset.me || null, curSort()); }); }
+// your record against each team, from every official match
+var VREC = new Map();
+function vsRec(me) {
+  if (VREC.has(me)) return VREC.get(me);
+  const out = new Map();
+  for (const e of Object.values(OFF.events || {})) for (const m of e.matches || []) {
+    if (m.rs == null || (!m.rs && !m.bs) || m.rs === m.bs) continue;
+    const side = m.r.includes(me) ? "r" : m.b.includes(me) ? "b" : null; if (!side) continue;
+    const won = side === "r" ? m.rs > m.bs : m.bs > m.rs;
+    for (const t of side === "r" ? m.b : m.r) { const v = out.get(t) || [0, 0]; v[won ? 0 : 1]++; out.set(t, v); }
+  }
+  VREC.set(me, out); return out;
+}
+const histLine = (me, n) => { if (!me || n === me) return ""; const w = partnerRec(me).get(n), a = vsRec(me).get(n);
+  return w || a ? `<div class="role tc-hist">${[w ? `Partnered with ${esc(me)}: ${w[0]}–${w[1]}` : "", a ? `${esc(me)} against it: ${a[0]}–${a[1]}` : ""].filter(Boolean).join(" · ")}</div>` : ""; };
 // how your team did when it was on the same alliance as each team, from every official match
 var PREC = new Map();
 function partnerRec(me) {
