@@ -193,3 +193,11 @@ Brief: for 2360A's drive team and scouts, make the buzzer-time Toggle fight visi
 - Field team labels use a deeper red (#cf2a35) and blue (#2c62d4) behind white text for contrast; the field's own colours are unchanged.
 - Replay field: always full width, height capped to the screen (min 240 px).
 - Scanner: 5 findings, all older choices. axe: clean on the main pages at phone and laptop sizes.
+
+## Dec 20 (evening): one flow, plus Labs
+- Brief from Sagar: the best and most useful design, no feature overload, a strong core plus experimental features developed on the side, the app flowing as a whole. Don't dumb it down: impressive and practical.
+- Main bar in match-day order: Event prep, Game plan, Teams, Replay, Labs. The home cards use the same order. The front page marks no tab as current.
+- First visit: the hero's main button is "Get ready for your event", and right under it is "Which team are you?". Once set: "You're X. Next: <event>, <date>" with a link straight into Event prep.
+- Labs holds the experimental tools, each with an "Experimental" pill and a plain line on what it's based on: Robots like yours (moved from Game plan, where a pointer stays), Title odds by partner (new), Auton clock (new), Read a frame (moved from the main bar). Each tool sits in a rounded panel; a row of chips at the top jumps between them.
+- Phones: all five tabs fit from 360 px up (tighter chips; no fade mask when they fit). The auton clock's route grid scrolls inside its own box.
+- Scanner: the same five findings as before (side-tab, border-accent-on-rounded, Geist, s-photo without src until shown, ticker marquee), all decided earlier. Nothing new.
