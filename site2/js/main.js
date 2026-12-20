@@ -1333,7 +1333,7 @@ function callSheet(me, partner, op) {
     const st = stakeOf(op, side);
     if (!st) return `<div><dt>${label}</dt><dd>We haven't seen these two in a match where the stream shows their Goals clearly. Use the count at 0:45 below.</dd></div>`;
     const ev = p * 20 * st.all - cost;
-    (PB.tog = PB.tog || []).push({ side, lvl: st.all >= need + 1 ? 3 : st.all >= need ? 2 : st.all >= need - 1 ? 1 : 0, halves: st.all, label: side === "left" ? "their right Toggle (over their left quadrant)" : "their top Toggle (over their bottom quadrant)" });
+    (PB.tog = PB.tog || []).push({ side, n: st.n, lvl: st.n < 3 ? -1 : st.all >= need + 1 ? 3 : st.all >= need ? 2 : st.all >= need - 1 ? 1 : 0, halves: st.all, label: side === "left" ? "their right Toggle (over their left quadrant)" : "their top Toggle (over their bottom quadrant)" });
     const verdict = st.all >= need + 1 ? (guards ? `<b>Go if it's open.</b>` : `<b>Go for it.</b>`) : st.all >= need ? `<b>Worth a look.</b>` : st.all >= need - 1 ? `<b>Close call: go if you count ${need} or more at 0:45.</b>` : `<b>Usually not worth the trip.</b>`;
     return `<div><dt>${label}<small>their own ${side} quadrant</small></dt><dd>${verdict} They usually finish with about ${r1(st.all)} yellow halves there (${r1(st.own)} on their Alliance Goal, the rest on the neutral Goal beside it). Taking that Toggle swings about ${Math.round(20 * st.all)} points; with steals sticking about 1 time in ${oneIn}, a trip is worth about ${ev >= 0 ? "+" : "−"}${r1(Math.abs(ev))} on average.<span class="sp-how">From ${st.n} matches of ${st.teams === 2 ? "these two" : "one of them"} where we could see the Goals at the buzzer; yellow was on their Alliance Goals in ${st.yellow}. These are the halves the camera can see; a few more usually hide inside Goals and Cups.</span></dd></div>`;
   };
@@ -1479,7 +1479,7 @@ function planPicker(me) {
   el.querySelector("select")?.addEventListener("change", (e) => { const x = ms[+e.target.value]; if (!x) return; const v = matchView(x.m, me); location.hash = `plan-${[me, v.partner[0], ...v.op].join("-")}`; });
 }
 function planBrief() {
-  const T = (PB.tog || []).sort((a, b) => b.lvl - a.lvl || b.halves - a.halves), best = T[0];
+  const T = (PB.tog || []).filter((t) => t.lvl >= 0).sort((a, b) => b.lvl - a.lvl || b.halves - a.halves), best = T[0];
   const tog = !T.length ? `Count the yellow halves in each of their quadrants at 0:45: ${PB.need || 3} or more and that Toggle is worth a trip.`
     : best.lvl >= 2 ? `Go for ${best.label}: about ${(Math.round(best.halves * 10) / 10)} yellow halves usually ride on it. ${{ early: "Go as early as 0:45; they rarely take one back.", late: "Go in the last 25 seconds, since they take Toggles back.", mid: "Decide at 0:45 and be on it by 0:30." }[PB.when || "mid"]}`
     : best.lvl === 1 ? `Go for ${best.label} only if you count ${PB.need} or more yellow halves there at 0:45. ${{ early: "If you do, go right away; they rarely take one back.", late: "If you do, go in the last 25 seconds, since they take Toggles back.", mid: "If you do, be on it by 0:30." }[PB.when || "mid"]}`
@@ -1562,6 +1562,30 @@ function route() {
   fillEvents(); if (cornfield && !location.hash.startsWith("#event-")) $("#prep-ev").value = cornfield[0];
 }
 addEventListener("hashchange", route); route();
+/* on event day: while Event prep is open, pick up new official results (the site refreshes them about every 20 minutes)
+   and redraw the page in place, keeping where you were scrolled and anything marked as picked */
+{
+  let busy = false;
+  const live = () => Object.values(OFF.events).some((e) => e.status === "live" || (e.status === "upcoming" && Math.abs(new Date(e.date) - Date.now()) < 3 * 864e5));
+  async function freshen() {
+    if (busy || document.visibilityState !== "visible" || document.body.dataset.view !== "prep" || !live()) return;
+    busy = true;
+    try {
+      const r = await fetch("data/official.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) return;
+      const N = await r.json(); if (!N?.fetched || N.fetched === OFF.fetched) return;
+      Object.assign(OFF, N);
+      const ev = $("#prep-ev").value, me = $("#prep-team").value.trim().toUpperCase() || null;
+      if (!OFF.events[ev] || document.activeElement?.closest?.("#prep-out input, #prep-out textarea, #prep-out select")) return;
+      const y = scrollY, sort = curSort(); showEvent(ev, me); scrollTo({ top: y, behavior: "instant" });
+      document.querySelector(`.pick-sort button[data-sort="${sort}"]`)?.click();
+      const n = document.createElement("div"); n.className = "fresh"; n.setAttribute("role", "status");
+      n.textContent = `Results updated ${new Date(OFF.fetched).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+      document.body.append(n); setTimeout(() => n.remove(), 5000);
+    } catch {} finally { busy = false; }
+  }
+  setInterval(freshen, 4 * 60e3);
+  document.addEventListener("visibilitychange", freshen);
+}
 if (!location.hash.startsWith("#event-") && cornfield) { let me = "2360A"; try { me = localStorage.getItem("vv-me") || me; } catch {} showEvent(cornfield[0], me); }
 /* turning a tablet or narrowing a window across the phone width swaps the event prep, pick list and team layouts in place */
 PHONE.addEventListener("change", () => {
