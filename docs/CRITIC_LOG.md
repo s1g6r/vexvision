@@ -296,3 +296,4 @@ tips. Print checks keep the one-page plan on one page.
     titled as if it were next. They now open on the next event coming up.
 92. Offline on a first visit (no saved copy yet): the scouting file failing to load would have drawn every team as
     "no scouting". Pages now say the data couldn't load and to reload.
+93. Home page Pick list tile mentions the shortlist.
