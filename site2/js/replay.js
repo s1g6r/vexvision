@@ -414,7 +414,8 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
       pmarks[i].style.transform = `translate(${((p.x + 1) / 2) * pw}px, ${((1 - p.y) / 2) * ph}px)`;
     });
   }
-  for (let k = 0; k * R.stills.cols * R.stills.rows < R.stills.n; k++) new Image().src = `${R.stills.dir}s${k}.jpg`;   // preload sheets
+  if (R.stills && R.stills.n) { const sheets = Math.ceil(R.stills.n / (R.stills.cols * R.stills.rows));   // the first sheet now, the rest a little later
+    new Image().src = `${R.stills.dir}s0.jpg`; setTimeout(() => { for (let k = 1; k < sheets; k++) new Image().src = `${R.stills.dir}s${k}.jpg`; }, 3000); }
   requestAnimationFrame((n) => { last = n; frame(n); });
   return {
     setPlaying, seek: (x) => (t = x), get t() { return t; },

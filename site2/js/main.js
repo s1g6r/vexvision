@@ -2086,7 +2086,17 @@ Promise.resolve(IDX).then((idx) => {
   const list = [...named, { id: "q19", event: "Great Planes Signature", match: "Qual 19", video: "FSpOd3gBuqM" }, ...rest];
   const first = list[0].id, w = watchOf(location.hash.slice(1));
   rpReady = true;
-  (w ? loadReplay(w.id, false, w.t) : loadReplay(first)).catch((e) => console.error(e));
+  // on a slow venue connection the first replay (its broadcast stills are big) shouldn't hold up Event prep or a team page:
+  // load it right away only when the page opens on the home view or a shared moment, otherwise once the scouting data is in
+  const homeish = (h) => !h || h === "replay" || h.startsWith("watch=");
+  let started = false;
+  const start = () => { if (started) return; started = true; if (curReplay) return; (w ? loadReplay(w.id, false, w.t) : loadReplay(first)).catch((e) => console.error(e)); };
+  if (homeish(location.hash.slice(1))) start();
+  else {
+    addEventListener("hashchange", () => { if (homeish(location.hash.slice(1))) start(); });
+    const later = () => (window.__tsReady ? (window.requestIdleCallback || setTimeout)(start, { timeout: 4000 }) : setTimeout(later, 500));
+    later();
+  }
   const el = document.getElementById("rp-list");
   if (alt("rp")) { alt("rp")(el, list, loadReplay, first); return; }
   if (list.length > 1) {
