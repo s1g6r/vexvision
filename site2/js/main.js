@@ -935,11 +935,11 @@ function fightTips(S) {
   else if (F.trips >= 1.2) out.push(`Visits ${aim} now and then (${F.trips.toFixed(1)} trips a match). Check your Toggles before the buzzer.`);
   if (F.late >= 0.5) out.push("Goes for Toggles in the last 25 seconds, so don't count a Toggle as safe until the buzzer.");
   const own = F.own_end || {}, ownN = (own.ours || 0) + (own.theirs || 0) + (own.neutral || 0);
-  if (ownN >= 3 && own.theirs * 3 >= ownN) out.push(`Loses its own Toggles at the buzzer (${own.theirs} of ${ownN} we could read). A late raid has a real chance.`);
+  if (ownN >= 3 && own.theirs * 3 >= ownN) out.push(ownN >= 6 ? `Loses its own Toggles at the buzzer (${own.theirs} of ${ownN} we could read). A late raid has a real chance.` : `Lost its own Toggles at the buzzer ${own.theirs} of the ${ownN} times we could read, only a few, so a late raid may be worth a look.`);
   if ((F.roles?.guard || 0) * 2 >= n && n >= 2) out.push("Usually guards its own Toggles. That robot isn't scoring, so outscore it and take the Toggle it isn't sitting on.");
   else if (F.trips < 0.8 && F.guard_share < 0.15) out.push("Rarely touches Toggles. Take one of its Toggles late; it may not come back for it.");
-  if (F.lost_during >= 3 && F.retook * 3 >= F.lost_during * 2) out.push(`Takes its Toggles back (${F.retook} of ${F.lost_during}${F.retake_s != null ? `, usually within ${Math.round(F.retake_s)} s` : ""}). Steal late enough that it can't answer.`);
-  else if (F.lost_during >= 3 && F.retook * 3 <= F.lost_during) out.push(`Rarely takes a lost Toggle back (${F.retook} of ${F.lost_during}), so an earlier steal can stick.`);
+  if (F.lost_during >= 3 && F.retook * 3 >= F.lost_during * 2) out.push(`${F.lost_during >= 6 ? "Takes its Toggles back" : "Took its Toggles back"} (${F.retook} of ${F.lost_during}${F.lost_during < 6 ? ", only a few seen" : ""}${F.retake_s != null ? `, usually within ${Math.round(F.retake_s)} s` : ""}). Steal late enough that it can't answer.`);
+  else if (F.lost_during >= 3 && F.retook * 3 <= F.lost_during) out.push(F.lost_during >= 6 ? `Rarely takes a lost Toggle back (${F.retook} of ${F.lost_during}), so an earlier steal can stick.` : `Took a lost Toggle back ${F.retook} of the ${F.lost_during} times we saw, only a few, so an earlier steal might stick.`);
   if ((F.ends?.mid || 0) * 2 >= n && n >= 2) out.push("Parks in the Midfield at the end. That leaves its Toggles open in the last seconds, and you need as many robots in the Midfield to keep the Center Goal's yellows from going its way.");
   const b = busiestToggle(S);
   if (b) out.push(`Its busiest Goal is ${b.goal}. Take its ${b.yours} Toggle as you look at the field (its own ${b.theirs} one) and its yellows there are yours.`);
@@ -1339,9 +1339,10 @@ function callSheet(me, partner, op) {
   const retakes = lost >= 3 ? back / lost : null;
   const RL = STRAT.retakes_level?.local || [];
   const when = retakes != null && retakes >= 0.5 ? `They take lost Toggles back (${back} of ${lost}${fast.length ? `, often within ${Math.round(Math.min(...fast))} s` : ""}), so get there in the last 25 seconds, when a taken Toggle came back only ${pct(RL[2]?.back ?? 0.06)} of the time here.`
-    : retakes != null && retakes <= 0.34 ? `They rarely take a lost Toggle back (${back} of ${lost}), so you can go as early as 0:45 and get back to scoring.`
+    : retakes != null && retakes <= 0.34 ? (lost >= 6 ? `They rarely take a lost Toggle back (${back} of ${lost}), so you can go as early as 0:45 and get back to scoring.` : `They took a lost Toggle back ${back} of the ${lost} times we saw. That's only a few, but it points to going as early as 0:45 and getting back to scoring.`)
     : `Decide at 0:45 and be on it by 0:30. Earlier than that, taken Toggles came back ${pct(RL[0]?.back ?? 0.57)} of the time here; in the last 20 seconds only ${pct(RL[2]?.back ?? 0.06)}.`;
-  PB.when = retakes != null && retakes >= 0.5 ? "late" : retakes != null && retakes <= 0.34 ? "early" : "mid";
+  // the one-line plan only leans on their habit once there's enough of it to go on
+  PB.when = lost < 6 ? "mid" : retakes >= 0.5 ? "late" : retakes <= 0.34 ? "early" : "mid";
   // when they put Pins on: if they stack late, a quadrant keeps growing after the 0:45 count
   const W = op.map((n) => S(n).scored).filter((x) => x?.when && x.n >= 3);
   const wTot = W.reduce((a, x) => a + x.own + x.yellow, 0);

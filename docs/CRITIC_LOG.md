@@ -140,3 +140,6 @@ schedule on laptop, keyboard use.
 42. Skeptic on "Robots like yours": it said one way of playing "did best" and another "did worst", then added that
     gaps under about 29 points could be luck, when the gap itself was 12. Now it only calls a best way when the gap
     beats the luck margin (worked out properly now, about 20 points here); otherwise it says it's a hint, not a rule.
+43. Skeptic on team habits: "Rarely takes a lost Toggle back (1 of 3)" and "Loses its own Toggles at the buzzer (2 of
+    5)" stated habits from three to five sightings. Under six, the lines now say what happened and that it's only a
+    few times, and the one-line plan stops leaning on the habit ("go right away" / "go late") until there are six.
