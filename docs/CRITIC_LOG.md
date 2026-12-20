@@ -105,3 +105,6 @@ the Mac), team_stats.json still loads up front (2.8 MB raw).
     Now the intro plays once per browser; returning visitors (and anyone whose page hasn't started the intro within
     2.5 s) see the words straight away. The hero picture loads from the HTML instead of waiting on the scripts.
     The "Replay intro" chip sat on top of the phone menu row; hidden on phones.
+32. Captain at alliance selection, phone: the desktop pick list says "Gone" for teams almost sure to be taken
+    before you choose, but the phone list dropped that and showed nothing, so 2360A looked like a live option.
+    Phone rows now say "Likely gone".
