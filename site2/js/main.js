@@ -81,13 +81,14 @@ const REP = {};   // filled in place once reports_lite.json lands (see the data-
 const RM = {}, RM_P = {}, RM_MISS = new Set(), RM_WARNED = new Set(), RM_FAIL = {};
 // a file that failed counts as loaded (empty) for 30 s, then the next page that needs it tries again
 const rmHave = (t) => t in RM && !(RM_MISS.has(t) && Date.now() - RM_FAIL[t] > 30e3);
-function loadMatches(teams) {
-  const want = [...new Set(teams.filter((t) => t && REP[t] && !rmHave(t)))];
+function loadMatches(teams, rep = REP) {
+  const want = [...new Set(teams.filter((t) => t && rep[t] && !rmHave(t)))];
   return Promise.all(want.map((t) => (RM_P[t] ||= fetch(`data/rm/${encodeURIComponent(t)}.json`)
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
     .then((ms) => { RM[t] = Array.isArray(ms) ? ms : []; RM_MISS.delete(t); })
     .catch(() => { RM[t] = []; RM_MISS.add(t); RM_FAIL[t] = Date.now(); delete RM_P[t]; }))));
 }
+const viewOfEarly = (h) => (/^(team-|report-|compare-|teams$|result$)/.test(h) ? "teams" : "");
 const haveMatches = (teams) => teams.every((t) => !t || !REP[t] || rmHave(t));
 function matchesOf(t) {
   if (t in RM) return RM[t];
@@ -117,6 +118,13 @@ const NOOP = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitiv
 function no3d(e) { console.warn("3D view unavailable:", e?.message || e); document.documentElement.classList.add("no3d"); return NOOP; }
 function stageField(canvas, marks, frame, opts = {}) {
   try { return stageField3d(canvas, marks, frame, opts); } catch (e) { return no3d(e); }
+}
+// a 3D view built the first time anything uses it: opening the site on Event prep, a team page or a plan then builds
+// no 3D at all (on a slow phone that saved seconds before the first screen)
+function lazyStage(make) {
+  let real = null;
+  const get = () => (real ||= make());
+  return new Proxy({}, { get: (t, k) => { const r = get(), v = r[k]; return typeof v === "function" ? v.bind(r) : v; }, set: (t, k, v) => { get()[k] = v; return true; } });
 }
 function stageField3d(canvas, marks, frame, opts = {}) {
   const F = createField(canvas, { twin: true, ...opts });
@@ -228,7 +236,7 @@ const hero = $(".hero"), heroFrame = frames[0];
 const photo = $("#h-photo"), hcanvas = $("#h-canvas"), hmarks = $("#h-marks");
 // the photo's src is set by the inline script in index.html when the page opens on the front page, or by setView() later
 const narrow = innerWidth < 760;
-const H = stageField(hcanvas, hmarks, heroFrame, { idle: reduced ? 0 : 0.00045, fov: 30, target: narrow ? [0.1, -0.45, 0.2] : [-0.55, 0.55, 0.45] });
+const H = lazyStage(() => stageField(hcanvas, hmarks, heroFrame, { idle: reduced ? 0 : 0.00045, fov: 30, target: narrow ? [0.1, -0.45, 0.2] : [-0.55, 0.55, 0.45] }));
 const heroRest = { az: -0.62, el: 0.4, dist: 6.4 };
 $("#h-now").innerHTML = `On the field: <b>${esc(heroFrame.match)}, ${esc(heroFrame.event)}</b>, with ${esc(heroFrame.clock)} left. <span class="r">${heroFrame.red.join(" &amp; ")}</span> vs <span class="b">${heroFrame.blue.join(" &amp; ")}</span>`;
 
@@ -259,7 +267,8 @@ function fadeLines(to, ms) {
   requestAnimationFrame(step);
 }
 const startIntro = () => { H.placeLabels("photo"); intro(); };
-if (photo.complete) startIntro(); else photo.addEventListener("load", startIntro, { once: true });
+// (an img with no src counts as "complete": the photo only gets its src on the front page, so wait for a real load)
+if (photo.getAttribute("src") && photo.complete && photo.naturalWidth) startIntro(); else photo.addEventListener("load", startIntro, { once: true });
 $("#h-replay").addEventListener("click", () => { document.documentElement.classList.remove("seen"); intro(); });
 
 // nav background after the hero
@@ -275,25 +284,28 @@ $("#ticker").innerHTML = tick + `<span aria-hidden="true" style="display:content
 
 /* ---------- read a match ---------- */
 const stage = $("#stage"), sphoto = $("#s-photo");
-const S = stageField($("#s-canvas"), $("#s-marks"), frames[1] || frames[0], { idle: 0, fov: 32 });
+const S = lazyStage(() => stageField($("#s-canvas"), $("#s-marks"), frames[1] || frames[0], { idle: 0, fov: 32 }));
 window.__S = S;
 let sMode = "photo", sIndex = 1;
 // Read a frame's broadcast photos (about 100 KB each) are only fetched once that page is shown, so they don't
 // compete with the scouting data when the site opens on another page
 let readSeen = false;
 const readImg = (img, src) => { if (readSeen) img.src = src; else img.dataset.lazySrc = src; };
-function revealRead() { readSeen = true; document.querySelectorAll("#read img[data-lazy-src]").forEach((i) => { i.src = i.dataset.lazySrc; delete i.dataset.lazySrc; }); }
+function revealRead() {
+  const first = !readSeen; readSeen = true;
+  document.querySelectorAll("#read img[data-lazy-src]").forEach((i) => { i.src = i.dataset.lazySrc; delete i.dataset.lazySrc; });
+  if (first) pickMatch(sIndex);   // builds the 3D view and puts the chosen frame on it
+}
 function pickMatch(i) {
   sIndex = i; const f = frames[i];
   $("#matches").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.i === String(i)));
   readImg(sphoto, f.img); sphoto.alt = `${f.match} at ${f.event}, as broadcast`;
-  S.setFrame(f);
-  setMode("photo", true);
+  if (readSeen) { S.setFrame(f); setMode("photo", true); }   // the 3D view is built once Read a frame is shown (revealRead)
   $("#s-tag").textContent = `${f.event} · ${f.match}${f.clock ? " · " + f.clock + " left" : ""}`;
   $("#s-vs").innerHTML = f.red.length || f.blue.length
     ? `<span class="r">${f.red.map(esc).join(" &amp; ")}</span><span class="m">vs</span><span class="b">${f.blue.map(esc).join(" &amp; ")}</span>` : "";
   $("#s-facts").innerHTML = f.robots.map((r, k) => `<div class="fact" style="--c:var(--${r.side || "mute"})"><div class="k"><i></i>${r.side ? (r.side === "red" ? "Red" : "Blue") + " alliance" : "Alliance colour not read"}</div><b>${esc(r.team || "Robot " + (k + 1))}</b><span>${where(r)}</span></div>`).join("");
-  requestAnimationFrame(() => S.placeLabels("photo"));
+  if (readSeen) requestAnimationFrame(() => S.placeLabels("photo"));
 }
 function setMode(m, instant) {
   sMode = m;
@@ -548,6 +560,19 @@ const cornfield = (() => {
   return mine.find(([, e]) => e.date >= today) || mine[mine.length - 1] || next || [...evList].sort((a, b) => b[1].date.localeCompare(a[1].date))[0];
 })();
 if (cornfield) $("#prep-ev").value = cornfield[0];
+// start the per-team match files for the page being opened as soon as the reports land, instead of after the rest of
+// the page has been set up (registered before the main reports handler, so REP isn't filled yet: pass the reports)
+P_REP.then((r) => {
+  if (!r || !Object.keys(r).length) return;
+  const h = decodeURIComponent(location.hash.slice(1));
+  const evTeams = (eid) => { const ev = OFF.events[eid]; return ev ? [...ev.teams.map((t) => t.n), ...ev.matches.flatMap((m) => [...m.r, ...m.b])] : []; };
+  let teams = [];
+  if (h.startsWith("event-")) { const [, eid, ...rest] = h.split("-"); teams = [...evTeams(eid), rest.join("-").toUpperCase()]; }
+  else if (h.startsWith("plan-")) teams = h.slice(5).toUpperCase().split("-");
+  else if (/^(team|report)-./.test(h)) teams = [h.slice(h.indexOf("-") + 1).toUpperCase()];
+  else if (cornfield && viewOfEarly(h) !== "teams") teams = evTeams(cornfield[0]);   // Event prep for your next event is drawn on other pages too
+  loadMatches(teams, r);
+});
 $("#prep-team").value = (() => { try { return localStorage.getItem("vv-me") || "2360A"; } catch { return "2360A"; } })();
 $("#plan-change").addEventListener("click", () => { $("#plan").classList.add("editing"); document.getElementById("plan-partner")?.focus(); });
 document.getElementById("plan-form").addEventListener("submit", () => $("#plan").classList.remove("editing"));
@@ -1853,6 +1878,7 @@ function markHeading(v = document.body.dataset.view) {
 function setView(v) {
   if (v === "home" && !photo.getAttribute("src")) photo.src = heroFrame.img;
   if (v === "read") revealRead();
+  if (v === "home") window.__startReplay?.();
   if (document.body.dataset.view === v) return;
   document.body.dataset.view = v;
   document.querySelectorAll(".nav a.l, .nav-sm a").forEach((a) => { const on = viewOf(a.getAttribute("href").slice(1)) === v && v !== "home" || (v === "home" && a.getAttribute("href") === "#replay"); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
@@ -2159,17 +2185,14 @@ Promise.resolve(IDX).then((idx) => {
   const list = [...named, { id: "q19", event: "Great Planes Signature", match: "Qual 19", video: "FSpOd3gBuqM" }, ...rest];
   const first = list[0].id, w = watchOf(location.hash.slice(1));
   rpReady = true;
-  // on a slow venue connection the first replay (its broadcast stills are big) shouldn't hold up Event prep or a team page:
-  // load it right away only when the page opens on the home view or a shared moment, otherwise once the scouting data is in
+  // the first replay (big broadcast stills and its own 3D view) is only built when the front page is on screen: right away
+  // when the site opens there or on a shared moment, otherwise the first time you go to it (setView). A Watch button
+  // that loads its own replay in the same moment wins (curReplay is set before this timeout runs)
   const homeish = (h) => !h || h === "replay" || h.startsWith("watch=");
   let started = false;
-  const start = () => { if (started) return; started = true; if (curReplay) return; (w ? loadReplay(w.id, false, w.t) : loadReplay(first)).catch((e) => console.error(e)); };
-  if (homeish(location.hash.slice(1))) start();
-  else {
-    addEventListener("hashchange", () => { if (homeish(location.hash.slice(1))) start(); });
-    const later = () => (window.__tsReady ? (window.requestIdleCallback || setTimeout)(start, { timeout: 4000 }) : setTimeout(later, 500));
-    later();
-  }
+  const start = () => { if (started) return; started = true; setTimeout(() => { if (curReplay) return; (w ? loadReplay(w.id, false, w.t) : loadReplay(first)).catch((e) => console.error(e)); }, 0); };
+  window.__startReplay = start;
+  if (homeish(location.hash.slice(1)) || document.body.dataset.view === "home") start();
   const el = document.getElementById("rp-list");
   if (alt("rp")) { alt("rp")(el, list, loadReplay, first); return; }
   if (list.length > 1) {
