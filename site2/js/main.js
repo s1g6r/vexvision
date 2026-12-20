@@ -1675,7 +1675,10 @@ function showPlan(me, partner, op1, op2) {
     const d = out.querySelector(".like-new"); if (d) d.open = true; wireLike();
   }));
   wireLike();
-  out.querySelector(".gp-copy").addEventListener("click", async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(location.href); b.textContent = "Link copied"; } catch { b.textContent = "Copy the address bar"; } setTimeout(() => { b.textContent = "Copy a link to this plan"; }, 2200); });
+  out.querySelector(".gp-copy").addEventListener("click", async (e) => { const b = e.currentTarget;
+    // phones: the share sheet (text it to your partner); elsewhere, copy the link
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: `Game plan: ${me} & ${partner} vs ${op1} & ${op2}`, url: location.href }); return; } catch (err) { if (err?.name === "AbortError") return; } }
+    try { await navigator.clipboard.writeText(location.href); b.textContent = "Link copied"; } catch { b.textContent = "Copy the address bar"; } setTimeout(() => { b.textContent = "Copy a link to this plan"; }, 2200); });
 }
 function planWith(o) {
   if (o.op1) { const me = planIn("me").value.trim().toUpperCase() || (() => { try { return localStorage.getItem("vv-me") || ""; } catch { return ""; } })();
@@ -1912,6 +1915,7 @@ function watchOf(h) { if (!h.startsWith("watch=")) return null; const p = new UR
 document.querySelector(".rp-link")?.addEventListener("click", async (e) => {
   const b = e.currentTarget; if (!curReplay || !current) return;
   const url = `${location.origin}${location.pathname}#watch=${encodeURIComponent(curReplay)}&t=${Math.max(0, Math.round(current.t))}`;
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: "vexvision replay", url }); return; } catch (err) { if (err?.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(url); b.textContent = "Link copied"; } catch { history.replaceState(null, "", url); b.textContent = "Copy it from the address bar"; }
   setTimeout(() => (b.textContent = "Share this moment"), 2200);
 });
