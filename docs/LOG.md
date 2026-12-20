@@ -452,3 +452,4 @@
 - Laptop-height screens (≤950 px tall) get less space above section headings and smaller event and team titles.
 - Heights at 1366×768: Event prep 18,584 → 3,435 px; Game plan 4,431; report 6,183; home (hero + replay) 2,930.
 - Replay thumbnail sheets re-encoded at 1280 px (they show as 64 to 150 px thumbnails): 10.8 MB to 5.5 MB in the repo, about half the download on the home page.
+- Startup: all data files now download at once instead of one after another, and the per-match Goal visit lists the site never reads are dropped from reports.json (6.5 to 5.2 MB). App ready on a fresh load went from about 5.3 s to under 4 s.

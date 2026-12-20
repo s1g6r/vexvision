@@ -658,6 +658,10 @@ def main():
             summary.insert(at, txt)
         out[team] = {"n": len(ms), "summary": summary, "sections": sec, "matches": ms, "tags": tags(sec, len(ms))}
     ranks(out)
+    # per-match Goal visit lists are only used to build the sections above; the site never reads them (1.3 MB)
+    for r in out.values():
+        for m in (r.get("matches") or []) if isinstance(r, dict) else []:
+            m.pop("visits", None)
     json.dump(out, open(a.out, "w"), separators=(",", ":"))
     print(len(out), "teams with a report")
 
