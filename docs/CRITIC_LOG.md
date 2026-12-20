@@ -79,3 +79,5 @@ an empty clock pill.
 22. Coach, printing Event prep: 25 pages for 10 matches, and the pick list printed only its top 12. Now each match is
     one page (its six-line plan, autons picture, teams; the long Toggle plan stays on screen), the pick list starts on
     its own page and prints every team: 13 pages for 2360S at Great Lakes #1.
+23. Coach, printing a scouting report: readable; long sections no longer jump whole to the next page (8 → 7 pages for
+    8995H). Left as is otherwise; reports are mostly read on screen.
