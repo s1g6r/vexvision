@@ -219,3 +219,5 @@ first-screen clutter on phones. Next: a last pass on what a returning user sees 
     phone list too.
 65. A member of another team using the site: Game plan remembered their team, but Event prep always started on
     2360A. Event prep now starts on the remembered team too, and remembers what you type there.
+66. Driver picking a match on Game plan at an event: the match list mixes upcoming and played matches in one run.
+    It's now in two groups, "Coming up" first, then "Played".

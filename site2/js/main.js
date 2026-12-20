@@ -1548,7 +1548,7 @@ function planPicker(me) {
   const el = document.getElementById("plan-pick"); if (!el) return;
   const ms = me ? myMatchesAll(me).slice(0, 60) : [];
   el.innerHTML = ms.length ? `<label for="plan-match">Or pick one of ${esc(me)}'s matches</label><select id="plan-match"><option value="">Choose a match</option>${ms.map(({ ev, m, done }, i) => {
-    const v = matchView(m, me); return `<option value="${i}">${esc(shortEv(ev.short || ev.name))} · ${esc(m.m)} · with ${esc(v.partner.join(", "))} vs ${esc(v.op.join(" & "))}${done ? ` (${v.res} ${v.my}–${v.th})` : ""}</option>`; }).join("")}</select>` : "";
+    const v = matchView(m, me), grp = i === 0 || ms[i - 1].done !== done ? `${i ? "</optgroup>" : ""}<optgroup label="${done ? "Played" : "Coming up"}">` : ""; return `${grp}<option value="${i}">${esc(shortEv(ev.short || ev.name))} · ${esc(m.m)} · with ${esc(v.partner.join(", "))} vs ${esc(v.op.join(" & "))}${done ? ` (${v.res} ${v.my}–${v.th})` : ""}</option>`; }).join("")}${ms.length ? "</optgroup>" : ""}</select>` : "";
   el.querySelector("select")?.addEventListener("change", (e) => { const x = ms[+e.target.value]; if (!x) return; const v = matchView(x.m, me); location.hash = `plan-${[me, v.partner[0], ...v.op].join("-")}`; });
 }
 /* the six-line plan for one match, for Event prep: runs the same calls as the Game plan page */
