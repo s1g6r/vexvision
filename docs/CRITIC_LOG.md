@@ -335,3 +335,4 @@ tips. Print checks keep the one-page plan on one page.
 113. Phone opening a shared replay link: the clock and view switch landed under the two-row phone menu. The jump now allows for the menu's real height.
 114. Every Watch button (team pages, Event prep, losses, played-before) scrolled to the replay section's heading, leaving the field below the match picker on phones. They now bring the field itself into view, like shared links.
 115. Phone, Replay page: tapping a match in the picker loaded it into a field that was off screen below, so nothing seemed to happen. When the field isn't in view, picking a match now brings it up.
+116. Event day: "Results checked Dec 20, 2:51 AM" makes you do the maths on whether it's fresh. Within six hours it now says "12 min ago" / "2 h ago"; older checks keep the date.
