@@ -1489,6 +1489,7 @@ function planOdds(me, partner, op) {
 function planCard(n, kind) {
   const R = REP[n], S = R?.sections || {}, name = OFF.teams?.[n]?.name, line = fightLine(R);
   const tips = kind === "op" ? fightTips(S).slice(0, 3) : [];
+  if (kind === "op") { const lt = lossTip(n); if (lt) tips.push(lt); }
   return `<div class="gp-card ${kind}" style="--opc:var(--${kind === "op" ? "red" : "gold"})"><h4>${esc(n)}${name ? `<small>${esc(name)}</small>` : ""}</h4>
     ${line || `<p class="scout-note">${R ? "Not enough tracked matches to read how it plays the Toggles." : "Not on video yet."}</p>`}
     ${tips.length ? `<ul>${tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
@@ -1739,7 +1740,15 @@ function lossesBlock(id) {
   const sub = `${n} loss${n === 1 ? "" : "es"} on video`;
   const lead = parts.length ? `<p class="sp-lead">Of ${id}'s ${n} loss${n === 1 ? "" : "es"} on video, it ${parts.join(", ")}${tally.read < n ? ` (the camera read Toggles in ${tally.read})` : ""}.${wins.read >= 3 ? ` In its wins that happened ${wins.lost} of ${wins.read} times${n >= 3 && tally.read >= 3 && tally.lost / tally.read >= wins.lost / wins.read + 0.25 ? `, so losing a Toggle goes with its losses far more than its wins: make it defend them` : ""}.` : ""}${n < 3 ? " Only a few losses, so read these one by one." : ""}</p>` : `<p class="sp-lead">${n} loss${n === 1 ? "" : "es"} on video, and nothing the camera read at the buzzer (Toggles, Midfield) went against it, so they came down to scoring.</p>`;
   const html = `${lead}<ul class="loss-list">${rows.map((r) => `<li><b>${esc(r.x.match)}</b> <span class="mute">${esc(r.ev.replace(/ Signature$/, ""))}</span> · lost ${r.my}–${r.th}<br>${r.bits.length ? esc(r.bits.join("; ").replace(/^./, (c) => c.toUpperCase())) + "." : "Nothing read at the buzzer went against it."} ${watchBtn(r.x, r.steal != null ? Math.max(0, r.steal - 6) : null, r.steal != null ? "Watch the steal" : "Watch")}</li>`).join("")}</ul>`;
-  return { sub, html };
+  return { sub, html, n, tally, wins };
+}
+// one line for a match plan: how this opponent's losses ended, when there's a clear pattern
+function lossTip(n) {
+  const L = lossesBlock(n); if (!L || L.n < 3) return null;
+  const { tally: t, wins: w } = L;
+  if (t.read >= 3 && w.read >= 3 && t.lost / t.read >= w.lost / w.read + 0.25) return `One of its own Toggles ended in the other colour in ${t.lost} of its ${t.read} losses on video, but only ${w.lost} of its ${w.read} wins, so make it defend its Toggles.`;
+  if (t.mid * 2 >= L.n) return `It lost the Midfield count at the end in ${t.mid} of its ${L.n} losses on video: end with more robots there than it.`;
+  return null;
 }
 function storyOf(R) {
   const o = OFF.matches?.[R.id], drv = R.driver ?? 15, end = drv + 105, bits = [];

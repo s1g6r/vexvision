@@ -180,3 +180,7 @@ checking claims for small samples.
 53. Coach printing a team page for the drive team: the sections start closed, so the printout was the summary and
     seven closed headings. Printing now opens every section except the long match list (and puts them back after),
     and leaves out the on-screen buttons.
+54. Driver reading the Game plan before a match: the new "how its losses went" finding only lived on team pages.
+    Opponent cards in the plan now add one line when there's a clear pattern from 3+ losses, e.g. "One of its own
+    Toggles ended in the other colour in 3 of its 4 losses on video, but only 1 of its 15 wins, so make it defend
+    its Toggles."
