@@ -18,7 +18,9 @@ const TRY = Object.keys(UI_SET).length > 0 || new URLSearchParams(location.searc
 const UI = {};
 // Dec 19: laptops take the same layouts as phones (one match at a time, search-first replay picker, folded sections)
 const LAPTOP_PICK = { ...PHONE_PICK, pick: "a", read: "a" };   // wider screens keep the full pick-list table, and the frame reader open on its own page
-const setUI = () => UI_AREAS.forEach((k) => { const v = UI_SET[k] || (PHONE.matches ? PHONE_PICK : LAPTOP_PICK)[k]; if (v && v !== "a") UI[k] = v; else delete UI[k]; });
+// the pick-list table needs about 1,000 px; below 900 px (tablets, small laptop windows) it uses the phone's row list
+const NARROW = matchMedia("(max-width: 900px)");
+const setUI = () => UI_AREAS.forEach((k) => { const v = UI_SET[k] || (PHONE.matches || (k === "pick" && NARROW.matches) ? PHONE_PICK : LAPTOP_PICK)[k]; if (v && v !== "a") UI[k] = v; else delete UI[k]; });
 setUI();
 const ALT = {};
 const alt = (area) => ALT[area]?.[UI[area]];
@@ -1763,11 +1765,13 @@ Promise.all([P_TS, P_REP]).then(([d, r]) => { Object.assign(TS, d || {}); Object
 if (!window.__tsReady && $("#prep-out") && !$("#prep-out").innerHTML) $("#prep-out").innerHTML = `<p class="scout-note">Loading the scouting data…</p>`;
 if (window.__tsReady && !location.hash.startsWith("#event-") && cornfield) { let me = "2360A"; try { me = localStorage.getItem("vv-me") || me; } catch {} showEvent(cornfield[0], me); }
 /* turning a tablet or narrowing a window across the phone width swaps the event prep, pick list and team layouts in place */
-PHONE.addEventListener("change", () => {
+const relayout = () => {
   setUI(); const ev = $("#prep-ev").value, me = $("#prep-team").value.trim().toUpperCase(); fillEvents(); $("#prep-ev").value = ev;
   const h = location.hash.slice(1);
+  if (!window.__tsReady) return;
   if (/^(event|team|report)-/.test(h)) route(); else if (OFF.events[ev] && $("#prep-out").innerHTML) showEvent(ev, me || null);
-});
+};
+PHONE.addEventListener("change", relayout); NARROW.addEventListener("change", relayout);
 const rpRoot = document.getElementById("rp");
 /* the original YouTube video in place of the 3D view, from the same moment of the match */
 function showReal(on) {

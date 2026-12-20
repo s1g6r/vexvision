@@ -343,7 +343,7 @@ css.textContent = `
 .pk-how{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pk-card .pk-act{margin-left:auto}.pk-how .tags{display:contents}
 @media(max-width:640px){.pick-b table{display:none}.pick-b .pk-cards{display:grid}.pm-b-body{grid-template-columns:1fr}.pm-b .pm-plan,.pm-c .pm-plan{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:center}.pm-b .pm-plan canvas,.pm-c .pm-plan canvas{width:132px;height:132px}}
 .pk-c{display:grid;gap:6px}.pk-c-head,.pk-row{display:none}
-@media(max-width:640px){.pk-c > table{display:none}.pk-c-head{display:grid}.pk-row{display:block}}
+@media(max-width:900px){.pk-c > table{display:none}.pk-c-head{display:grid}.pk-row{display:block}}
 .pk-c-head,.pk-row summary{display:grid;grid-template-columns:32px minmax(0,1fr) 60px auto;gap:10px;align-items:center}
 .pk-c-head{font-size:12.5px;color:var(--mute);padding:0 14px}.pk-c-head span:nth-child(3){text-align:right}
 .pk-row{background:var(--panel);border:1px solid var(--line);border-radius:16px}

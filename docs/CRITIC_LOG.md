@@ -279,3 +279,7 @@ camera can tell" or give counts).
 85. Captain with a shortlist: the forecast line now starts with each shortlisted team's chance of still being there
     when you choose ("Your shortlist: 2360C (51% there), 2360A (likely gone)").
 86. The pick list's spreadsheet download now has a Shortlist column next to Picked.
+87. Tablet or small laptop window (641-900 px) at alliance selection: the full pick-list table needs about 1,000 px,
+    so the Shortlist / Mark picked buttons sat off the right edge in a sideways scroll nobody would find. Below
+    900 px the pick list now uses the phone's row list; 900-1180 px stacks the two buttons to fit. Rotating a tablet
+    swaps the layout in place.
