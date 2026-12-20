@@ -1744,7 +1744,7 @@ function likeCard(me, ov) {
     <details class="like-new"><summary>New robot? Use its numbers</summary>${form}</details></div>`;
 }
 /* ---------- Labs: the experimental tools, one page ---------- */
-const LABS = [["lab-like", "Robots like yours"], ["read", "Read a frame"]];   // more are added to this list as they're built
+const LABS = [["lab-like", "Robots like yours"], ["lab-bracket", "Title odds by partner"], ["lab-clock", "Auton clock"], ["read", "Read a frame"]];
 let labsTeam = null;
 function labsPage() {
   const idx = document.getElementById("lab-index");
@@ -1762,7 +1762,171 @@ function labsPage() {
     }));
   };
   draw();
+  labsBracket(); labsClock();
 }
+const myTeamNow = () => { try { return localStorage.getItem("vv-me") || "2360A"; } catch { return "2360A"; } };
+
+/* ---------- Labs: title odds by partner ----------
+   Alliance selection as in the pick-list forecast (captains in ranking order; other captains pick with the odds fitted to
+   308 real selections), except that you go for the partner being tested, or the best-rated team left if it's gone. Then
+   single elimination seeded by captain order, each round one match, won with the probability season ratings gave real
+   matches (STRAT.win_slope). Runs share their random numbers across partners, so the comparison is fair. */
+function bracketOrder(size) { let s = [1]; while (s.length < size) { const n = s.length * 2; s = s.flatMap((x) => [x, n + 1 - x]); } return s; }
+function simTitle(ev, me, goFor, R = 1500) {
+  // your division once divisions are set (teams that didn't play have none); before that, everyone entered
+  const myDiv = ev.teams.find((t) => t.n === me)?.div, anyDiv = ev.teams.some((t) => t.div != null);
+  const T = anyDiv ? ev.teams.filter((t) => t.div != null && (myDiv == null || t.div === myDiv)) : ev.teams;
+  const ranks = T.filter((t) => t.rank != null).length >= Math.max(8, T.length * 0.6);
+  const str = new Map(T.map((t) => [t.n, seasonRating(t.n) ?? t.pre ?? t.rating ?? null]));
+  const known = [...str.values()].filter((v) => v != null).sort((a, b) => a - b), med = known.length ? known[known.length >> 1] : 0;
+  for (const [n, v] of str) if (v == null) str.set(n, med);
+  const ranked = (ranks ? [...T].sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9)) : [...T].sort((a, b) => str.get(b.n) - str.get(a.n))).map((t) => t.n);
+  const N = ranked.length, mp = Math.max(...T.map((t) => t.pre ?? t.rating ?? 0)) || 1, ms = Math.max(...T.map((t) => t.skills ?? 0)) || 1;
+  const pos = new Map(ranked.map((n, i) => [n, i]));
+  const U = new Map(T.map((t) => [t.n, Math.exp(DRAFT_BETA[0] * (1 - pos.get(t.n) / N) + DRAFT_BETA[1] * (t.pre ?? t.rating ?? 0) / mp + DRAFT_BETA[2] * (t.skills ?? 0) / ms)]));
+  const nAll = Math.min(allianceCount(N), Math.floor(N / 2)), size = 1 << Math.ceil(Math.log2(nAll)), order = bracketOrder(size);
+  const slope = STRAT.win_slope || 0.04, sum = (a) => str.get(a[0]) + str.get(a[1]);
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let title = 0, final = 0, cap = 0, got = 0, pickedBy = 0, out = 0; const avail = new Map();
+  for (let r = 0; r < R; r++) {
+    const used = new Set(), al = [];
+    for (let k = 0; k < nAll; k++) {
+      const c = ranked.find((n) => !used.has(n)); if (!c) break; used.add(c);
+      const pool = ranked.filter((n) => !used.has(n)); if (!pool.length) break;
+      let p, x = rnd() * pool.reduce((a, n) => a + U.get(n), 0);   // drawn every turn, so all partners see the same numbers
+      if (c === me) pool.forEach((n) => avail.set(n, (avail.get(n) || 0) + 1));
+      if (c === me) { cap++; if (goFor && pool.includes(goFor)) { p = goFor; got++; } else p = pool.reduce((b, n) => (str.get(n) > str.get(b) ? n : b), pool[0]); }
+      else { p = pool[pool.length - 1]; for (const n of pool) { x -= U.get(n); if (x <= 0) { p = n; break; } } }
+      used.add(p); al.push([c, p]);
+    }
+    const mi = al.findIndex((a) => a.includes(me));
+    let round = order.map((sd) => (sd <= al.length ? sd - 1 : -1));
+    while (round.length > 1) {
+      const next = [];
+      for (let i = 0; i < round.length; i += 2) {
+        const a = round[i], b = round[i + 1], u = rnd();
+        if (mi >= 0 && round.length === 2 && (a === mi || b === mi)) final++;
+        next.push(a < 0 ? b : b < 0 ? a : u < 1 / (1 + Math.exp(-slope * (sum(al[a]) - sum(al[b])))) ? a : b);
+      }
+      round = next;
+    }
+    if (mi < 0) { out++; continue; }
+    if (al[mi][0] !== me) pickedBy++;
+    if (round[0] === mi) title++;
+  }
+  return { ranks, nAll, title: title / R, final: final / R, cap: cap / R, there: cap ? got / cap : null, pickedBy: pickedBy / R, out: out / R, str,
+    avail: (n) => (cap ? (avail.get(n) || 0) / cap : 0) };
+}
+const BR = { eid: null, me: null, cands: [] };
+function labsBracket() {
+  const out = document.getElementById("lab-br-out"), sel = document.getElementById("lab-br-ev"); if (!out || !sel) return;
+  const me = myTeamNow(), today = new Date().toISOString().slice(0, 10);
+  // events still to come (or under way); played ones only if there's nothing ahead
+  const all = evList.filter(([, e]) => e.teams.length >= 12 && e.teams.some((t) => t.n === me)), ahead = all.filter(([, e]) => e.status !== "done" && e.date >= new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10));
+  const evs = (ahead.length ? ahead : all)
+    .sort(([, a], [, b]) => ((b.date >= today) - (a.date >= today)) || (a.date >= today ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date)));
+  if (!evs.length) { sel.hidden = true; out.innerHTML = `<p class="scout-note">${esc(me)} isn't entered in any event we have yet. Set your team on the front page, or check back once it registers.</p>`; return; }
+  if (BR.me !== me || !evs.some(([k]) => k === BR.eid)) { BR.me = me; BR.eid = (cornfield && evs.some(([k]) => k === cornfield[0])) ? cornfield[0] : evs[0][0]; BR.cands = []; }
+  sel.innerHTML = evs.map(([k, e]) => `<option value="${k}"${k === BR.eid ? " selected" : ""}>${esc(e.short.replace(/ \(Fall 2026\)$/, ""))} · ${esc(evDay(e.date))}</option>`).join("");
+  const ev = OFF.events[BR.eid];
+  const base = simTitle(ev, me, null);
+  if (!BR.cands.length) {   // your shortlist first, then the best-rated teams there
+    const sl = (STARS[BR.eid] || []).filter((n) => n !== me && ev.teams.some((t) => t.n === n));
+    // the best-rated teams that are usually still there when you pick (a team ranked above you is usually a captain first)
+    const top = ev.teams.filter((t) => t.n !== me && !sl.includes(t.n) && base.str.has(t.n) && (!base.cap || base.avail(t.n) >= 0.25)).sort((a, b) => base.str.get(b.n) - base.str.get(a.n)).map((t) => t.n);
+    BR.cands = [...sl, ...top].slice(0, Math.max(6, sl.length));
+  }
+  const rows = BR.cands.map((n) => ({ n, ...simTitle(ev, me, n) })).sort((a, b) => ((b.there ?? 1) >= 0.02) - ((a.there ?? 1) >= 0.02) || b.title - a.title || b.final - a.final);
+  const top = Math.max(base.title, ...rows.map((r) => r.title)) || 1, P = (x) => (x < 0.005 ? "under 1%" : pct(x));
+  const bar = (x) => `<span class="bar-in" style="width:${Math.round(60 * x / top)}px"></span>`;
+  const sl = new Set(STARS[BR.eid] || []);
+  out.innerHTML = `<p class="sp-lead">${esc(me)} at ${esc(ev.short.replace(/ \(Fall 2026\)$/, ""))}: a captain in ${pct(base.cap)} of runs${base.pickedBy >= 0.02 ? `, picked first by a higher seed in ${pct(base.pickedBy)}` : ""}${base.out >= 0.02 ? `, out of eliminations in ${pct(base.out)}` : ""}. ${base.nAll} alliances.</p>
+    ${base.ranks ? "" : `<p class="scout-note">This event's rankings aren't out yet, so captains are guessed from ratings. Treat these numbers as rough until qualifications are under way.</p>`}
+    <table class="br-tab"><thead><tr><th>If you go for</th><th class="num">There when you pick</th><th class="num">Reach the final</th><th class="num">Win the event</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr><td><a href="#team-${esc(r.n)}">${esc(r.n)}</a>${sl.has(r.n) ? ` <span class="pk-hasnote">shortlist</span>` : ""}<button type="button" class="x" data-br-rm="${esc(r.n)}" aria-label="Remove ${esc(r.n)}">×</button></td><td class="num">${r.there == null ? "–" : r.there < 0.02 ? "usually a captain before you" : pct(r.there)}</td><td class="num">${P(r.final)}</td><td class="num">${P(r.title)}${bar(r.title)}</td></tr>`).join("")}
+    <tr class="base"><td>The best-rated team left</td><td class="num">–</td><td class="num">${P(base.final)}</td><td class="num">${P(base.title)}${bar(base.title)}</td></tr></tbody></table>
+    <p class="scout-note">Win chances come from season ratings, which is how well ratings predicted real Override matches. The simulation doesn't know matchups like Toggle fights or autons, so a gap of a point or two between partners is noise. Each run plays every round as one match. Your shortlist for this event goes in first.</p>`;
+}
+document.getElementById("lab-br-ev")?.addEventListener("change", (e) => { BR.eid = e.target.value; BR.cands = []; labsBracket(); });
+document.getElementById("lab-br-form")?.addEventListener("submit", (e) => {
+  e.preventDefault(); const inp = document.getElementById("lab-br-add"), v = inp.value.trim().toUpperCase(), ev = OFF.events[BR.eid];
+  if (!v || !ev) return;
+  if (!ev.teams.some((t) => t.n === v)) { inp.setCustomValidity(`${v} isn't entered at this event`); inp.reportValidity(); setTimeout(() => inp.setCustomValidity(""), 2500); return; }
+  if (!BR.cands.includes(v) && v !== myTeamNow()) BR.cands.push(v); inp.value = ""; labsBracket();
+});
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-br-rm]"); if (!b) return; BR.cands = BR.cands.filter((n) => n !== b.dataset.brRm); labsBracket(); });
+
+/* ---------- Labs: auton clock ----------
+   Routes are the tracked robot's centre every 0.5 s through the 15 s auton, turned to the alliance's own side, so two
+   partners' routes line up moment by moment. Positions come from video (about 0.2 m off), and robots are about 0.45 m
+   across: under 0.6 m apart at the same moment is a likely collision, under 1 m is close. */
+const CK = { me: null, pa: null, ri: 0, rj: 0, t: 0, play: null };
+function teamRoutes(n) {
+  const A = REP[n]?.sections?.auton; if (!A?.routes?.length) return [];
+  return A.routes.map((r) => { const m = REP[n].matches.find((x) => x.id === r.typical && x.route?.length); return m ? { label: r.label, count: r.count, seen: A.seen, text: r.text, path: m.route } : null; }).filter(Boolean);
+}
+function closest(a, b) {   // from 1 s in: two robots on one tile at 0 s is a start clash, reported on its own
+  let d0 = Infinity, t0 = 0; const k = Math.min(a.length, b.length);
+  for (let i = 2; i < k; i++) { const d = Math.hypot(a[i][0] - b[i][0], a[i][1] - b[i][1]); if (d < d0) { d0 = d; t0 = i * 0.5; } }
+  return { d: d0, t: t0, start: Math.hypot(a[0][0] - b[0][0], a[0][1] - b[0][1]) };
+}
+function labsClock() {
+  const out = document.getElementById("lab-ck-out"); if (!out) return;
+  // the partner to start with: your shortlist's first team, else your partner in your latest played match
+  const me = CK.me || myTeamNow(), pa = CK.pa || (STARS[cornfield?.[0]] || []).find((n) => n !== me) || (() => { const x = myMatchesAll(me).find((m) => m.done); return x ? matchView(x.m, me).partner[0] : ""; })();
+  CK.pa = pa || null;
+  const im = document.getElementById("lab-ck-me"), ip = document.getElementById("lab-ck-pa"); if (im && !im.value) im.value = me; if (ip && !ip.value && pa) ip.value = pa;
+  if (!pa) { out.innerHTML = `<p class="scout-note">Put in a partner to check your autons against.</p>`; return; }
+  if (!withMatches([me, pa], out, `clock ${me} ${pa}`, () => labsClock())) return;
+  const A = teamRoutes(me), B = teamRoutes(pa);
+  const miss = [[me, A], [pa, B]].filter(([, r]) => !r.length).map(([n]) => n);
+  if (miss.length) { out.innerHTML = `<p class="scout-note">We haven't tracked an auton for ${miss.map(esc).join(" or ")} yet.</p>`; return; }
+  CK.ri = Math.min(CK.ri, A.length - 1); CK.rj = Math.min(CK.rj, B.length - 1);
+  const grid = A.map((a) => B.map((b) => closest(a.path, b.path)));
+  const cell = (c, i, j) => `<td class="${c.d < 0.6 || c.start < 0.6 ? "bad" : c.d >= 1 ? "ok" : ""}"><button type="button" data-ck="${i},${j}" aria-label="Route ${A[i].label} with route ${B[j].label}">${c.start < 0.6 ? `<small class="ck-ss">same start</small>` : ""}<span class="ck-d">${(Math.round(c.d * 10) / 10).toFixed(1)}&nbsp;m</span><small>at&nbsp;${c.t.toFixed(1)}&nbsp;s</small></button></td>`;
+  const c = grid[CK.ri][CK.rj], startClash = c.start < 0.6 ? `<b>Same start tile:</b> both routes start in the same spot, so one of you has to start somewhere else. ` : "";
+  const verdict = startClash + (c.d < 0.6 ? `<b>Likely collision:</b> ${esc(me)}'s route ${A[CK.ri].label} and ${esc(pa)}'s route ${B[CK.rj].label} come within ${(Math.round(c.d * 10) / 10).toFixed(1)} m of each other ${c.t.toFixed(1)} seconds in.`
+    : c.d < 1 ? `<b>Close:</b> ${(Math.round(c.d * 10) / 10).toFixed(1)} m apart at ${c.t.toFixed(1)} s. Worth a look at the replay before you run these two together.` : `<b>${startClash ? "After that, clear" : "Clear"}:</b> these two routes never come closer than ${(Math.round(c.d * 10) / 10).toFixed(1)} m.`);
+  const clean = []; grid.forEach((row, i) => row.forEach((g, j) => { if (g.d >= 1 && g.start >= 0.6) clean.push(`${A[i].label} + ${B[j].label}`); }));
+  const chips = (R, k, who) => `<div class="ck-pick"><span>${esc(who)}</span>${R.map((r, i) => `<button type="button" class="chipbtn" data-ck-${k}="${i}" aria-pressed="${(k === "a" ? CK.ri : CK.rj) === i}">Route ${r.label} · ${r.count} of ${r.seen}</button>`).join("")}</div>`;
+  out.innerHTML = `<div class="ck"><div><canvas id="ck-field" width="680" height="680" aria-label="The two autons on one field"></canvas>
+      <div class="ck-ctl"><button type="button" class="btn ghost" id="ck-play">Play</button><input type="range" id="ck-t" min="0" max="15" step="0.1" value="${CK.t}" aria-label="Seconds into auton"><output id="ck-tv">${CK.t.toFixed(1)} s</output></div></div>
+    <div>${chips(A, "a", me)}${chips(B, "b", pa)}<p>${verdict}</p>
+      ${A.length * B.length > 1 ? `<div class="ck-gw"><table class="ck-grid"><thead><tr><th><small>${esc(me)} ↓<br>${esc(pa)} →</small></th>${B.map((b) => `<th>${b.label}</th>`).join("")}</tr></thead><tbody>${grid.map((row, i) => `<tr><th>${A[i].label}</th>${row.map((g, j) => cell(g, i, j)).join("")}</tr>`).join("")}</tbody></table></div>
+      <p class="role">${clean.length ? `Pairs that start apart and never get within a metre: ${clean.join(", ")}.` : "Every pair of routes either shares a start tile or gets within a metre at some point."} Each cell is the closest the two robots get after the first second, and when.</p>` : ""}
+      <p class="scout-note">Positions are tracked from video, so they can be about 0.2 m off; robots are about 0.45 m across. Under 0.6 m at the same moment is marked as a likely collision.</p></div></div>`;
+  drawClock();
+}
+function drawClock() {
+  const c = document.getElementById("ck-field"); if (!c) return;
+  const A = teamRoutes(CK.me || myTeamNow())[CK.ri], B = teamRoutes(CK.pa)[CK.rj]; if (!A || !B) return;
+  const g = c.getContext("2d"), W = c.width; g.fillStyle = "#1c1a17"; g.fillRect(0, 0, W, W);
+  const P = fieldLines(g, W), k = Math.round(CK.t / 0.5);
+  [[A.path, PLAN_COL.me], [B.path, PLAN_COL.partner]].forEach(([path, col]) => {
+    g.strokeStyle = col; g.globalAlpha = 0.35; g.lineWidth = 4; g.lineJoin = "round";
+    g.beginPath(); path.forEach(([x, y], j) => { const [u, v] = P(x, y); j ? g.lineTo(u, v) : g.moveTo(u, v); }); g.stroke();
+    g.globalAlpha = 1; g.lineWidth = 5; g.beginPath(); path.slice(0, k + 1).forEach(([x, y], j) => { const [u, v] = P(x, y); j ? g.lineTo(u, v) : g.moveTo(u, v); }); g.stroke();
+    const [x, y] = path[Math.min(k, path.length - 1)], [u, v] = P(x, y), r = 0.225 / 1.8288 / 2 * W;   // a robot is about 0.45 m across
+    g.fillStyle = col; g.globalAlpha = 0.85; g.fillRect(u - r, v - r, 2 * r, 2 * r); g.globalAlpha = 1;
+  });
+  const t = document.getElementById("ck-tv"); if (t) t.textContent = `${CK.t.toFixed(1)} s`;
+}
+document.getElementById("lab-ck-form")?.addEventListener("submit", (e) => {
+  e.preventDefault(); CK.me = document.getElementById("lab-ck-me").value.trim().toUpperCase() || null; CK.pa = document.getElementById("lab-ck-pa").value.trim().toUpperCase() || null;
+  CK.ri = CK.rj = 0; CK.t = 0; labsClock();
+});
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-ck-a]"), b = e.target.closest("[data-ck-b]"), g = e.target.closest("[data-ck]");
+  if (a) { CK.ri = +a.dataset.ckA; labsClock(); } else if (b) { CK.rj = +b.dataset.ckB; labsClock(); }
+  else if (g) { [CK.ri, CK.rj] = g.dataset.ck.split(",").map(Number); labsClock(); }
+  if (e.target.id === "ck-play") {
+    if (CK.play) { clearInterval(CK.play); CK.play = null; e.target.textContent = "Play"; return; }
+    if (CK.t >= 15) CK.t = 0; e.target.textContent = "Pause";
+    CK.play = setInterval(() => { CK.t = Math.min(15, CK.t + 0.1); const r = document.getElementById("ck-t"); if (r) r.value = CK.t; drawClock();
+      if (CK.t >= 15 || !document.getElementById("ck-field")) { clearInterval(CK.play); CK.play = null; const pb = document.getElementById("ck-play"); if (pb) pb.textContent = "Play"; } }, 100);
+  }
+});
+document.addEventListener("input", (e) => { if (e.target.id === "ck-t") { CK.t = +e.target.value; drawClock(); } });
 document.addEventListener("click", (e) => { const a = e.target.closest("[data-lab]"); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.lab)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" }); });
 document.getElementById("lab-like-team")?.addEventListener("submit", (e) => { e.preventDefault(); const v = document.getElementById("lab-like-in").value.trim().toUpperCase(); if (v) { labsTeam = v; labsPage(); } });
 /* ---------- Game plan: what to do against two given opponents, from every tracked match ---------- */

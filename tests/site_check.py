@@ -84,6 +84,13 @@ async def main():
                         await pg.wait_for_function("!!document.querySelector('#lab-like-out .like-cols') && !!document.querySelector('#read')", timeout=20000)
                     except Exception:
                         problems.append(f"{screen} labs: Robots like yours didn't draw")
+                    try:   # the two newer tools: title odds (a row per partner) and the auton clock (a field and a verdict)
+                        await pg.wait_for_function("document.querySelectorAll('#lab-br-out .br-tab tbody tr').length >= 2 && !!document.querySelector('#ck-field') && /collision|Close|Clear/.test(document.getElementById('lab-ck-out').innerText)", timeout=20000)
+                    except Exception:
+                        problems.append(f"{screen} labs: title odds or the auton clock didn't draw")
+                    bad = await pg.evaluate(r"(document.getElementById('labs').innerText.match(/undefined|NaN|Infinity/g) || []).join(', ')")
+                    if bad:
+                        problems.append(f"{screen} labs: the text has {bad}")
                     sw = await pg.evaluate("document.documentElement.scrollWidth")
                     if sw > st["w"] + 1:
                         problems.append(f"{screen} labs: the page is {sw} px wide")
