@@ -463,3 +463,4 @@
 - Teams page: before a search it lists teams you looked at and the 12 highest-rated teams at your next event.
 - Correction: 2360A isn't on Great Lakes #2's team list (it never was in the official data), so Event prep opens on Cornfield Clash Winter, its next registered event.
 - Site check now covers the plan card, the Teams list and the forecast.
+- Restore check 2 (Dec 20, 03:15 UTC): 10 more perc files from the Mac, 9 restored; raw readings back for 1,017 of 1,163 matches. The Mac queue's last job finished at 02:25 UTC and nothing is waiting. Backup on the Mac refreshed (macjob/restore/work.tgz.00/.01, checksum matched). The other 146 have no clips left to re-read; their published replays and reports stay as they are.
