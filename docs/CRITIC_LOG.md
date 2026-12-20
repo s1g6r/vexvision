@@ -73,3 +73,6 @@ an empty clock pill.
     within two days of its date.
 19. Skeptic, hero and Read a frame 3D views: Toggles were drawn as unset yellow though single frames aren't read for
     Toggles; now grey (unknown), same as the replay.
+21. Coach, printing a plan for the drive team: 7 pages, with dark-theme greys and golds printing faint on white. Now
+    "Print the one-page plan": the six-line plan, the autons picture, the speed check and compact team cards, in dark
+    ink, on one Letter page (checked on four matchups, including one with too little video for the scoring card).

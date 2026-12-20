@@ -1557,7 +1557,7 @@ function showPlan(me, partner, op1, op2) {
     <div class="gp-side">${speedCard(me, partner, op)}<h4 class="disp" style="font-size:26px;margin:6px 0 0">Who you're up against</h4>${op.map((n) => planCard(n, "op")).join("")}
       <h4 class="disp" style="font-size:26px;margin:6px 0 0">Your partner</h4>${planCard(partner, "partner")}<div class="like-slot">${likeCard(me)}</div></div></div>
     ${planRules()}
-    <div class="gp-acts"><button type="button" class="btn ghost" onclick="print()">Print this plan</button><button type="button" class="btn ghost gp-copy">Copy a link to this plan</button></div>`;
+    <div class="gp-acts"><button type="button" class="btn ghost" onclick="print()">Print the one-page plan</button><button type="button" class="btn ghost gp-copy">Copy a link to this plan</button></div>`;
   drawNew();
   const wireLike = () => out.querySelector(".like-form")?.closest(".like")?.querySelectorAll(".like-form").forEach((f) => f.addEventListener("submit", (e) => {
     e.preventDefault(); const fd = new FormData(f), cyc = parseFloat(fd.get("cyc")), top = parseFloat(fd.get("top"));
