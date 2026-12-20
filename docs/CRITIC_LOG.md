@@ -122,3 +122,6 @@ the Mac), team_stats.json still loads up front (2.8 MB raw).
 36. Phone user, Event prep before the schedule is out: reads well; auton drawings fill in as you scroll. No change.
 37. Rookie scrolling the home page: the menu stayed see-through until the big field had almost left the screen, so
     the field's caption ran through the logo. The menu now turns solid as soon as you scroll.
+38. Driver looking for their own matches on the Replay page: the cards gave match, teams and event but not how it
+    went, so finding "the one we lost" meant opening each. Every card now shows the official score; with a team
+    typed it reads from that team's side ("Won 58–20", "Lost 0–38").

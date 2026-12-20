@@ -224,6 +224,14 @@ document.addEventListener("toggle", (e) => {
 }, true);
 
 /* ---------- Replay picker B: find a match by team or event instead of a strip of 900 ---------- */
+// the official score on each replay card; with a team typed, from that team's side
+const rpResult = (x, q) => {
+  const o = OFF.matches?.[x.id]; if (!o || o.rs == null || (!o.rs && !o.bs)) return "";
+  const side = q && (x.red || []).includes(q) ? "red" : q && (x.blue || []).includes(q) ? "blue" : null;
+  if (!side) return `<span class="rp-res"><i class="r">${o.rs}</i>–<i class="b">${o.bs}</i></span>`;
+  const my = side === "red" ? o.rs : o.bs, th = side === "red" ? o.bs : o.rs;
+  return `<span class="rp-res ${my > th ? "w" : my < th ? "l" : ""}">${my > th ? "Won" : my < th ? "Lost" : "Tied"} ${my}–${th}</span>`;
+};
 reg("rp", "b", (el, list, load, first) => {
   const evs = new Map(); list.forEach((x) => { const e = V.evName(x.event || "").replace(/ Signature$/, "") || "Other"; evs.set(e, (evs.get(e) || 0) + 1); });
   const evOrder = [...evs.keys()].sort((a, b) => V.evDate(b).localeCompare(V.evDate(a)));
@@ -237,7 +245,7 @@ reg("rp", "b", (el, list, load, first) => {
     let hit = list.filter((x) => (!e || (V.evName(x.event || "").replace(/ Signature$/, "") || "Other") === e) && (!q || (x.red || []).concat(x.blue || []).some((t) => t.startsWith(q))));
     if (q || e) hit = hit.sort((a, b) => V.evDate(b.event).localeCompare(V.evDate(a.event)) || V.rank(a.match) - V.rank(b.match));
     $("#rpf-count").textContent = q || e ? `${hit.length} match${hit.length === 1 ? "" : "es"}${q ? ` with ${q}` : ""}${e ? ` at ${e}` : ""}` : "Best-read matches first. Type a team to find theirs.";
-    $("#rpf-res").innerHTML = hit.slice(0, shown).map((x) => `<button type="button" data-id="${x.id}" aria-pressed="false">${V.rpThumb(x)}<span><b>${esc(x.match || "Match")}</b><span>${esc((x.red || []).join(" & "))}${x.red ? " vs " : ""}${esc((x.blue || []).join(" & "))}</span><span>${esc(V.evName(x.event || "").replace(/ Signature$/, ""))}</span></span></button>`).join("") || `<p class="scout-note">No replay with that team yet.</p>`;
+    $("#rpf-res").innerHTML = hit.slice(0, shown).map((x) => `<button type="button" data-id="${x.id}" aria-pressed="false">${V.rpThumb(x)}<span><b>${esc(x.match || "Match")}</b><span>${esc((x.red || []).join(" & "))}${x.red ? " vs " : ""}${esc((x.blue || []).join(" & "))}</span><span>${esc(V.evName(x.event || "").replace(/ Signature$/, ""))}</span>${rpResult(x, q)}</span></button>`).join("") || `<p class="scout-note">No replay with that team yet.</p>`;
     $("#rpf-more").hidden = hit.length <= shown;
     V.watchSpr();
   };
@@ -347,6 +355,7 @@ css.textContent = `
 .tb-panel > .rep-sec:first-child{margin-top:12px}
 .tf-sum{margin:18px 0 8px}
 .th-acts{margin:14px 0 0}
+.rp-res{font-size:12.5px;color:var(--mute)}.rp-res .r{color:var(--red);font-style:normal}.rp-res .b{color:var(--blue);font-style:normal}.rp-res.w{color:#5fd08a}.rp-res.l{color:#e58a8a}
 .tf-all{display:flex;justify-content:flex-end;margin:4px 0 -2px}
 .fold{margin-top:12px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
 .fold > summary{list-style:none;cursor:pointer;padding:16px 18px;display:grid;gap:2px}
