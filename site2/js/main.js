@@ -1509,6 +1509,8 @@ function compareTeams(ids, me) {
     ["Auton with " + me, (n) => n === me ? "–" : pickFit(me, n)?.text],
     ["Most-run auton", (n) => { const r = S(n).auton?.routes?.[0]; return r ? `${r.text} (${r.count} of ${S(n).auton.seen})` : null; }],
     ["Pin points a match, on video", (n) => S(n).scored ? Math.round(S(n).scored.pts) : null],
+    ["Top speed, tracked", (n) => S(n).robot?.top_fps ? `${(S(n).robot.top_fps * FT).toFixed(1)} ft/s` : null],
+    ["Time between Goals", (n) => S(n).scoring?.cycle_s ? `${S(n).scoring.cycle_s.toFixed(1)} s` : null],
     ["Trips to the other side's Toggles", (n) => togTrips(n)?.toFixed(1)],
     ["Kept its own Toggles at the buzzer (of the times read)", own],
     ["Partnered with " + me, (n) => { const r = partnerRec(me).get(n); return r ? `${r[0]}–${r[1]}` : null; }],
