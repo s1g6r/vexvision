@@ -226,3 +226,6 @@ first-screen clutter on phones. Next: a last pass on what a returning user sees 
     events.
 68. Reading the calls aloud: "about 1 yellow halves there". Singular when the count rounds to 1, in the three places
     that count yellow halves.
+69. Coach wants to show the drive team the exact moment a Toggle got stolen: there was no way to link to a replay,
+    let alone a moment in it. New "Share this moment" button under the replay copies a link
+    (#watch=<match>&t=<seconds>) that opens that match at that second; the page jumps straight to the field.

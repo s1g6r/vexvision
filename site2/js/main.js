@@ -1672,6 +1672,7 @@ function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   setView(viewOf(h));
   document.body.dataset.print = h.startsWith("event-") ? "prep" : h.startsWith("team-") || h.startsWith("report-") ? "teams" : h.startsWith("plan-") ? "plan" : "";
+  if (h.startsWith("watch=")) { const w = watchOf(h); if (w) { setTimeout(() => { const st = rpRoot.querySelector(".rp-stage") || rpRoot; scrollTo({ top: st.getBoundingClientRect().top + scrollY - 90, behavior: "instant" }); }, 300); if (rpReady) loadReplay(w.id, false, w.t); return; } }
   if (h.startsWith("plan-")) { const [a, b, c, d] = h.slice(5).toUpperCase().split("-"); showPlan(a, b, c, d); land(document.getElementById("plan")); return; }
   if (h.startsWith("event-")) { const [, eid, ...rest] = h.split("-"); showEvent(eid, rest.join("-").toUpperCase() || null); land($("#prep")); return; }
   if (h.startsWith("report-") && h.length > 7) { const id = h.slice(7).toUpperCase(); q.value = id; showReport(id); land($("#result")); return; }
@@ -1816,7 +1817,18 @@ function fixLink(R) {
   return `https://github.com/s1g6r/vexvision/issues/new?title=${encodeURIComponent(`Wrong robot name: ${R.match}, ${R.event}`)}&body=${encodeURIComponent(body)}`;
 }
 let current = null;
+var curReplay = null, rpReady = false;
+function watchOf(h) { if (!h.startsWith("watch=")) return null; const p = new URLSearchParams(h), id = p.get("watch"), t = p.get("t");
+  return id && IDX.some((x) => x.id === id) ? { id, t: t != null && isFinite(+t) ? +t : null } : null; }
+// a link that opens this replay at this second: #watch=<id>&t=<replay seconds>
+document.querySelector(".rp-link")?.addEventListener("click", async (e) => {
+  const b = e.currentTarget; if (!curReplay || !current) return;
+  const url = `${location.origin}${location.pathname}#watch=${encodeURIComponent(curReplay)}&t=${Math.max(0, Math.round(current.t))}`;
+  try { await navigator.clipboard.writeText(url); b.textContent = "Link copied"; } catch { history.replaceState(null, "", url); b.textContent = "Copy it from the address bar"; }
+  setTimeout(() => (b.textContent = "Share this moment"), 2200);
+});
 async function loadReplay(id, autoplay, start = null) {
+  curReplay = id;
   if (current) { current.destroy(); const c = rpRoot.querySelector("canvas"), n = c.cloneNode(); c.replaceWith(n); }
   rpRoot.querySelector(".rp-play").replaceWith(rpRoot.querySelector(".rp-play").cloneNode(true));
   rpRoot.querySelectorAll(".rp-view button, .rp-speed button, .rp-heat").forEach((b) => b.replaceWith(b.cloneNode(true)));
@@ -1837,8 +1849,9 @@ Promise.resolve(IDX).then((idx) => {
   const named = good.filter((x) => (x.sure || 0) >= 2).sort((a, b) => (b.sure || 0) - (a.sure || 0) || ours(a) - ours(b) || rank(a) - rank(b));
   const rest = good.filter((x) => (x.sure || 0) < 2 && x.video !== "FSpOd3gBuqM");
   const list = [...named, { id: "q19", event: "Great Planes Signature", match: "Qual 19", video: "FSpOd3gBuqM" }, ...rest];
-  const first = list[0].id;
-  loadReplay(first).catch((e) => console.error(e));
+  const first = list[0].id, w = watchOf(location.hash.slice(1));
+  rpReady = true;
+  (w ? loadReplay(w.id, false, w.t) : loadReplay(first)).catch((e) => console.error(e));
   const el = document.getElementById("rp-list");
   if (alt("rp")) { alt("rp")(el, list, loadReplay, first); return; }
   if (list.length > 1) {
