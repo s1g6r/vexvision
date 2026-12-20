@@ -257,3 +257,5 @@ camera can tell" or give counts).
 78. Text sweep across 11 pages with every section open, looking for "1 matches", "undefined", "NaN", doubled spaces
     and empty brackets: one hit, "Usually a guard (1 of 1 matches)" for a team seen once, now "A guard in the one
     match seen".
+79. Same sweep over 40 random team reports: "kept its own Toggles 0 of 1 times" and "about 1 halves" on the
+    Watch-it-score buttons. Both read right now.
