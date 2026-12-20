@@ -322,3 +322,4 @@ tips. Print checks keep the one-page plan on one page.
 103. Accessibility scan (axe) on team, event, plan, replay and Teams pages after the night's additions: no new problems; only the known heading-order note, and a contrast flag that didn't repeat on re-runs (caught mid-animation).
 104. Screen-reader outline: page headings jumped from level 1 to 3. Headings under each page's title now step down one level at a time; axe shows no issues on Teams, Game plan, Event prep or a team page.
 105. Phone Event prep: the row of match tabs scrolls sideways but looked cut off; it now fades at the right edge like the menu. (Picking a tab already scrolls it into view.)
+106. Big screen (1920 px): pages hold up; the home page's "Replay intro" chip floated out at the window edge instead of lining up with the menu. Aligned to the page edge now.
