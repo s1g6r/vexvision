@@ -796,8 +796,11 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest(".star[data-n]"); if (!b) return;
   const w = document.getElementById("pick-wrap"), eid = w?.dataset.ev; if (!eid) return;
   const set = new Set(STARS[eid] || []); set.has(b.dataset.n) ? set.delete(b.dataset.n) : set.add(b.dataset.n); STARS[eid] = [...set]; saveStars();
-  w.innerHTML = pickList(OFF.events[eid], w.dataset.me || null, curSort());
+  w.innerHTML = pickList(OFF.events[eid], w.dataset.me || null, curSort()); refocus(".star", b.dataset.n);
 });
+// after the pick list redraws, put keyboard focus back on the same button for the same team (the visible copy)
+function refocus(sel, n) { const el = [...document.querySelectorAll(`#pick-wrap ${sel}[data-n="${CSS.escape(n || "")}"]`)].find((x) => x.offsetParent);
+  if (el) el.focus({ preventScroll: true }); else { const w = document.getElementById("pick-wrap"); if (w) { w.tabIndex = -1; w.focus({ preventScroll: true }); } } }  // a picked team can drop out of the top 12
 const evId = (ev) => Object.keys(OFF.events).find((k) => OFF.events[k] === ev);
 const curSort = () => document.querySelector(".pick-sort button[aria-pressed=true]")?.dataset.sort || "rating";
 const pickList = (ev, me, key) => (alt("pick") || pickTable)(ev, me, key);
@@ -868,7 +871,7 @@ document.addEventListener("click", (e) => {
   if (b.classList.contains("take-clear")) delete TAKEN[eid];
   else { const set = new Set(TAKEN[eid] || []); set.has(b.dataset.n) ? set.delete(b.dataset.n) : set.add(b.dataset.n); TAKEN[eid] = [...set]; }
   saveTaken();
-  w.innerHTML = pickList(OFF.events[eid], w.dataset.me || null, curSort());
+  w.innerHTML = pickList(OFF.events[eid], w.dataset.me || null, curSort()); if (b.dataset.n) refocus(".take", b.dataset.n);
   const c = document.querySelector(".take-clear"); if (c) c.hidden = !(TAKEN[eid] || []).length;
 });
 document.addEventListener("click", (e) => {
