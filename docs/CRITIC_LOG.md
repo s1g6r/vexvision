@@ -63,3 +63,6 @@ an empty clock pill.
     colours now on 245 replays (was 134), near wall 209 (was 112), Great Lakes on all four walls. Details in LOG.md.
 14. Phone user, front page: the example replay said no Toggle was readable. My rerun had wiped walls on 30 matches
     whose rebuilt perception files are thinner. Restored, and the pipeline now keeps walls a rerun can't read.
+15. Phone user, replay: an empty clock pill showed before the match loaded; now hidden until it has a time.
+16. Captain on a phone, pick list: nine sort buttons took four rows; now one scrolling row that fades at the edge
+    to show there's more. The forecast line no longer mentions a "column" phones don't have.
