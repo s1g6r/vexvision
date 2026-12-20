@@ -20,14 +20,13 @@
 <!-- the 3D library is preloaded only when the site opens on a page that shows 3D (front page, replay, Read a frame);
      elsewhere main.js fetches it a few seconds after the scouting data -->
 <script>(function(){var h=decodeURIComponent(location.hash.slice(1));if(/^(plan(-|$)|event-|prep$|team-|report-|compare-|teams$|result$)/.test(h))return;
-["js/field3d.js","js/vendor/three.module.js","js/vendor/three.core.js","js/replay.js"].forEach(function(u){var l=document.createElement("link");l.rel="modulepreload";l.href=u;document.head.appendChild(l)})})()</script>
-<!-- the data files start downloading with the page, not after the 3D library loads (main.js fetches the same URLs) -->
-<link rel="preload" href="data/official.json" as="fetch" crossorigin>
-<link rel="preload" href="data/reports_lite.json" as="fetch" crossorigin>
-<!-- team_stats.json is only read by team pages: preload it only when the site opens on one -->
-<script>if(/^#(team-.|report-.)/.test(location.hash)){var l=document.createElement("link");l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href="data/team_stats.json";document.head.appendChild(l)}</script>
-<link rel="preload" href="data/replays/index.json" as="fetch" crossorigin>
-<link rel="preload" href="data/frames.json" as="fetch" crossorigin>
+["js/field3d.js","js/vendor/three.module.js","js/vendor/three.core.js","js/replay.js"].forEach(function(u){var l=document.createElement("link");l.rel="modulepreload";l.href=u;l.fetchPriority="low";document.head.appendChild(l)})})()</script>
+<!-- the data files start with the page (main.js fetches the same URLs). On the front page the big hero photo is what
+     people see first, so the data goes at low priority there and the photo gets the line; team_stats.json is only read
+     by team pages, so it's preloaded only when the site opens on one -->
+<script>(function(){var h=decodeURIComponent(location.hash.slice(1)),front=!/^(plan(-|$)|event-|prep$|team-|report-|compare-|teams$|result$|read$)/.test(h),
+f=["data/frames.json","data/official.json","data/reports_lite.json","data/replays/index.json"];if(/^(team-.|report-.)/.test(h))f.push("data/team_stats.json");
+f.forEach(function(u,i){var l=document.createElement("link");l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href=u;if(front&&i)l.fetchPriority="low";document.head.appendChild(l)})})()</script>
 <style>
 /* VOICE  a broadcast truck's replay desk: calm,exact,a little theatrical
    IDEA   the stream turns into a model of the match you can walk around
