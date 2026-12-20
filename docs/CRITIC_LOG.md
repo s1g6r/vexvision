@@ -193,3 +193,6 @@ checking claims for small samples.
     read straight from the stream") and never said this is a scouting tool. Now "Override scouting, read straight
     from the stream", with a line saying what you get (how each team plays, a plan for your next match, who to
     pick). Page title and description match.
+57. Rookie driver reading the plan card: "their right Toggle (over their left quadrant)" reads like a contradiction.
+    Now "their right Toggle as you see it (it decides their own left quadrant)". The home page's scouting report tile
+    also mentions how its losses went.
