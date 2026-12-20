@@ -2,6 +2,10 @@
 without loading the whole replay: the last colour read on each Toggle (and when it last changed), and how many robots
 of each alliance were in the Midfield at the end.
 
+A replay's "toggles" series only lists colour changes (toggle_flips writes it that way), so the time of its last entry
+is when the Toggle last changed, not when the camera last saw it. Don't read it as "last seen": a Toggle that was
+taken with 1:02 left and never changed again shows its last entry at 1:02 left.
+
     python -m tools.buzzer site2/data/replays
 """
 import json, os, sys
@@ -24,8 +28,7 @@ def buzz(R):
         # seconds left on the match clock when it last changed colour (None if it never changed in driver control)
         took = ss[k][0] if k > 0 and ss[k][0] > drv else None
         left = None if took is None else max(0, round(end - took))
-        seen = max(0, round(end - ss[-1][0]))  # seconds left on the clock at the last reading of this wall
-        tog[wall] = [last, left, took, seen]  # took: replay time, for a Watch button
+        tog[wall] = [last, left, took]  # took: replay time, for a Watch button
     mid = {"red": 0, "blue": 0}
     for r in R.get("robots") or []:
         pts = [p for p in r.get("path") or [] if p[0] <= end]

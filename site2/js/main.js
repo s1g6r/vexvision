@@ -1908,11 +1908,9 @@ document.addEventListener("click", (e) => { const b = e.target.closest(".rp-real
 /* one line on what decided a replayed match: the score, Toggles that changed hands and held, and the Midfield count */
 /* across every replay: how often the losing / winning alliance ended with one of its own Toggles in the other colour */
 var BUZZ_LG = null;   // var, not let: pages can render before this line runs
-// a Toggle reading only counts as "at the buzzer" if the camera still saw that wall in the last 20 s (older summaries have no time: trust them)
-function atBuzz(t) { return t && (t[3] == null || t[3] <= 20); }
 function buzzLeague() { return BUZZ_LG ||= (() => { const W = { red: ["S", "W"], blue: ["N", "E"] }, c = { win: [0, 0], loss: [0, 0] };
   for (const x of IDX) { const o = OFF.matches?.[x.id]; if (!x.bz || !o || o.rs == null || (!o.rs && !o.bs) || o.rs === o.bs) continue;
-    for (const A of ["red", "blue"]) { const O = A === "red" ? "blue" : "red", ts = W[A].map((w) => x.bz.t[w]).filter(atBuzz); if (!ts.length) continue;
+    for (const A of ["red", "blue"]) { const O = A === "red" ? "blue" : "red", ts = W[A].map((w) => x.bz.t[w]).filter(Boolean); if (!ts.length) continue;
       const k = (o.rs > o.bs) === (A === "red") ? "win" : "loss"; c[k][1]++; if (ts.some((t) => t[0] === O)) c[k][0]++; } }
   return { win: c.win[1] ? c.win[0] / c.win[1] : null, loss: c.loss[1] ? c.loss[0] / c.loss[1] : null, n: c.win[1] + c.loss[1] }; })(); }
 /* after a match: what the camera saw at the buzzer for your alliance (Event prep, played matches) */
@@ -1924,11 +1922,10 @@ function matchRecap(ev, m, me) {
   const clock = (l) => `${Math.floor(l / 60)}:${String(l % 60).padStart(2, "0")} left`;
   const bits = []; let steal = null, any = false;
   for (const [w, name] of W[A]) { const t = x.bz.t[w]; if (!t) continue; any = true;
-    if (!atBuzz(t)) { bits.push(`your ${name} Toggle was ${t[0] || "unset"} the last time the camera could read it, with ${clock(t[3])}`); if (t[0] === O && t[2] != null && steal == null) steal = t[2]; continue; }
     if (t[0] === O) { bits.push(`your ${name} Toggle ended ${O}${t[1] != null ? `, taken with ${clock(t[1])}` : ""}`); if (t[2] != null && steal == null) steal = t[2]; }
     else if (t[0] === A) bits.push(`your ${name} Toggle held`); else bits.push(`your ${name} Toggle wasn't set`); }
   for (const [w, name] of W[O]) { const t = x.bz.t[w]; if (!t) continue; any = true;
-    if (t[0] === A && atBuzz(t)) { bits.push(`you held their ${name} Toggle`); if (t[2] != null && steal == null) steal = t[2]; } }
+    if (t[0] === A) { bits.push(`you held their ${name} Toggle`); if (t[2] != null && steal == null) steal = t[2]; } }
   if (x.bz.m) { const [r, b] = x.bz.m, mine = A === "red" ? r : b, th = A === "red" ? b : r; if (mine || th) bits.push(`Midfield at the end: you ${mine}, them ${th}`); }
   if (!any) bits.push("the camera couldn't read the Toggles at the end");
   return `<p class="pm-recap"><b>At the buzzer, as far as the camera can tell:</b> ${esc(bits.join("; "))}. ${watchBtn(x, steal != null ? Math.max(0, steal - 6) : null, steal != null ? "Watch the Toggle change" : "Watch the match")}</p>`;
@@ -1961,15 +1958,13 @@ function lossesBlock(id) {
     const o = OFF.matches?.[x.id]; if (!o || o.rs == null || (!o.rs && !o.bs)) continue;
     const O = A === "red" ? "blue" : "red", my = o[A === "red" ? "rs" : "bs"], th = o[A === "red" ? "bs" : "rs"];
     if (my > th) { // wins, to compare against: did it still end with one of its own Toggles in their colour?
-      const ts = WALL[A].map(([w]) => x.bz.t[w]).filter(atBuzz); if (ts.length) { wins.read++; if (ts.some((t) => t[0] === O)) wins.lost++; } }
+      const ts = WALL[A].map(([w]) => x.bz.t[w]).filter(Boolean); if (ts.length) { wins.read++; if (ts.some((t) => t[0] === O)) wins.lost++; } }
     if (my >= th) continue;
     const bits = []; let steal = null, any = false;
-    for (const [w, name] of WALL[A]) { const t = x.bz.t[w]; if (!t) continue;
-      if (!atBuzz(t)) { if (t[0] !== A) { bits.push(`its ${name} Toggle was ${t[0] || "unset"} the last time the camera could read it, with ${clock(t[3])}`); if (t[0] === O && t[2] != null && !steal) steal = t[2]; } continue; }
-      any = true;
+    for (const [w, name] of WALL[A]) { const t = x.bz.t[w]; if (!t) continue; any = true;
       if (t[0] === O) { bits.push(`its ${name} Toggle ended ${O}${t[1] != null ? `, taken with ${clock(t[1])}` : ""}`); if (t[2] != null && !steal) steal = t[2]; }
       else if (t[0] !== A) bits.push(`its ${name} Toggle wasn't set at the buzzer`); }
-    for (const [w, name] of WALL[O]) { const t = x.bz.t[w]; if (atBuzz(t)) { any = true; if (t[0] === A) bits.push(`it held their ${name} Toggle`); } }
+    for (const [w, name] of WALL[O]) { const t = x.bz.t[w]; if (t) { any = true; if (t[0] === A) bits.push(`it held their ${name} Toggle`); } }
     let midLost = false;
     if (x.bz.m) { const [r, b] = x.bz.m, mine = A === "red" ? r : b, theirs = A === "red" ? b : r;
       if (theirs > mine) { midLost = true; bits.push(`they had more robots in the Midfield (${theirs} to ${mine})`); } }
@@ -1977,7 +1972,7 @@ function lossesBlock(id) {
     if (bits.some((b) => b.includes("ended " + O))) tally.lost++;
     if (bits.some((b) => b.includes("wasn't set"))) tally.unset++;
     if (midLost) tally.mid++;
-    if (!any) bits.push("the camera couldn't read the Toggles in the last seconds");
+    if (!any) bits.push("the camera couldn't read the Toggles at the end");
     rows.push({ x, my, th, bits, steal, ev: evName(x.event || "") });
   }
   if (!rows.length) return null;
@@ -2007,10 +2002,7 @@ function storyOf(R) {
   const result = o && o.rs != null ? (o.rs === o.bs ? `It finished tied at ${o.rs} (official result).` : `${o.rs > o.bs ? "Red" : "Blue"} won ${Math.max(o.rs, o.bs)}–${Math.min(o.rs, o.bs)} (official result).`) : "";
   for (const [q, ser] of Object.entries(R.toggles || {})) {
     const ss = ser.filter(([t]) => t <= end); if (!ss.length || !WN[q]) continue;
-    const [own, wall] = WN[q], last = ss[ss.length - 1][1], seenAt = ss[ss.length - 1][0];
-    if (end - seenAt > 20) { // the camera lost this wall well before the end: say when, claim nothing about the buzzer
-      if (last !== own) bits.push(`${Cap(own)}'s ${wall} Toggle was ${last === "red" || last === "blue" ? last : "unset"} the last time the camera could read it, with ${clock(seenAt)}.`);
-      continue; }
+    const [own, wall] = WN[q], last = ss[ss.length - 1][1];
     if ((last === "red" || last === "blue") && last !== own) {
       let k = ss.length - 1; while (k > 0 && ss[k - 1][1] === last) k--;
       bits.push(`${Cap(own)}'s ${wall} Toggle ended ${last}${k > 0 && ss[k][0] > drv ? `, taken with ${clock(ss[k][0])}` : ""}, so every yellow half in that quadrant counted for ${last}.`);
@@ -2019,7 +2011,7 @@ function storyOf(R) {
   const cnt = { red: 0, blue: 0 };
   for (const r of R.robots || []) { const p = r.path.filter((x) => x[0] <= end).pop(); if (p && p[0] >= end - 10 && Math.abs(p[1]) + Math.abs(p[2]) <= 0.6096) cnt[r.alliance]++; }
   if (cnt.red || cnt.blue) bits.push(`Midfield at the buzzer: red ${cnt.red}, blue ${cnt.blue}, so the Center Goal's yellows went to ${cnt.red === cnt.blue ? "nobody" : cnt.red > cnt.blue ? "red" : "blue"}.`);
-  return bits.length ? `${result ? result + " " : ""}As far as the camera can tell: ${bits.join(" ")}` : "";
+  return bits.length ? `${result ? result + " " : ""}At the buzzer, as far as the camera can tell: ${bits.join(" ")}` : "";
 }
 rpRoot.addEventListener("replay-meta", (e) => { const R = e.detail;
   { const st = document.getElementById("rp-story"), txt = storyOf(R); if (st) { st.textContent = txt; st.hidden = !txt; } }
