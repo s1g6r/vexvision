@@ -108,3 +108,7 @@ the Mac), team_stats.json still loads up front (2.8 MB raw).
 32. Captain at alliance selection, phone: the desktop pick list says "Gone" for teams almost sure to be taken
     before you choose, but the phone list dropped that and showed nothing, so 2360A looked like a live option.
     Phone rows now say "Likely gone".
+33. Rookie on Read a frame, laptop: the Broadcast / Rebuilt in 3D switch was squashed to a 10 px sliver because a
+    progress-bar style (".bar") also matched the frame's control bar. Scoped the progress bar style to its own
+    element; the switch is whole again, with a site check guard. Also the top menu stayed see-through on every page
+    but the home page, so text scrolled under it; it's solid now.

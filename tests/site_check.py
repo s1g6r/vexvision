@@ -76,6 +76,12 @@ async def main():
                     vis = await pg.evaluate("[...document.querySelectorAll('.vh')].filter((e) => e.getBoundingClientRect().width > 2).length")
                     if vis:
                         problems.append(f"{screen} home: {vis} screen-reader-only labels are showing")
+                    # the Broadcast / Rebuilt in 3D switch on Read a frame is whole, not clipped
+                    await pg.evaluate("location.hash = 'read'")
+                    await pg.wait_for_timeout(800)
+                    segh = await pg.evaluate("(() => { const e = document.querySelector('.stagewrap .seg'); return e ? e.getBoundingClientRect().height : -1; })()")
+                    if 0 < segh < 30:
+                        problems.append(f"{screen} home: the Broadcast / 3D switch is cut off ({segh:.0f} px tall)")
                     # the Teams page before a search lists the teams at the next event
                     await pg.evaluate("location.hash = 'teams'")
                     try:
