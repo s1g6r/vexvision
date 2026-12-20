@@ -362,3 +362,4 @@ tips. Print checks keep the one-page plan on one page.
      repeat as well.
 133. Skeptic on "How its losses went": rows where the camera couldn't read any Toggle said "Nothing read at the buzzer went against it", which sounds like the Toggles were fine. Those rows now say the camera couldn't read the Toggles at the end.
 134. Team summary chip "kept its own Toggles 10 of 15 times at the buzzer" didn't say the 15 are only the times the camera could read; it now ends "times we could read".
+135. "Results checked …" was wrong when nothing new had come in: the site's data only changes (and gets its time) when a result, schedule or rating changes, though the check runs every 20 minutes around events. It now says "Results updated …", which is what the time means.

@@ -912,7 +912,7 @@ document.addEventListener("click", (e) => {
 function evHeader(ev, eid, me) {
   const onVideo = ev.teams.filter((t) => REP[t.n]).length;
   return `<h3 class="tname disp ev-title">${esc(ev.short.replace(/ \(Fall 2026\)$/, ""))}</h3>
-    <div class="ev-meta"><div class="tstats"><span>${esc(ev.date)}</span><span><b>${ev.teams.length}</b> teams</span><span><b>${onVideo}</b> scouted on video</span>${OFF.fetched ? `<span>Results checked <span data-ago="${esc(OFF.fetched)}">${esc(checkedAgo(OFF.fetched))}</span></span>` : ""}</div>
+    <div class="ev-meta"><div class="tstats"><span>${esc(ev.date)}</span><span><b>${ev.teams.length}</b> teams</span><span><b>${onVideo}</b> scouted on video</span>${OFF.fetched ? `<span>Results updated <span data-ago="${esc(OFF.fetched)}">${esc(checkedAgo(OFF.fetched))}</span></span>` : ""}</div>
     <div class="ev-acts"><button type="button" class="btn ghost" onclick="print()">Print this page</button>${ev.teams.some((t) => NOTES[t.n]) || (STARS[eid] || []).length ? `<button type="button" class="btn ghost copy-notes" data-ev="${esc(eid)}">${CAN_SHARE ? "Send my notes for this event" : "Copy my notes for this event"}</button>` : ""}</div></div>
     ${me && !ev.teams.some((t) => t.n === me) ? `<p class="scout-note">${esc(me)} isn't on this event's team list.</p>` : ""}`;
 }
