@@ -401,3 +401,4 @@ tips. Print checks keep the one-page plan on one page.
 164. Re-checked official results: no new results since Dec 19 (the change test agreed), so nothing to publish.
 165. Captain torn between two picks: new side-by-side compare page (#compare-A-B[-C-D], for your team). Once you've shortlisted two or more teams, the pick list shows "Compare your shortlist side by side": season rating, record, skills, matches on video, auton fit with you, most-run auton (with how often), Pins on video, Toggle trips, kept its own Toggles, partners-before and against records, how its losses went, and your note. Back returns to the pick list.
 166. Home "At an event" step 4 mentions comparing the shortlist.
+167. Compare page: the kept-Toggles row says it counts only the times the camera could read.
