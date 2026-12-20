@@ -1589,6 +1589,8 @@ function setView(v) {
   if (document.body.dataset.view === v) return;
   document.body.dataset.view = v;
   document.querySelectorAll(".nav a.l, .nav-sm a").forEach((a) => { const on = viewOf(a.getAttribute("href").slice(1)) === v && v !== "home" || (v === "home" && a.getAttribute("href") === "#replay"); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  { const row = document.querySelector(".nav-sm"), cur = row?.querySelector('a[aria-current="page"]');
+    if (row && cur) row.scrollLeft = Math.max(0, cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2); }
   window.scrollTo(0, 0);
 }
 function route() {

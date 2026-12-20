@@ -53,3 +53,7 @@ the plan in front of people where they are (front page, Event prep), and to even
 valuable first: Toggle reading covers few walls (data, heavy); the Teams search page is quiet for teams not at
 your next event; phone Event prep header takes a full screen before the first match; replay before it loads shows
 an empty clock pill.
+11. Phone user, Event prep and Game plan headers. About 700 px of intro, form, title and a print button came before
+    the first match. On phones, once an event or plan is showing, the intro paragraph and the print button hide and
+    the page title shrinks; the match tabs are now on the first screen (658 px down). The phone's row of page links
+    also scrolls so the current page is visible (Event prep was cut off at the right edge).
