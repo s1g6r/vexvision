@@ -68,8 +68,8 @@ p{margin:0}.mute{color:var(--mute)}
 .box{position:absolute;border:2px solid var(--gold);border-radius:6px;opacity:0;transform:scale(1.15);transition:opacity .25s,transform .35s cubic-bezier(.2,.7,.2,1)}
 .box.on{opacity:1;transform:none}
 .box b{position:absolute;left:-2px;top:-24px;background:var(--gold);color:#111;font:700 12px/1 Geist,sans-serif;padding:5px 7px;border-radius:5px 5px 5px 0;white-space:nowrap}
-.box.red{border-color:var(--red)}.box.red b{background:var(--red);color:#fff}
-.box.blue{border-color:var(--blue)}.box.blue b{background:var(--blue);color:#fff}
+.box.red{border-color:var(--red)}.box.red b{background:#cf2a35;color:#fff}
+.box.blue{border-color:var(--blue)}.box.blue b{background:#2c62d4;color:#fff}
 .box.pin{border:0;width:0!important;height:0!important}
 .box.pin b{left:0;top:0;transform:translate(-50%,calc(-100% - 10px));border-radius:6px;font-size:13px;padding:6px 8px}
 .box.pin::after{content:"";position:absolute;left:-1px;top:-10px;width:2px;height:10px;background:var(--gold)}
@@ -164,8 +164,8 @@ button.tk{background:none;border:0;padding:0;margin:0;color:inherit;cursor:point
 .pin{position:absolute;left:0;top:0;will-change:transform}
 .pin b{position:absolute;transform:translate(-50%,calc(-100% - 9px));background:var(--gold);color:#111;font:700 12.5px/1 Geist,sans-serif;padding:5px 7px;border-radius:6px;white-space:nowrap}
 .pin::after{content:"";position:absolute;left:-1px;top:-9px;width:2px;height:9px;background:var(--gold)}
-.pin.red b{background:var(--red);color:#fff}.pin.red::after{background:var(--red)}
-.pin.blue b{background:var(--blue);color:#fff}.pin.blue::after{background:var(--blue)}
+.pin.red b{background:#cf2a35;color:#fff}.pin.red::after{background:var(--red)}
+.pin.blue b{background:#2c62d4;color:#fff}.pin.blue::after{background:var(--blue)}
 .rp-wrap{position:relative}.rp-top{position:absolute;z-index:2;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .rp-clock b{font-weight:600;color:var(--ink);margin-right:4px}.rp-clock:empty{visibility:hidden}
 .rp-story{grid-column:1/-1;max-width:80ch;font-size:15px;line-height:1.55;color:#c9c2b5;margin:6px 0 0;padding-left:14px;border-left:2px solid var(--gold)}

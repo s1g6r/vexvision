@@ -146,10 +146,10 @@ reg("pick", "b", (ev, me, key) => {
 reg("pick", "c", (ev, me, key) => {
   const { rows, heads } = pickRows(ev, me, key);
   const full = V.pickTable(ev, me, key).replace(/ data-pick-n="[^"]*"/g, ""), more = (full.match(/<button type="button" class="btn ghost pick-all">[^<]*<\/button>/) || [""])[0];
-  return `<div class="pk-c">${full.replace(more, "")}<div class="pk-c-head" aria-hidden="true"><span>#</span><span>Team</span><span>Rating</span><span></span></div>${rows.map((x) => `<details class="pk-row ${x.cls}" data-pick-n="${esc(x.n)}">
-    <summary><span class="pk-r">${esc(x.r)}</span><span class="pk-t"><b>${esc(x.n)}</b><small>${esc(x.name)}${V.NOTES[x.n] ? ` · <span class="pk-hasnote">your note</span>` : ""}</small></span><span class="pk-rt">${esc(dash(x.rating))}${x.still && /%/.test(x.still) ? `<small class="pk-still">${esc(x.still)} there</small>` : x.still === "Gone" ? `<small class="pk-still gone">Likely gone</small>` : ""}</span><span class="pk-act">${x.take}</span></summary>
+  return `<div class="pk-c">${full.replace(more, "")}<div class="pk-c-head" aria-hidden="true"><span>#</span><span>Team</span><span>Rating</span><span></span></div>${rows.map((x) => `<div class="pk-item"><details class="pk-row ${x.cls}" data-pick-n="${esc(x.n)}">
+    <summary><span class="pk-r">${esc(x.r)}</span><span class="pk-t"><b>${esc(x.n)}</b><small>${esc(x.name)}${V.NOTES[x.n] ? ` · <span class="pk-hasnote">your note</span>` : ""}</small></span><span class="pk-rt">${esc(dash(x.rating))}${x.still && /%/.test(x.still) ? `<small class="pk-still">${esc(x.still)} there</small>` : x.still === "Gone" ? `<small class="pk-still gone">Likely gone</small>` : ""}</span><span class="pk-act-space" aria-hidden="true"></span></summary>
     <div class="pk-more"><dl><div><dt>Record</dt><dd>${esc(dash(x.record))}</dd></div><div><dt>Points a match</dt><dd>${esc(dash(x.avg))}</dd></div><div><dt>Skills</dt><dd>${esc(dash(x.skills))}</dd></div>${x.still && x.still !== "–" ? `<div><dt>Still there when you choose</dt><dd>${esc(x.still)}</dd></div>` : ""}${x.mix ? `<div><dt>Your mix</dt><dd>${x.mix}</dd></div>` : ""}</dl>
-    <div class="pk-how">${x.how || ""}${x.fit && !/>–</.test(x.fit) ? x.fit : ""}</div>${V.NOTES[x.n] ? `<p class="pk-note"><b>Your note:</b> ${esc(V.NOTES[x.n])}</p>` : ""}<div class="pk-foot">${x.star}<a class="more" href="#team-${esc(x.n)}">Team page</a></div></div></details>`).join("")}${more}</div>`;
+    <div class="pk-how">${x.how || ""}${x.fit && !/>–</.test(x.fit) ? x.fit : ""}</div>${V.NOTES[x.n] ? `<p class="pk-note"><b>Your note:</b> ${esc(V.NOTES[x.n])}</p>` : ""}<div class="pk-foot">${x.star}<a class="more" href="#team-${esc(x.n)}">Team page</a></div></div></details>${x.take ? `<span class="pk-act pk-act-abs">${x.take}</span>` : ""}</div>`).join("")}${more}</div>`;
 });
 /* in option C the Mark picked button sits in the row's summary: don't let it fold the row open */
 document.addEventListener("click", (e) => { if (e.target.closest(".pk-row summary .take, .pk-row summary .star")) e.preventDefault(); }, true);
@@ -369,6 +369,7 @@ css.textContent = `
 .pk-row.me{border-color:rgba(242,194,48,.5)}.pk-row.taken{opacity:.45}
 .pk-more{padding:0 14px 14px 56px;display:grid;gap:10px}
 .pk-hasnote{color:var(--gold)}
+.pk-item{position:relative}.pk-act-space{width:96px;display:block}.pk-act-abs{position:absolute;top:13px;right:14px}
 .pk-foot{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .pk-row.starred > summary{box-shadow:inset 3px 0 0 var(--gold)}
 .pk-note{margin:0;font-size:14px;color:var(--ink)}.pk-note b{color:var(--gold);font-weight:600}
