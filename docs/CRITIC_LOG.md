@@ -451,3 +451,5 @@ tips. Print checks keep the one-page plan on one page.
 212. Following from 211: after one visit the site works offline (checked earlier this run), which matters most at a venue. The home "At an event" step 1 now says to open Event prep on good wifi the night before, so the site still opens when the venue connection is bad.
 213. Checked that "321R" on the Teams list really reads 321R at 3x zoom (it does; at phone size the 1 and R sit close). Offline still works after one visit with the new preloads: Event prep opened with the network cut.
 214. Text sweep over 14 random played event/team pairs on Event prep after today's changes (self pattern on Your Toggles, timing rule, readable dates): no undefined, NaN, null or stray punctuation, and no script errors.
+215. Game plan with a typo'd team (99999Q), lower-case numbers and a missing team: clear messages ("We don't have 99999Q in this season's results yet. Check the number." / "Put in all four teams…"), and lower case just works.
+216. WebKit (Safari engine), phone width, through Read a frame, Event prep, Teams, a Game plan and a compare page: no script errors, and the new frame cards render the same as Chrome.
