@@ -1677,6 +1677,9 @@ function showPlan(me, partner, op1, op2) {
 }
 function planWith(o) {
   if (o.op1) { const me = planIn("me").value.trim().toUpperCase() || (() => { try { return localStorage.getItem("vv-me") || ""; } catch { return ""; } })();
+    // a scheduled match coming up against this team: open that match's plan straight away
+    const up = me ? myMatchesAll(me).find((x) => !x.done && matchView(x.m, me).op.includes(o.op1)) : null;
+    if (up) { const v = matchView(up.m, me); location.hash = `plan-${[me, v.partner[0], ...v.op].join("-")}`; return; }
     planIn("me").value = me; planIn("op1").value = o.op1; planIn("op2").value = ""; planIn("partner").value = ""; planPicker(me);
     document.getElementById("plan-out").innerHTML = `<p class="scout-note">Add your partner and the other opponent, or pick one of your matches.</p>`; }
   if (location.hash !== "#plan") history.pushState(null, "", "#plan");   // so Back returns to the page you came from

@@ -323,3 +323,4 @@ tips. Print checks keep the one-page plan on one page.
 104. Screen-reader outline: page headings jumped from level 1 to 3. Headings under each page's title now step down one level at a time; axe shows no issues on Teams, Game plan, Event prep or a team page.
 105. Phone Event prep: the row of match tabs scrolls sideways but looked cut off; it now fades at the right edge like the menu. (Picking a tab already scrolls it into view.)
 106. Big screen (1920 px): pages hold up; the home page's "Replay intro" chip floated out at the window edge instead of lining up with the menu. Aligned to the page edge now.
+107. "Plan a match against X" now jumps straight to the full plan when your team has a scheduled match against X coming up (partner and the other opponent filled in); otherwise it fills what it can as before.
