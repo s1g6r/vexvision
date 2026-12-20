@@ -1548,11 +1548,11 @@ function speedCard(me, partner, op) {
   let note = "";
   if (meR.top != null && fastOp) {
     const d = (meR.top - fastOp.top) * FT;
-    note = d >= 0.6 ? `You're quicker than both of them in a sprint. If you leave for their Toggle when they're at the far end, you get there first.`
-      : d <= -0.6 ? `${esc(fastOp.n)} is about ${f(-d)} ft/s faster than you flat out. Don't race it to a Toggle; go when it's busy at a Goal on the far side.`
+    note = d >= 0.6 ? `${esc(me)} is quicker than both of them in a sprint. If it leaves for their Toggle when they're at the far end, it gets there first.`
+      : d <= -0.6 ? `${esc(fastOp.n)} is about ${f(-d)} ft/s faster than ${esc(me)} flat out. Don't race it to a Toggle; go when it's busy at a Goal on the far side.`
       : `Flat-out speeds are close, so position decides races: whoever is nearer at 0:30 gets there first.`;
     const c = meR.cyc, oc = rows.slice(2).map((r) => r.cyc).filter((x) => x != null);
-    if (c != null && oc.length) { const best = Math.min(...oc); note += c <= best - 1 ? ` You also get between Goals faster than both (${f(c)} s against ${f(best)} s), so a scoring race favours you: keep scoring unless the yellow count says go.` : c >= best + 1.5 ? ` They score faster than you (${f(best)} s between Goals against your ${f(c)} s), so a straight scoring race favours them. Their Toggles are where you can make it up.` : ""; }
+    if (c != null && oc.length) { const best = Math.min(...oc); note += c <= best - 1 ? ` ${esc(me)} also gets between Goals faster than both (${f(c)} s against ${f(best)} s), so a scoring race favours it: keep scoring unless the yellow count says go.` : c >= best + 1.5 ? ` They score faster than ${esc(me)} (${f(best)} s between Goals against its ${f(c)} s), so a straight scoring race favours them. Their Toggles are where your alliance can make it up.` : ""; }
   }
   return `<div class="gp-card speed"><h4>Speed check<small>from tracked video</small></h4>
     <table class="spd"><thead><tr><th><span class="vh">Team</span></th><th>Top speed</th><th>Cruising</th><th>Between Goals</th><th>Pin points a match</th></tr></thead><tbody>

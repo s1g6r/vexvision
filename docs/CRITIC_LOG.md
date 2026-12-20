@@ -405,3 +405,4 @@ tips. Print checks keep the one-page plan on one page.
 168. Live site check after the compare page: passes, live script current.
 169. Partner team opening a plan link you sent: the Auton line said "You and 2360C both go…" which reads wrong for 2360C. It now names both teams ("2360A and 2360C both go to your alliance's bottom Alliance Goal").
 170. Goal check after 170 rounds: on target. 161-170: accessibility (pick-row button outside its header, readable team-label colours, headings on phone pages), a no-change official re-check, the shortlist compare page, and plan wording that reads right for the partner team too.
+171. Same partner-reading fix for the Speed check notes: they compared the opponents with "you" meaning only the first team; they now name it ("2360H is about 0.6 ft/s faster than 2360A flat out").
