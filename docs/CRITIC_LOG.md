@@ -143,3 +143,5 @@ schedule on laptop, keyboard use.
 43. Skeptic on team habits: "Rarely takes a lost Toggle back (1 of 3)" and "Loses its own Toggles at the buzzer (2 of
     5)" stated habits from three to five sightings. Under six, the lines now say what happened and that it's only a
     few times, and the one-line plan stops leaning on the habit ("go right away" / "go late") until there are six.
+44. Skeptic on "Teams to know": 2360X got "Hardly ever crosses to your side" and "Goes for yellows" from one match on
+    video. Habit lines from one or two matches now say so: "(from its one match on video)".

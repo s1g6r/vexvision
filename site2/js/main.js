@@ -498,6 +498,9 @@ function watchouts(R) {
   else if (F && F.late >= 0.5) out.push("Goes for a Toggle late in the match");
   if (S.endgame?.midfield >= 0.5) out.push("Ends in the Midfield");
   else if (S.scoring?.carry?.yellow >= 0.4) out.push("Goes for yellows");
+  // a habit from one or two matches is a sighting, not a habit: say how little it rests on
+  const n = R.n ?? R.matches?.length ?? 0;
+  if (n < 3) return out.slice(0, 3).map((x, i) => (i === 0 && x.startsWith("Auton") ? x : `${x} (from ${n === 1 ? "its one match" : "just 2 matches"} on video)`));
   return out.slice(0, 3);
 }
 /* how two autonomous routes meet: partners share a start or a Goal, opponents race to the same neutral Goal */
