@@ -339,3 +339,6 @@ tips. Print checks keep the one-page plan on one page.
 117. Home page ticker: the scrolling match names looked clickable but weren't. Matches we rebuilt (15 of 18) now open their replay when clicked (the ticker already pauses under the pointer). "Results checked … min ago" also keeps itself current.
 118. Live site check after the ticker change: passes, and the live script has the latest code.
 119. Screen readers and keyboard: the ticker repeats its list to loop seamlessly, so every match was announced and tabbed through twice. The repeat is now hidden from both.
+120. Goal check after 120 rounds: on target. 111-120 were finishing work: honest download size for the frame reader,
+     WebKit (iPhone engine) check, replay links and Watch buttons landing on the field itself on phones, relative
+     "checked" times for event day, a clickable ticker. Live site re-checked.
