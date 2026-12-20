@@ -268,3 +268,7 @@ camera can tell" or give counts).
     just 2 tracked matches.)", matching the watch-for lines.
 82. Follow-up on round 74: the event-day refresh could redraw a page before the scouting data had loaded (if the
     tab came back into view in the first seconds). It now waits for the data too.
+83. Print check after the new lines: the one-page Game plan still prints on one page. Event prep for 2360S at Great
+    Lakes #1 had grown to 20 pages (each match spilling its team cards onto a second page). Printing now leaves out
+    the cards' links, source line and tags and uses smaller text and field pictures: 16 pages, each match on its
+    own page except the first, which shares a page with the event header.
