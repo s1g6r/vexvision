@@ -497,3 +497,7 @@
   set in autonomous then held 69% vs 40% left yellow; local teams take Toggles back 67% early and 8% in the last
   20 s; late trips held 16% locally (9 of 58) vs 10% at Signatures (10 of 104). One claim changed: local teams
   are no longer slower to take Toggles back at every stage, only at the end (8% vs 13%).
+- Caught on the phone check: the rerun wiped Toggle walls on 30 matches (SF 2-1 on the front page among them). Their
+  perception files were rebuilt after the workspace reset and hold less than the originals. Put back the published
+  colours and flips for those walls, and `toggle_flips.py` now keeps any wall the replay already had and a rerun
+  can't read. League numbers after the fix: 830 changes of hands, back 65% / 46% / 11%; strategy doc (rev 102) matches.

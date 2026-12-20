@@ -61,3 +61,5 @@ an empty clock pill.
     Robots whose alliance colour wasn't read said "Robot 1" twice; the label now says the colour wasn't read.
 13. Skeptic, root cause of round 1. Built a new Toggle reader (bar finder) and re-read 188 matches; far-wall Toggle
     colours now on 245 replays (was 134), near wall 209 (was 112), Great Lakes on all four walls. Details in LOG.md.
+14. Phone user, front page: the example replay said no Toggle was readable. My rerun had wiped walls on 30 matches
+    whose rebuilt perception files are thinner. Restored, and the pipeline now keeps walls a rerun can't read.

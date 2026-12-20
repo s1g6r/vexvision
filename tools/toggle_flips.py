@@ -257,6 +257,7 @@ def main(raw, rdir, out_path):
         mine = v3_walls(V)
         bad = {q for (ev, q) in BAD if ev == R.get("event") and q not in mine}
         fl = flips(P, R["robots"], {(x["q"], x["t"]) for x in SPLIT.get(mid, [])}, driver=R.get("driver") or 15.0, bad=bad, obs=O)
+        before_t, before_f = R.get("toggles") or {}, [e for e in R["events"] if e.get("type") in ("flip", "half")]
         # the old colour-change events were unreliable and unused; flips replace them
         R["events"] = [e for e in R["events"] if e.get("type") not in ("toggle", "flip", "half")] + fl
         R["events"].sort(key=lambda e: e["t"])
@@ -264,6 +265,13 @@ def main(raw, rdir, out_path):
         if mine:   # the bar finder needs a long thin bar right at the Toggle, so only a robot on top of it hides it
             U.update({q: v for q, v in unblocked(P, {q: O[q] for q in mine}, R["robots"], clear=350.0).items()})
         R["toggles"] = series(P, U, R.get("driver") or 15.0, bad, fl, R["robots"])
+        # Some perception files were rebuilt after a workspace reset and hold less than the originals the replays were
+        # made from. A wall the replay already had and this run can't read keeps its colours and flips.
+        for q in [q for q, v in before_t.items() if v and q not in R["toggles"]]:
+            R["toggles"][q] = before_t[q]
+            keep = [e for e in before_f if e.get("q") == q and not any(x.get("q") == q for x in fl)]
+            R["events"] += keep; fl = fl + keep
+        R["events"].sort(key=lambda e: e["t"])
         json.dump(R, open(f, "w"), separators=(",", ":"))
         allf[mid] = fl; n += sum(e["type"] == "flip" for e in fl)
     json.dump(allf, open(out_path, "w"), indent=0)

@@ -1,20 +1,20 @@
 {
  "guard": {
   "open_quiet": {
-   "n": 140,
-   "lost": 0.071
+   "n": 147,
+   "lost": 0.068
   },
   "guarded_quiet": {
-   "n": 81,
-   "lost": 0.198
+   "n": 86,
+   "lost": 0.186
   },
   "guarded_threat": {
-   "n": 143,
-   "lost": 0.154
+   "n": 148,
+   "lost": 0.149
   },
   "open_threat": {
-   "n": 128,
-   "lost": 0.297
+   "n": 132,
+   "lost": 0.295
   }
  },
  "midfield": {
@@ -46,20 +46,20 @@
  "retakes": [
   {
    "label": "More than 0:45 left",
-   "n": 364,
-   "back": 0.659,
-   "secs": 26.5
+   "n": 380,
+   "back": 0.645,
+   "secs": 26.0
   },
   {
    "label": "0:45 to 0:20 left",
-   "n": 260,
-   "back": 0.454,
+   "n": 271,
+   "back": 0.458,
    "secs": 14.0
   },
   {
    "label": "Last 20 seconds",
-   "n": 176,
-   "back": 0.108,
+   "n": 179,
+   "back": 0.106,
    "secs": 10.0
   }
  ],
@@ -903,34 +903,34 @@
   {
    "from": 0,
    "to": 2,
-   "n": 43,
-   "lost": 0.116,
-   "kept": 0.767,
-   "neutral": 0.116
+   "n": 44,
+   "lost": 0.114,
+   "kept": 0.773,
+   "neutral": 0.114
   },
   {
    "from": 2,
    "to": 3,
-   "n": 138,
+   "n": 142,
    "lost": 0.268,
-   "kept": 0.645,
-   "neutral": 0.087
+   "kept": 0.641,
+   "neutral": 0.092
   },
   {
    "from": 3,
    "to": 4,
-   "n": 138,
-   "lost": 0.355,
-   "kept": 0.558,
-   "neutral": 0.087
+   "n": 144,
+   "lost": 0.368,
+   "kept": 0.549,
+   "neutral": 0.083
   },
   {
    "from": 4,
    "to": 99,
-   "n": 88,
-   "lost": 0.466,
-   "kept": 0.432,
-   "neutral": 0.102
+   "n": 89,
+   "lost": 0.461,
+   "kept": 0.427,
+   "neutral": 0.112
   }
  ],
  "events": [
@@ -961,8 +961,8 @@
    "park": 0.303,
    "guard": 0.21,
    "lockers": 0.273,
-   "stolen": null,
-   "toggles_read": 19
+   "stolen": 0.6,
+   "toggles_read": 20
   },
   {
    "event": "One World Signature",
@@ -991,8 +991,8 @@
    "park": 0.249,
    "guard": 0.215,
    "lockers": 0.215,
-   "stolen": 0.413,
-   "toggles_read": 126
+   "stolen": 0.391,
+   "toggles_read": 151
   },
   {
    "event": "Smoky Mountain Forge Signature",
@@ -1011,8 +1011,8 @@
    "park": 0.173,
    "guard": 0.201,
    "lockers": 0.199,
-   "stolen": 0.221,
-   "toggles_read": 95
+   "stolen": 0.224,
+   "toggles_read": 107
   },
   {
    "event": "Great Lakes #1",
@@ -1021,73 +1021,73 @@
    "park": 0.234,
    "guard": 0.211,
    "lockers": 0.172,
-   "stolen": 0.379,
-   "toggles_read": 290
+   "stolen": 0.377,
+   "toggles_read": 292
   }
  ],
  "trip_success": {
-  "trips": 604,
-  "took": 177,
-  "held": 88,
+  "trips": 636,
+  "took": 192,
+  "held": 93,
   "by_time": [
    {
     "label": "Before 1:00",
-    "trips": 229,
-    "took": 88,
-    "held": 31
+    "trips": 245,
+    "took": 94,
+    "held": 30
    },
    {
     "label": "1:00 to 1:35",
-    "trips": 213,
-    "took": 65,
-    "held": 38
+    "trips": 219,
+    "took": 71,
+    "held": 41
    },
    {
     "label": "Last 25 seconds",
-    "trips": 162,
-    "took": 24,
-    "held": 19
+    "trips": 172,
+    "took": 27,
+    "held": 22
    }
   ],
   "by_level": {
    "local": [
     {
      "label": "Before 1:00",
-     "trips": 74,
-     "took": 29,
-     "held": 15
+     "trips": 81,
+     "took": 32,
+     "held": 14
     },
     {
      "label": "1:00 to 1:35",
-     "trips": 79,
-     "took": 24,
-     "held": 13
+     "trips": 81,
+     "took": 27,
+     "held": 14
     },
     {
      "label": "Last 25 seconds",
-     "trips": 58,
-     "took": 11,
-     "held": 9
+     "trips": 67,
+     "took": 13,
+     "held": 11
     }
    ],
    "signature": [
     {
      "label": "Before 1:00",
-     "trips": 155,
-     "took": 59,
+     "trips": 164,
+     "took": 62,
      "held": 16
     },
     {
      "label": "1:00 to 1:35",
-     "trips": 134,
-     "took": 41,
-     "held": 25
+     "trips": 138,
+     "took": 44,
+     "held": 27
     },
     {
      "label": "Last 25 seconds",
-     "trips": 104,
-     "took": 13,
-     "held": 10
+     "trips": 105,
+     "took": 14,
+     "held": 11
     }
    ]
   }
@@ -1096,35 +1096,35 @@
   "local": [
    {
     "label": "More than 0:45 left",
-    "n": 148,
-    "back": 0.669
+    "n": 161,
+    "back": 0.64
    },
    {
     "label": "0:45 to 0:20 left",
-    "n": 131,
-    "back": 0.435
+    "n": 136,
+    "back": 0.434
    },
    {
     "label": "Last 20 seconds",
-    "n": 72,
-    "back": 0.083
+    "n": 73,
+    "back": 0.082
    }
   ],
   "signature": [
    {
     "label": "More than 0:45 left",
-    "n": 216,
-    "back": 0.653
+    "n": 219,
+    "back": 0.648
    },
    {
     "label": "0:45 to 0:20 left",
-    "n": 129,
-    "back": 0.473
+    "n": 135,
+    "back": 0.481
    },
    {
     "label": "Last 20 seconds",
-    "n": 104,
-    "back": 0.125
+    "n": 106,
+    "back": 0.123
    }
   ]
  },
@@ -1134,39 +1134,39 @@
  "official_matches": 878,
  "toggles": {
   "kept": {
-   "n": 341,
-   "won": 0.598,
-   "expected": 0.549,
-   "vs_rating": 11.6
+   "n": 362,
+   "won": 0.602,
+   "expected": 0.55,
+   "vs_rating": 12.1
   },
   "stolen": {
-   "n": 231,
-   "won": 0.325,
-   "expected": 0.435,
-   "vs_rating": -20.5
+   "n": 236,
+   "won": 0.318,
+   "expected": 0.436,
+   "vs_rating": -20.8
   },
   "neutral": {
-   "n": 75,
-   "won": 0.52,
-   "expected": 0.477,
-   "vs_rating": 4.1
+   "n": 77,
+   "won": 0.519,
+   "expected": 0.48,
+   "vs_rating": 2.8
   }
  },
  "steal_timing": [
   2,
-  3,
-  9,
+  4,
+  10,
   17,
   16,
-  22,
-  23,
+  24,
+  25,
   31,
-  34,
-  44,
+  35,
+  45,
   52,
   55
  ],
- "steals_last20": 0.347,
+ "steals_last20": 0.339,
  "habits": [
   {
    "key": "trips",
@@ -1332,11 +1332,11 @@
  "robot_matches": 2377,
  "auton_set": {
   "set": {
-   "n": 378,
-   "held": 0.688
+   "n": 401,
+   "held": 0.691
   },
   "yellow": {
-   "n": 195,
+   "n": 200,
    "held": 0.395
   }
  }
