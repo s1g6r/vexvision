@@ -12,6 +12,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const UI_AREAS = ["prep", "pick", "team", "rp", "read", "evpick"];
 /* phones get the layouts chosen on Nov 26; laptops keep the original ones (option A) until those are chosen too */
 const PHONE = matchMedia("(max-width: 640px)");
+// the long search hint gets cut off on phones: keep the short one there
+{ const q = document.getElementById("q"), fit = () => { if (q) q.placeholder = PHONE.matches ? "Team number or name" : "Team number or name (or 499R vs 355V)"; };
+  fit(); PHONE.addEventListener?.("change", fit); }
 const PHONE_PICK = { prep: "c", pick: "c", team: "c", rp: "b", read: "c", evpick: "b" };
 const UI_SET = (() => { const q = new URLSearchParams(location.search), o = {}; UI_AREAS.forEach((k) => { const v = (q.get(k) || "").toLowerCase(); if (/^[a-d]$/.test(v)) o[k] = v; }); return o; })();
 const TRY = Object.keys(UI_SET).length > 0 || new URLSearchParams(location.search).has("try");
