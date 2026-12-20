@@ -374,3 +374,5 @@ tips. Print checks keep the one-page plan on one page.
 142. Scouts at an event: teams with no usable video are the ones human scouting matters most for, but the page only listed their numbers. Once a schedule is out, it now lists the matches still to play where they're on the field ("Watch them in the stands: Qual 31 (60172X) · …") and points to card notes.
 143. Same idea for teams seen in only one or two matches: Event prep now lists them ("what the site says about them rests on very little") with their matches still to play, so scouts can fill the gaps. Cornfield Clash Winter: 14 teams with no video, 4 seen once or twice.
 144. Phone check of the new "seen in only one or two matches" box: reads cleanly.
+145. Live site check after the thin-video change: passes.
+146. Teams to know cards say "On your shortlist" for teams you've shortlisted for that event.
