@@ -165,3 +165,13 @@ Brief: for 2360A's drive team and scouts, make the buzzer-time Toggle fight visi
 - Pick list "Still there": a pill whose gold fill scales with the chance; under 3% it reads "Gone" in muted text so the column isn't a wall of 0%.
 - Teams page: two-column list (team, name, rating, one play tag) under the search, one row per team, no cards.
 - Scanner: same 6 pre-existing findings, nothing new.
+
+## Dec 20: overnight critic rounds 31-64
+- Home: the words show at once for returning visitors (intro plays once per browser), and on slow connections after 2.5 s. Headline now says it's a scouting tool. Menu turns solid as soon as you scroll; on phones the menu row fades at both ends.
+- Phones, Game plan and Event prep: once something is showing, the form folds into one chip ("Change teams or match", "Change event or team") so the plan starts on the first screen. Laptops keep the form.
+- Team page: "Open every section" chip under the summary; "Plan a match against" as a ghost button under the name; two new folds, "How its losses went" (one row per loss: result, what happened to its Toggles, a Watch button) and "Against 2360A". Printing opens the folds.
+- Game plan side column: "Played before" card (same list style as the losses rows, green/red result words). Hidden in the one-page print.
+- Pick list: notes and "Partners before" sit under the team name / in the "With you" cell as 12 px lines, no new columns.
+- Replay: field height capped to the screen on laptops; on phones the broadcast corner is a third of the width, tap to enlarge.
+- Fixed a style clash: a generic `.bar` progress style squashed the Read a frame view switch; now `span.bar`.
+- Scanner: same 6 pre-existing findings, nothing new. Checked at 1280×800, 1366×768, 1440×900 and 390×844.
