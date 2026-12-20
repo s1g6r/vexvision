@@ -296,7 +296,7 @@ reg("read", "b", () => {
 reg("read", "c", () => {
   const sec = $("#read"), wrap = sec.querySelector(".wrap");
   const t = document.createElement("div"); t.className = "read-teaser";
-  t.innerHTML = `<h2 class="disp">Try it on one frame</h2><p>Pick a broadcast screenshot, or drop in your own, and flip between the camera and the field rebuilt from it.</p><button type="button" class="btn ghost">Open the frame reader</button><p class="scout-note">Reading your own screenshot downloads the two vision models (about 28 MB) the first time.</p>`;
+  t.innerHTML = `<h2 class="disp">Try it on one frame</h2><p>Pick a broadcast screenshot, or drop in your own, and flip between the camera and the field rebuilt from it.</p><button type="button" class="btn ghost">Open the frame reader</button><p class="scout-note">Reading your own screenshot downloads the vision models (about 25 MB) the first time.</p>`;
   wrap.prepend(t); sec.classList.add("folded");
   t.querySelector("button").addEventListener("click", () => { sec.classList.remove("folded"); t.remove(); dispatchEvent(new Event("resize")); V.pickMatch(1); });
 });
