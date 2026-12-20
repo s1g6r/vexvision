@@ -1228,6 +1228,12 @@ function drawRoutes(c, R) {
 /* the Teams page before a search: teams you looked at, and the teams at your next event */
 const recent = () => { try { return JSON.parse(localStorage.getItem("vv-recent") || "[]"); } catch { return []; } };
 const addRecent = (id) => { try { localStorage.setItem("vv-recent", JSON.stringify([id, ...recent().filter((x) => x !== id)].slice(0, 8))); } catch {} };
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-set-me]")) { const f = document.querySelector(".th-me-form"); if (f) { f.hidden = false; f.querySelector("input").focus(); } return; }
+  if (e.target.closest("[data-save-me]")) { const v = document.getElementById("th-me-in")?.value.trim().toUpperCase(); if (!v) return;
+    try { localStorage.setItem("vv-me", v); } catch {} location.reload(); }   // the next event and every record depend on it, so start fresh
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "th-me-in") document.querySelector("[data-save-me]")?.click(); });
 function teamsHome() {
   const out = $("#result"); if (!out) return;
   let me = "2360A"; try { me = localStorage.getItem("vv-me") || me; } catch {}
@@ -1236,7 +1242,8 @@ function teamsHome() {
   const list = ev ? ev.teams.filter((t) => t.n !== me).sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1)).slice(0, 12) : [];
   const row = (t) => { const r = REP[t.n], tag = r ? (r.tags[0] || "Scouted") : null;
     return `<a class="th-row" href="#team-${esc(t.n)}"><b>${esc(t.n)}</b><small>${esc(t.name || "")}${cornfield && (STARS[cornfield[0]] || []).includes(t.n) ? ` · <span class="pk-hasnote">on your shortlist</span>` : ""}${NOTES[t.n] ? ` · <span class="pk-hasnote">your note</span>` : ""}</small><span class="th-rt">${t.rating != null ? Math.round(t.rating) : "–"}</span>${tag ? `<span class="tag">${esc(tag)}</span>` : `<span class="th-none">Not on video yet</span>`}</a>`; };
-  out.innerHTML = (R.length ? `<div class="picks th-recent"><span>You looked at</span>${R.map((n) => `<a href="#team-${esc(n)}">${esc(n)}</a>`).join("")}</div>` : "")
+  const meLine = `<p class="th-me"><span>Records and fits on this site are shown for <b>${esc(me)}</b>.</span> <button type="button" class="chipbtn" data-set-me>Not your team?</button><span class="th-me-form" hidden><label class="vh" for="th-me-in">Your team</label><input id="th-me-in" placeholder="Your team, like 2360A" spellcheck="false"><button type="button" class="chipbtn" data-save-me>Save</button></span></p>`;
+  out.innerHTML = meLine + (R.length ? `<div class="picks th-recent"><span>You looked at</span>${R.map((n) => `<a href="#team-${esc(n)}">${esc(n)}</a>`).join("")}</div>` : "")
     + (list.length ? `<div class="th-next"><div class="th-head"><h3 class="disp">At ${esc(ev.short.replace(/ \(Fall 2026\)$/, ""))}</h3><span>${esc(ev.date)} · the ${list.length} highest-rated of ${ev.teams.length} teams${ev.teams.some((t) => t.n === me) ? `, with ${esc(me)}` : ""}. The number is each team's season rating.</span><a class="more" href="#event-${esc(cornfield[0])}-${esc(me)}">All of them in Event prep</a></div>
       <div class="th-grid"><div class="th-cols" aria-hidden="true"><span>Team</span><span>Rating</span><span>How it plays</span></div>${list.map(row).join("")}</div></div>` : "");
 }

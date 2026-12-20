@@ -420,3 +420,5 @@ tips. Print checks keep the one-page plan on one page.
 183. The recap's Watch button is left out of printouts.
 184. "Pick up where you left off" also covers the compare page.
 185. Text sweep over 15 random played team/event pairs (five matches each, with the new buzzer recap) and three compare pages: clean.
+186. Live site check after the buzzer recap: passes.
+187. Someone from another team: many lines ("Against 2360A", "Partnered with 2360A", auton fit) quietly assumed 2360A unless you'd typed your team into Event prep or Game plan. The Teams page now says whose team the records are for, with "Not your team?" to set yours (the page reloads so every record and the next event follow).
