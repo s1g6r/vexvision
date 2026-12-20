@@ -198,3 +198,5 @@ checking claims for small samples.
     also mentions how its losses went.
 58. Event prep, match by match: opponent cards now carry the same "how its losses went" line as the Game plan when a
     pattern holds (3+ losses).
+59. Phone user: the five-page menu doesn't fit a phone, and the cut-off edge looked like a layout bug rather than
+    "there's more". Both ends now fade out, the usual sign a row scrolls.
