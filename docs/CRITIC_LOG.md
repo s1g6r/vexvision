@@ -93,3 +93,10 @@ an empty clock pill.
 28. Tablet widths: at 768 px every menu link wrapped onto two lines. Links stay on one line, tighter below 960 px,
     and the duplicate "Look up a team" button hides below 900 px (the Teams link does the same).
 29. Tablet, Event prep: three team cards per row were too narrow at 768 px; two per row between 641 and 900 px.
+30. Phone user, Game plan: the "Choose a match" box ran past the screen edge (a long match name set its width) and was
+    cut off. Fixed; a sweep of eight pages at 390 px finds nothing else running off the screen.
+
+Goal check after 30 rounds: still on target. Since round 20: the Toggle reader rebuilt and 188 matches re-read
+(the biggest accuracy gain of the night), printing made usable for drive teams and coaches, accessibility and
+tablet/phone layout fixes. Open: Signature Toggle re-read (needs the user to double-click Re-read Toggles.command on
+the Mac), team_stats.json still loads up front (2.8 MB raw).
