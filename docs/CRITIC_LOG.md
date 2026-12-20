@@ -346,3 +346,4 @@ tips. Print checks keep the one-page plan on one page.
 122. Plans with teams that have little or no video: read cleanly (they say what isn't known). Caught my own round-68 slip: "2.4 yellow halfs"; now "halves" again, with the singular kept for exactly one.
 123. Text sweep over 30 random official matches as Game plans (every section open): no broken text (hits were decimals like 2.1). The site check now fails on "undefined", "NaN", "halfs" or "1 matches" in a plan.
 124. Same sweep over Event prep for 20 random team/event pairs, four matches each: clean.
+125. Speed on a slow phone (CPU slowed 4x): Event prep draws in about 0.2 s, Game plan 0.06 s, a team page 0.05 s, even with the forecast's 600 simulated drafts. No change needed.
