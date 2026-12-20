@@ -71,3 +71,5 @@ an empty clock pill.
 18. Skeptic, data use: the event-day refresh fired for any "live" event, and the IPSD League has been "live" since
     October, so Event prep would re-download results every 4 minutes for months. Now only for the event on screen,
     within two days of its date.
+19. Skeptic, hero and Read a frame 3D views: Toggles were drawn as unset yellow though single frames aren't read for
+    Toggles; now grey (unknown), same as the replay.
