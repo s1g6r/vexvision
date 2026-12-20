@@ -389,3 +389,4 @@ tips. Print checks keep the one-page plan on one page.
 152. Teams page list marks teams you've written a note on ("your note"), like the pick list.
 153. Skeptic on auton clash lines ("Your autons don't overlap"): they compare most-run autons, but some teams have never run the same auton twice. Those lines now say so, e.g. "(12543M hasn't run the same auton twice yet)" or "(X's auton was seen once)".
 154. Same honesty for the pick list's "With you" column: when either team's most-run auton has only run once, the fit reads e.g. "Autons fit (autons not settled yet)".
+155. Partners agreeing on auton before a match: the plan card's Auton line now adds a clash when there is one ("You and 499R both start at your own left Alliance Goal. Agree on who takes that tile."), so it's in the six lines, not only on Event prep cards.
