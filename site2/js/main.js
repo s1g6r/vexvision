@@ -1704,6 +1704,13 @@ function showReal(on) {
 }
 document.addEventListener("click", (e) => { const b = e.target.closest(".rp-real"); if (b) showReal(b.getAttribute("aria-pressed") !== "true"); });
 /* one line on what decided a replayed match: the score, Toggles that changed hands and held, and the Midfield count */
+/* across every replay: how often the losing / winning alliance ended with one of its own Toggles in the other colour */
+var BUZZ_LG = null;   // var, not let: pages can render before this line runs
+function buzzLeague() { return BUZZ_LG ||= (() => { const W = { red: ["S", "W"], blue: ["N", "E"] }, c = { win: [0, 0], loss: [0, 0] };
+  for (const x of IDX) { const o = OFF.matches?.[x.id]; if (!x.bz || !o || o.rs == null || (!o.rs && !o.bs) || o.rs === o.bs) continue;
+    for (const A of ["red", "blue"]) { const O = A === "red" ? "blue" : "red", ts = W[A].map((w) => x.bz.t[w]).filter(Boolean); if (!ts.length) continue;
+      const k = (o.rs > o.bs) === (A === "red") ? "win" : "loss"; c[k][1]++; if (ts.some((t) => t[0] === O)) c[k][0]++; } }
+  return { win: c.win[1] ? c.win[0] / c.win[1] : null, loss: c.loss[1] ? c.loss[0] / c.loss[1] : null, n: c.win[1] + c.loss[1] }; })(); }
 /* how a team's losses on video ended, from the buzzer summary in index.json: its own Toggles, theirs, the Midfield */
 function lossesBlock(id) {
   const WALL = { red: [["S", "bottom"], ["W", "left"]], blue: [["N", "bottom"], ["E", "left"]] };
@@ -1738,7 +1745,7 @@ function lossesBlock(id) {
   if (tally.mid) parts.push(`lost the Midfield count in ${tally.mid}`);
   if (tally.unset) parts.push(`left a Toggle unset in ${tally.unset}`);
   const sub = `${n} loss${n === 1 ? "" : "es"} on video`;
-  const lead = parts.length ? `<p class="sp-lead">Of ${id}'s ${n} loss${n === 1 ? "" : "es"} on video, it ${parts.join(", ")}${tally.read < n ? ` (the camera read Toggles in ${tally.read})` : ""}.${wins.read >= 3 ? ` In its wins that happened ${wins.lost} of ${wins.read} times${n >= 3 && tally.read >= 3 && tally.lost / tally.read >= wins.lost / wins.read + 0.25 ? `, so losing a Toggle goes with its losses far more than its wins: make it defend them` : ""}.` : ""}${n < 3 ? " Only a few losses, so read these one by one." : ""}</p>` : `<p class="sp-lead">${n} loss${n === 1 ? "" : "es"} on video, and nothing the camera read at the buzzer (Toggles, Midfield) went against it, so they came down to scoring.</p>`;
+  const lead = parts.length ? `<p class="sp-lead">Of ${id}'s ${n} loss${n === 1 ? "" : "es"} on video, it ${parts.join(", ")}${tally.read < n ? ` (the camera read Toggles in ${tally.read})` : ""}.${wins.read >= 3 ? ` In its wins that happened ${wins.lost} of ${wins.read} times${n >= 3 && tally.read >= 3 && tally.lost / tally.read >= wins.lost / wins.read + 0.25 ? `, so losing a Toggle goes with its losses far more than its wins: make it defend them` : ""}.` : ""}${n < 3 ? " Only a few losses, so read these one by one." : ""}${(() => { const B = buzzLeague(); return B.loss != null ? ` Across every replay, losing alliances ended with a Toggle of their own in the other colour ${pct(B.loss)} of the time and winners ${pct(B.win)}.` : ""; })()}</p>` : `<p class="sp-lead">${n} loss${n === 1 ? "" : "es"} on video, and nothing the camera read at the buzzer (Toggles, Midfield) went against it, so they came down to scoring.</p>`;
   const html = `${lead}<ul class="loss-list">${rows.map((r) => `<li><b>${esc(r.x.match)}</b> <span class="mute">${esc(r.ev.replace(/ Signature$/, ""))}</span> · lost ${r.my}–${r.th}<br>${r.bits.length ? esc(r.bits.join("; ").replace(/^./, (c) => c.toUpperCase())) + "." : "Nothing read at the buzzer went against it."} ${watchBtn(r.x, r.steal != null ? Math.max(0, r.steal - 6) : null, r.steal != null ? "Watch the steal" : "Watch")}</li>`).join("")}</ul>`;
   return { sub, html, n, tally, wins };
 }
@@ -1747,7 +1754,6 @@ function lossTip(n) {
   const L = lossesBlock(n); if (!L || L.n < 3) return null;
   const { tally: t, wins: w } = L;
   if (t.read >= 3 && w.read >= 3 && t.lost / t.read >= w.lost / w.read + 0.25) return `One of its own Toggles ended in the other colour in ${t.lost} of its ${t.read} losses on video, but only ${w.lost} of its ${w.read} wins, so make it defend its Toggles.`;
-  if (t.mid * 2 >= L.n) return `It lost the Midfield count at the end in ${t.mid} of its ${L.n} losses on video: end with more robots there than it.`;
   return null;
 }
 function storyOf(R) {

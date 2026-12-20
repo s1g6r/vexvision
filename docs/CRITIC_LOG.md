@@ -184,3 +184,7 @@ checking claims for small samples.
     Opponent cards in the plan now add one line when there's a clear pattern from 3+ losses, e.g. "One of its own
     Toggles ended in the other colour in 3 of its 4 losses on video, but only 1 of its 15 wins, so make it defend
     its Toggles."
+55. Skeptic on round 54: is "a Toggle went over in its losses" special to that team, or true of everyone? Worked it
+    out across every replay: losing alliances ended with one of their own Toggles in the other colour 54% of the time,
+    winners 25% (690 alliance-matches with Toggles read). Losing the Midfield count barely differs (25% vs 22%), so the
+    plan no longer suggests "win the Midfield" from a team's losses. The team section now quotes the league numbers.
