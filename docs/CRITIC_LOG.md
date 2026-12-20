@@ -229,3 +229,9 @@ first-screen clutter on phones. Next: a last pass on what a returning user sees 
 69. Coach wants to show the drive team the exact moment a Toggle got stolen: there was no way to link to a replay,
     let alone a moment in it. New "Share this moment" button under the replay copies a link
     (#watch=<match>&t=<seconds>) that opens that match at that second; the page jumps straight to the field.
+70. Phone check of the replay controls with the new share button: they wrap into three tidy rows. No change.
+
+Goal check after 70 rounds: on target. 61-70 added history to the decisions: "Played before" in Game plan and Event
+prep, "Against 2360A" on team pages, "Partners before" on the pick list, plus shareable replay moments and data
+re-checked. Still nothing shown as known that isn't (records are official results; Toggle lines say "as far as the
+camera can tell" or give counts).
