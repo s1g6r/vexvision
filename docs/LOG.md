@@ -464,3 +464,32 @@
 - Correction: 2360A isn't on Great Lakes #2's team list (it never was in the official data), so Event prep opens on Cornfield Clash Winter, its next registered event.
 - Site check now covers the plan card, the Teams list and the forecast.
 - Restore check 2 (Dec 20, 03:15 UTC): 10 more perc files from the Mac, 9 restored; raw readings back for 1,017 of 1,163 matches. The Mac queue's last job finished at 02:25 UTC and nothing is waiting. Backup on the Mac refreshed (macjob/restore/work.tgz.00/.01, checksum matched). The other 146 have no clips left to re-read; their published replays and reports stay as they are.
+
+## Dec 20 (overnight): Toggle reader v3, the bar finder
+
+- Why: most replays showed no colour for most Toggles (the user caught blue's Toggles drawn as unset in SF 2-1). On
+  1,011 matches, "colour rarely seen" was the reason for 56-70% of walls. The old reader sampled a fixed band above
+  each wall from the flat field model; wide lenses bend the walls, and the Toggle lands 10-35 px off that band.
+- `tools/toggle_reread.py`: finds the Toggle bar itself, a long thin patch of one game colour lying along the wall
+  near where the model puts it. Per match it first finds where the bar sits (the spot where a bar of the right length
+  turns up in the most frames), then reads it once a second within 18 px of that spot. Two colours one above the
+  other (low or side cameras see two faces): the top face counts. Two colours along the length: half turned, unless
+  one colour spans the whole Toggle (something touching its end). Slightly softer colour thresholds inside its window
+  (washed-out pink and light blue Toggles).
+- Checked by eye, crop by crop: 57 of 57 on three Great Lakes matches, 37 of 37 on Great Lakes Qual 49 plus Highlander
+  -T4mfTU4CUw, and two "wrong colour in autonomous" cases (Qual 20, 33, 36), which turned out real: on Great Lakes
+  some Toggles aren't reset between matches and start in the other alliance's colour.
+- Ran on the Mac (1.8-2.8 s a match) over the 211 matches whose clip and perception file still exist: 188 re-read
+  (23 Cornfield perception files are empty). Readings in `data/strategy/toggles_v3/`.
+- `tools/toggle_flips.py`: bar-finder walls (read in at least a quarter of frames) are used ahead of the older readers,
+  skip the event-level "read wrong" test (it would discard the real not-reset starts), and only drop readings when a
+  robot is on top of the Toggle (35 cm, was 70 cm).
+- Result: replays with a colour on the far wall 134 → 245, near wall 112 → 209, left/right 215 → 238; Great Lakes now
+  has all four walls on 69-76 matches (near and far walls had been discarded for the whole event). Flips found 1,080
+  → 1,411.
+- League numbers moved with about 40% more Toggle data (site reads them live): taken Toggles came back 66% / 45% /
+  11% (more than 0:45 left / 0:45 to 0:20 / last 20 s); steals in the last 20 s 35% (was 27%); a Toggle under attack
+  was lost 15% of the time with a robot near against 30% open (was 9% / 20%); set in autonomous then still yours at
+  the buzzer 69% against 40% left yellow (new live number `auton_set`, the text had 69% / 48% typed in).
+- Team reports: rebuilt, but only teams that keep all their matches take the new report (315 of 465); 146 matches
+  have no raw data left, so the other teams keep their published report. 81 teams' Toggle fight sections changed.

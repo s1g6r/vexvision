@@ -344,6 +344,26 @@ def main():
            "toggles": {"kept": grp(kept), "stolen": grp(stolen), "neutral": grp(neutral)},
            "steal_timing": [int(v) for v in h], "steals_last20": round(float(np.mean(np.array(steal_t) >= 100)), 3) if steal_t else None,
            "habits": habits, "setups": setup_out, "robot_matches": len(rows)}
+    # a Toggle set to your colour by the end of autonomous, against one left yellow: still yours at the buzzer?
+    OWNC = {"N": "blue", "E": "blue", "S": "red", "W": "red"}
+    aset = {"set": [0, 0], "yellow": [0, 0]}
+    for f in glob.glob("site2/data/replays/*.json"):
+        try:
+            R = json.load(open(f))
+        except Exception:
+            continue
+        if not isinstance(R, dict) or "robots" not in R or R.get("auton_seen") is False:
+            continue
+        end = (R.get("driver") or 15) + 105
+        for q, ser in (R.get("toggles") or {}).items():
+            if not ser or ser[0][0] > 16 or q not in OWNC:
+                continue
+            at = lambda t: next((c for tt, c in reversed(ser) if tt <= t), None)
+            a, b = at(15.5), at(end)
+            k = "set" if a == OWNC[q] else "yellow" if a == "yellow" else None
+            if k and b:
+                aset[k][0] += 1; aset[k][1] += b == OWNC[q]
+    out["auton_set"] = {k: {"n": n, "held": round(h / n, 3) if n else None} for k, (n, h) in aset.items()}
     json.dump(out, open(OUT, "w"), indent=1)
     print(json.dumps({k: out[k] for k in ("toggles", "steal_timing", "steals_last20")}))
     for x in habits:

@@ -1,28 +1,28 @@
 {
  "guard": {
   "open_quiet": {
-   "n": 106,
-   "lost": 0.057
-  },
-  "guarded_threat": {
-   "n": 118,
-   "lost": 0.085
-  },
-  "open_threat": {
-   "n": 98,
-   "lost": 0.204
+   "n": 140,
+   "lost": 0.071
   },
   "guarded_quiet": {
-   "n": 62,
-   "lost": 0.129
+   "n": 81,
+   "lost": 0.198
+  },
+  "guarded_threat": {
+   "n": 143,
+   "lost": 0.154
+  },
+  "open_threat": {
+   "n": 128,
+   "lost": 0.297
   }
  },
  "midfield": {
   "more": {
    "n": 391,
    "won": 0.535,
-   "expected": 0.503,
-   "vs_rating": 3.8
+   "expected": 0.504,
+   "vs_rating": 3.7
   },
   "tie": {
    "n": 196,
@@ -33,8 +33,8 @@
   "fewer": {
    "n": 391,
    "won": 0.458,
-   "expected": 0.497,
-   "vs_rating": -3.8
+   "expected": 0.496,
+   "vs_rating": -3.7
   },
   "none": {
    "n": 746,
@@ -46,142 +46,418 @@
  "retakes": [
   {
    "label": "More than 0:45 left",
-   "n": 233,
-   "back": 0.597,
-   "secs": 26.0
+   "n": 364,
+   "back": 0.659,
+   "secs": 26.5
   },
   {
    "label": "0:45 to 0:20 left",
-   "n": 142,
-   "back": 0.437,
-   "secs": 15.0
+   "n": 260,
+   "back": 0.454,
+   "secs": 14.0
   },
   {
    "label": "Last 20 seconds",
-   "n": 101,
-   "back": 0.079,
-   "secs": 11.4
+   "n": 176,
+   "back": 0.108,
+   "secs": 10.0
   }
  ],
  "plays": [
   {
-   "id": "e64557-2-r162-1",
-   "event": "One World Signature",
-   "match": "R16 2-1",
+   "id": "Z2keejXtF6w",
+   "event": "Speedway Signature",
+   "match": "Final 1-2",
    "red": [
-    "295Y",
-    "3946E"
+    "3946E",
+    "471B"
    ],
    "blue": [
-    "29712C",
-    "95071V"
+    "2393S",
+    "1239E"
    ],
-   "rs": 123,
-   "bs": 113,
-   "strength": 263.7,
+   "rs": 82,
+   "bs": 35,
+   "strength": 277.0,
    "steals": [
     {
-     "t": 84.0,
-     "clock": 72.0,
-     "wall": "red's bottom",
+     "t": 52.3,
+     "clock": 40.3,
+     "wall": "red's left",
      "by": "blue",
-     "who": null,
+     "who": "1239E",
      "held": true
     },
     {
-     "t": 114.0,
-     "clock": 102.0,
-     "wall": "red's left",
+     "t": 64.3,
+     "clock": 52.3,
+     "wall": "red's bottom",
      "by": "blue",
      "who": null,
-     "held": true
+     "held": false
     }
    ],
    "toggles": {
+    "E": [
+     [
+      2.3,
+      "blue"
+     ]
+    ],
     "S": [
      [
-      7.7,
+      -0.7,
       "red"
      ],
      [
-      72.0,
+      5.3,
       "blue"
+     ],
+     [
+      31.3,
+      "yellow"
+     ],
+     [
+      52.3,
+      "blue"
+     ],
+     [
+      118.3,
+      "yellow"
      ]
     ],
     "W": [
      [
-      9.7,
+      1.3,
       "red"
      ],
      [
-      102.0,
+      40.3,
       "blue"
      ]
     ]
    }
   },
   {
-   "id": "e64557-2-sf2-1",
-   "event": "One World Signature",
-   "match": "SF 2-1",
+   "id": "Kx4bKVNEpjA",
+   "event": "Highlander Summit Signature",
+   "match": "Final 1-1",
    "red": [
-    "90696C",
-    "1862A"
+    "12125A",
+    "96Z"
    ],
    "blue": [
-    "1698V",
-    "1698Z"
+    "9909M",
+    "1862A"
    ],
-   "rs": 109,
-   "bs": 131,
-   "strength": 262.3,
+   "rs": 105,
+   "bs": 48,
+   "strength": 251.7,
    "steals": [
     {
-     "t": 65.7,
-     "clock": 23.7,
+     "t": 49.8,
+     "clock": 21.8,
+     "wall": "red's left",
+     "by": "blue",
+     "who": "9909M",
+     "held": false
+    },
+    {
+     "t": 55.3,
+     "clock": 27.3,
+     "wall": "blue's left",
+     "by": "red",
+     "who": "12125A",
+     "held": false
+    },
+    {
+     "t": 58.3,
+     "clock": 30.3,
      "wall": "red's bottom",
      "by": "blue",
-     "who": "1698V or 1698Z",
+     "who": "9909M",
+     "held": false
+    },
+    {
+     "t": 117.3,
+     "clock": 89.3,
+     "wall": "red's bottom",
+     "by": "blue",
+     "who": "1862A",
+     "held": false
+    },
+    {
+     "t": 123.8,
+     "clock": 95.8,
+     "wall": "red's left",
+     "by": "blue",
+     "who": "1862A",
+     "held": false
+    }
+   ],
+   "toggles": {
+    "E": [
+     [
+      3.3,
+      "blue"
+     ],
+     [
+      27.3,
+      "red"
+     ],
+     [
+      41.3,
+      "blue"
+     ]
+    ],
+    "S": [
+     [
+      0.3,
+      "red"
+     ],
+     [
+      27.3,
+      "yellow"
+     ],
+     [
+      30.3,
+      "blue"
+     ],
+     [
+      62.3,
+      "red"
+     ],
+     [
+      89.3,
+      "blue"
+     ],
+     [
+      114.3,
+      "red"
+     ]
+    ],
+    "W": [
+     [
+      3.3,
+      "yellow"
+     ],
+     [
+      21.8,
+      "blue"
+     ],
+     [
+      66.3,
+      "red"
+     ],
+     [
+      95.8,
+      "blue"
+     ],
+     [
+      105.3,
+      "red"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "EA3kR3YaUxg",
+   "event": "Highlander Summit Signature",
+   "match": "Final 1-3",
+   "red": [
+    "12125A",
+    "96Z"
+   ],
+   "blue": [
+    "9909M",
+    "1862A"
+   ],
+   "rs": 147,
+   "bs": 28,
+   "strength": 251.7,
+   "steals": [
+    {
+     "t": 38.3,
+     "clock": 25.3,
+     "wall": "red's bottom",
+     "by": "blue",
+     "who": "9909M",
+     "held": false
+    },
+    {
+     "t": 96.8,
+     "clock": 83.8,
+     "wall": "red's left",
+     "by": "blue",
+     "who": "9909M",
+     "held": false
+    },
+    {
+     "t": 121.3,
+     "clock": 108.3,
+     "wall": "blue's bottom",
+     "by": "red",
+     "who": "12125A or 96Z",
+     "held": true
+    }
+   ],
+   "toggles": {
+    "N": [
+     [
+      4.3,
+      "blue"
+     ],
+     [
+      108.3,
+      "red"
+     ]
+    ],
+    "S": [
+     [
+      0.3,
+      "red"
+     ],
+     [
+      25.3,
+      "blue"
+     ],
+     [
+      75.3,
+      "red"
+     ],
+     [
+      91.3,
+      "yellow"
+     ],
+     [
+      101.3,
+      "red"
+     ]
+    ],
+    "W": [
+     [
+      3.3,
+      "red"
+     ],
+     [
+      83.8,
+      "blue"
+     ],
+     [
+      96.3,
+      "red"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "v0y9WBQ2EN8",
+   "event": "Harbor Havoc Signature",
+   "match": "Final 1-1",
+   "red": [
+    "10102Z",
+    "1698Z"
+   ],
+   "blue": [
+    "1764P",
+    "197E"
+   ],
+   "rs": 167,
+   "bs": 122,
+   "strength": 250.0,
+   "steals": [
+    {
+     "t": 84.3,
+     "clock": 50.3,
+     "wall": "red's bottom",
+     "by": "blue",
+     "who": "1764P",
      "held": false
     }
    ],
    "toggles": {
     "S": [
      [
-      13.7,
+      2.3,
       "red"
      ],
      [
-      23.7,
+      50.3,
       "blue"
      ],
      [
-      60.0,
+      111.3,
+      "red"
+     ]
+    ],
+    "W": [
+     [
+      14.7,
       "red"
      ]
     ]
    }
   },
   {
-   "id": "e64246-2-r164-1",
+   "id": "-T4mfTU4CUw",
    "event": "Highlander Summit Signature",
-   "match": "R16 4-1",
+   "match": "SF 1-1",
    "red": [
+    "2982X",
+    "20850Z"
+   ],
+   "blue": [
     "12125A",
     "96Z"
    ],
-   "blue": [
-    "20850X",
-    "2899A"
-   ],
-   "rs": 107,
-   "bs": 28,
-   "strength": 259.2,
+   "rs": 0,
+   "bs": 10,
+   "strength": 294.1,
    "steals": [
     {
-     "t": 119.3,
-     "clock": 108.0,
+     "t": 53.0,
+     "clock": 22.0,
+     "wall": "blue's left",
+     "by": "red",
+     "who": "2982X",
+     "held": false
+    },
+    {
+     "t": 53.0,
+     "clock": 22.0,
+     "wall": "red's left",
+     "by": "blue",
+     "who": "12125A",
+     "held": false
+    },
+    {
+     "t": 69.0,
+     "clock": 38.0,
      "wall": "blue's bottom",
+     "by": "red",
+     "who": "2982X",
+     "held": false
+    },
+    {
+     "t": 83.0,
+     "clock": 52.0,
+     "wall": "red's bottom",
+     "by": "blue",
+     "who": null,
+     "held": false
+    },
+    {
+     "t": 94.0,
+     "clock": 63.0,
+     "wall": "blue's bottom",
+     "by": "red",
+     "who": "2982X",
+     "held": false
+    },
+    {
+     "t": 144.0,
+     "clock": 113.0,
+     "wall": "blue's left",
      "by": "red",
      "who": null,
      "held": true
@@ -190,69 +466,207 @@
    "toggles": {
     "N": [
      [
-      18.0,
+      2.0,
       "blue"
      ],
      [
-      108.0,
+      38.0,
+      "red"
+     ],
+     [
+      55.0,
+      "blue"
+     ],
+     [
+      63.0,
+      "red"
+     ],
+     [
+      100.0,
+      "blue"
+     ],
+     [
+      116.0,
+      "red"
+     ]
+    ],
+    "E": [
+     [
+      3.0,
+      "yellow"
+     ],
+     [
+      22.0,
+      "red"
+     ],
+     [
+      103.0,
+      "blue"
+     ],
+     [
+      113.0,
+      "red"
+     ]
+    ],
+    "S": [
+     [
+      -1.0,
+      "yellow"
+     ],
+     [
+      3.0,
+      "red"
+     ],
+     [
+      52.0,
+      "blue"
+     ],
+     [
+      90.0,
+      "red"
+     ]
+    ],
+    "W": [
+     [
+      2.0,
+      "red"
+     ],
+     [
+      22.0,
+      "blue"
+     ],
+     [
+      84.0,
       "red"
      ]
     ]
    }
   },
   {
-   "id": "nQC49ljs6Xk",
-   "event": "Harbor Havoc Signature",
-   "match": "QF 3-1",
+   "id": "hILmQMxBN60",
+   "event": "Highlander Summit Signature",
+   "match": "QF 2-2",
    "red": [
-    "2142X",
-    "1764X"
+    "295A",
+    "20850W"
    ],
    "blue": [
-    "56S",
-    "7701S"
+    "12125A",
+    "96Z"
    ],
-   "rs": 81,
-   "bs": 103,
-   "strength": 216.6,
+   "rs": 98,
+   "bs": 153,
+   "strength": 280.8,
    "steals": [
     {
-     "t": 59.0,
-     "clock": 43.0,
-     "wall": "blue's left",
-     "by": "red",
+     "t": 81.3,
+     "clock": 66.3,
+     "wall": "red's bottom",
+     "by": "blue",
      "who": null,
-     "held": false
+     "held": true
     },
     {
-     "t": 97.7,
-     "clock": 81.7,
-     "wall": "blue's left",
+     "t": 117.3,
+     "clock": 102.3,
+     "wall": "blue's bottom",
      "by": "red",
-     "who": null,
+     "who": "295A",
      "held": true
     }
    ],
    "toggles": {
+    "N": [
+     [
+      1.3,
+      "blue"
+     ],
+     [
+      102.3,
+      "red"
+     ]
+    ],
     "E": [
      [
-      9.0,
+      3.3,
+      "blue"
+     ]
+    ],
+    "S": [
+     [
+      1.3,
+      "yellow"
+     ],
+     [
+      18.3,
       "red"
      ],
      [
-      37.0,
+      66.3,
       "blue"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "gl-final1-1",
+   "event": "Great Lakes #1",
+   "match": "Final 1-1",
+   "red": [
+    "2360S",
+    "2360X"
+   ],
+   "blue": [
+    "499R",
+    "3695B"
+   ],
+   "rs": 135,
+   "bs": 90,
+   "strength": 172.2,
+   "steals": [
+    {
+     "t": 88.0,
+     "clock": 56.0,
+     "wall": "blue's bottom",
+     "by": "red",
+     "who": "2360S or 2360X",
+     "held": true
+    }
+   ],
+   "toggles": {
+    "N": [
+     [
+      17.0,
+      "yellow"
      ],
      [
-      43.0,
+      56.0,
       "red"
-     ],
+     ]
+    ],
+    "E": [
      [
-      67.7,
+      3.0,
       "blue"
      ],
      [
-      81.7,
+      67.0,
+      "yellow"
+     ],
+     [
+      75.0,
+      "blue"
+     ]
+    ],
+    "S": [
+     [
+      3.0,
+      "red"
+     ]
+    ],
+    "W": [
+     [
+      3.0,
       "red"
      ]
     ]
@@ -272,7 +686,7 @@
    ],
    "rs": 78,
    "bs": 93,
-   "strength": 160.6,
+   "strength": 159.8,
    "steals": [
     {
      "t": 71.5,
@@ -344,121 +758,107 @@
    ],
    "rs": 0,
    "bs": 17,
-   "strength": 193.1,
+   "strength": 192.5,
    "steals": [
     {
-     "t": 79.5,
-     "clock": 60.5,
+     "t": 41.0,
+     "clock": 22.0,
+     "wall": "blue's left",
+     "by": "red",
+     "who": "355Z",
+     "held": false
+    },
+    {
+     "t": 77.0,
+     "clock": 58.0,
      "wall": "red's left",
      "by": "blue",
      "who": null,
      "held": false
-    }
-   ],
-   "toggles": {
-    "S": [
-     [
-      7.0,
-      "blue"
-     ],
-     [
-      15.0,
-      "red"
-     ]
-    ],
-    "W": [
-     [
-      2.5,
-      "red"
-     ],
-     [
-      60.5,
-      "blue"
-     ],
-     [
-      81.5,
-      "red"
-     ]
-    ]
-   }
-  },
-  {
-   "id": "cc-qf4-1",
-   "event": "Illini Cornfield Clash Jr. (Fall 2026)",
-   "match": "QF 4-1",
-   "red": [
-    "2360S",
-    "499R"
-   ],
-   "blue": [
-    "2827S",
-    "2827A"
-   ],
-   "rs": 66,
-   "bs": 80,
-   "strength": 182.6,
-   "steals": [
-    {
-     "t": 61.5,
-     "clock": 51.5,
-     "wall": "red's left",
-     "by": "blue",
-     "who": "2827S",
-     "held": false
     },
     {
-     "t": 66.5,
-     "clock": 56.5,
+     "t": 98.0,
+     "clock": 79.0,
+     "wall": "blue's bottom",
+     "by": "red",
+     "who": "355Z",
+     "held": true
+    },
+    {
+     "t": 133.0,
+     "clock": 114.0,
      "wall": "blue's left",
      "by": "red",
-     "who": "2360S",
+     "who": null,
      "held": true
     },
     {
-     "t": 91.5,
-     "clock": 81.5,
+     "t": 135.0,
+     "clock": 116.0,
      "wall": "red's bottom",
      "by": "blue",
-     "who": "2827A",
+     "who": "355V or 8995E",
      "held": true
     }
    ],
    "toggles": {
-    "E": [
+    "N": [
      [
-      17.5,
-      "blue"
-     ],
-     [
-      56.5,
-      "red"
-     ]
-    ],
-    "S": [
-     [
-      1.5,
-      "blue"
-     ],
-     [
-      66.5,
-      "red"
-     ],
-     [
-      81.5,
-      "blue"
-     ]
-    ],
-    "W": [
-     [
-      -0.5,
+      -1.0,
       "yellow"
      ],
      [
-      51.5,
+      17.0,
       "blue"
      ],
      [
-      86.5,
+      79.0,
+      "red"
+     ]
+    ],
+    "E": [
+     [
+      4.0,
+      "yellow"
+     ],
+     [
+      18.0,
+      "blue"
+     ],
+     [
+      22.0,
+      "red"
+     ],
+     [
+      50.0,
+      "blue"
+     ],
+     [
+      114.0,
+      "red"
+     ]
+    ],
+    "S": [
+     [
+      4.0,
+      "red"
+     ],
+     [
+      116.0,
+      "blue"
+     ]
+    ],
+    "W": [
+     [
+      3.0,
+      "red"
+     ],
+     [
+      58.0,
+      "blue"
+     ],
+     [
+      80.5,
       "red"
      ]
     ]
@@ -469,68 +869,68 @@
   {
    "strong": "home",
    "weak": "home",
-   "n": 175,
-   "won": 0.457,
+   "n": 174,
+   "won": 0.454,
    "expected": 0.494,
-   "vs_rating": -7.3
+   "vs_rating": -7.4
   },
   {
    "strong": "home",
    "weak": "travels",
-   "n": 208,
-   "won": 0.49,
-   "expected": 0.509,
-   "vs_rating": 0.0
+   "n": 205,
+   "won": 0.483,
+   "expected": 0.508,
+   "vs_rating": 0.2
   },
   {
    "strong": "travels",
    "weak": "travels",
-   "n": 106,
-   "won": 0.538,
-   "expected": 0.476,
-   "vs_rating": 9.5
+   "n": 105,
+   "won": 0.533,
+   "expected": 0.471,
+   "vs_rating": 8.7
   },
   {
    "strong": "travels",
    "weak": "home",
-   "n": 113,
-   "won": 0.398,
-   "expected": 0.456,
-   "vs_rating": -3.2
+   "n": 112,
+   "won": 0.402,
+   "expected": 0.457,
+   "vs_rating": -3.4
   }
  ],
  "risk": [
   {
    "from": 0,
    "to": 2,
-   "n": 37,
-   "lost": 0.135,
-   "kept": 0.73,
-   "neutral": 0.135
+   "n": 43,
+   "lost": 0.116,
+   "kept": 0.767,
+   "neutral": 0.116
   },
   {
    "from": 2,
    "to": 3,
-   "n": 122,
-   "lost": 0.221,
-   "kept": 0.697,
-   "neutral": 0.082
+   "n": 138,
+   "lost": 0.268,
+   "kept": 0.645,
+   "neutral": 0.087
   },
   {
    "from": 3,
    "to": 4,
-   "n": 116,
-   "lost": 0.345,
-   "kept": 0.578,
-   "neutral": 0.078
+   "n": 138,
+   "lost": 0.355,
+   "kept": 0.558,
+   "neutral": 0.087
   },
   {
    "from": 4,
    "to": 99,
-   "n": 82,
-   "lost": 0.439,
-   "kept": 0.451,
-   "neutral": 0.11
+   "n": 88,
+   "lost": 0.466,
+   "kept": 0.432,
+   "neutral": 0.102
   }
  ],
  "events": [
@@ -551,8 +951,18 @@
    "park": 0.128,
    "guard": 0.201,
    "lockers": 0.385,
+   "stolen": 0.286,
+   "toggles_read": 21
+  },
+  {
+   "event": "Harbor Havoc Signature",
+   "robot_matches": 33,
+   "trips": 1.79,
+   "park": 0.303,
+   "guard": 0.21,
+   "lockers": 0.273,
    "stolen": null,
-   "toggles_read": 13
+   "toggles_read": 19
   },
   {
    "event": "One World Signature",
@@ -567,12 +977,12 @@
   {
    "event": "Highlander Summit Signature",
    "robot_matches": 626,
-   "trips": 1.74,
+   "trips": 1.73,
    "park": 0.139,
-   "guard": 0.234,
-   "lockers": 0.241,
-   "stolen": 0.494,
-   "toggles_read": 83
+   "guard": 0.235,
+   "lockers": 0.24,
+   "stolen": 0.496,
+   "toggles_read": 117
   },
   {
    "event": "Illini Cornfield Clash Jr. (Fall 2026)",
@@ -581,18 +991,8 @@
    "park": 0.249,
    "guard": 0.215,
    "lockers": 0.215,
-   "stolen": 0.339,
-   "toggles_read": 124
-  },
-  {
-   "event": "Speedway Signature",
-   "robot_matches": 750,
-   "trips": 1.43,
-   "park": 0.175,
-   "guard": 0.201,
-   "lockers": 0.199,
-   "stolen": 0.143,
-   "toggles_read": 70
+   "stolen": 0.413,
+   "toggles_read": 126
   },
   {
    "event": "Smoky Mountain Forge Signature",
@@ -605,79 +1005,89 @@
    "toggles_read": 102
   },
   {
+   "event": "Speedway Signature",
+   "robot_matches": 750,
+   "trips": 1.42,
+   "park": 0.173,
+   "guard": 0.201,
+   "lockers": 0.199,
+   "stolen": 0.221,
+   "toggles_read": 95
+  },
+  {
    "event": "Great Lakes #1",
    "robot_matches": 145,
-   "trips": 1.24,
-   "park": 0.228,
+   "trips": 1.23,
+   "park": 0.234,
    "guard": 0.211,
    "lockers": 0.172,
-   "stolen": 0.297,
-   "toggles_read": 138
+   "stolen": 0.379,
+   "toggles_read": 290
   }
  ],
  "trip_success": {
-  "trips": 546,
-  "took": 140,
-  "held": 75,
+  "trips": 604,
+  "took": 177,
+  "held": 88,
   "by_time": [
    {
     "label": "Before 1:00",
-    "trips": 200,
-    "took": 69,
-    "held": 26
+    "trips": 229,
+    "took": 88,
+    "held": 31
    },
    {
     "label": "1:00 to 1:35",
-    "trips": 206,
-    "took": 53,
-    "held": 35
+    "trips": 213,
+    "took": 65,
+    "held": 38
    },
    {
     "label": "Last 25 seconds",
-    "trips": 140,
-    "took": 18,
-    "held": 14
+    "trips": 162,
+    "took": 24,
+    "held": 19
    }
   ],
   "by_level": {
    "local": [
     {
      "label": "Before 1:00",
-     "trips": 60,
-     "took": 25,
-     "held": 13
+     "trips": 74,
+     "took": 29,
+     "held": 15
     },
     {
      "label": "1:00 to 1:35",
-     "trips": 77,
-     "took": 17,
-     "held": 12
+     "trips": 79,
+     "took": 24,
+     "held": 13
     },
     {
      "label": "Last 25 seconds",
-     "trips": 52,
-     "took": 10,
-     "held": 8
+     "trips": 58,
+     "took": 11,
+     "held": 9
     }
    ],
    "signature": [
     {
      "label": "Before 1:00",
-     "trips": 140,
-     "took": 44,
-     "held": 13
+     "trips": 155,
+     "took": 59,
+     "held": 16
     },
     {
      "label": "1:00 to 1:35",
-     "trips": 129,
-     "took": 36,
-     "held": 23
+     "trips": 134,
+     "took": 41,
+     "held": 25
     },
     {
      "label": "Last 25 seconds",
-     "trips": 88,
-     "took": 8,
-     "held": 6
+     "trips": 104,
+     "took": 13,
+     "held": 10
     }
    ]
   }
@@ -686,77 +1096,77 @@
   "local": [
    {
     "label": "More than 0:45 left",
-    "n": 86,
-    "back": 0.512
+    "n": 148,
+    "back": 0.669
    },
    {
     "label": "0:45 to 0:20 left",
-    "n": 50,
-    "back": 0.4
+    "n": 131,
+    "back": 0.435
    },
    {
     "label": "Last 20 seconds",
-    "n": 27,
-    "back": 0.074
+    "n": 72,
+    "back": 0.083
    }
   ],
   "signature": [
    {
     "label": "More than 0:45 left",
-    "n": 147,
-    "back": 0.646
+    "n": 216,
+    "back": 0.653
    },
    {
     "label": "0:45 to 0:20 left",
-    "n": 92,
-    "back": 0.457
+    "n": 129,
+    "back": 0.473
    },
    {
     "label": "Last 20 seconds",
-    "n": 74,
-    "back": 0.081
+    "n": 104,
+    "back": 0.125
    }
   ]
  },
  "points_per_rating": 1.22,
- "win_slope": 0.0365,
- "favourite_wins": 0.707,
+ "win_slope": 0.0366,
+ "favourite_wins": 0.705,
  "official_matches": 878,
  "toggles": {
   "kept": {
-   "n": 289,
-   "won": 0.578,
-   "expected": 0.546,
-   "vs_rating": 9.4
+   "n": 341,
+   "won": 0.598,
+   "expected": 0.549,
+   "vs_rating": 11.6
   },
   "stolen": {
-   "n": 146,
-   "won": 0.308,
-   "expected": 0.441,
-   "vs_rating": -22.0
+   "n": 231,
+   "won": 0.325,
+   "expected": 0.435,
+   "vs_rating": -20.5
   },
   "neutral": {
-   "n": 59,
-   "won": 0.407,
-   "expected": 0.488,
-   "vs_rating": -4.2
+   "n": 75,
+   "won": 0.52,
+   "expected": 0.477,
+   "vs_rating": 4.1
   }
  },
  "steal_timing": [
-  1,
+  2,
   3,
   9,
-  9,
-  8,
-  18,
-  18,
+  17,
+  16,
+  22,
   23,
-  25,
-  18,
-  28,
-  20
+  31,
+  34,
+  44,
+  52,
+  55
  ],
- "steals_last20": 0.267,
+ "steals_last20": 0.347,
  "habits": [
   {
    "key": "trips",
@@ -764,9 +1174,9 @@
    "unit": "per trip",
    "how": "per match",
    "points": 1.4,
-   "lo": 0.0,
-   "hi": 3.0,
-   "common": 1.689,
+   "lo": -0.1,
+   "hi": 2.9,
+   "common": 1.686,
    "teams": 274
   },
   {
@@ -774,21 +1184,21 @@
    "name": "Trips to their Toggles in the last 25 s",
    "unit": "per trip",
    "how": "per match",
-   "points": 2.6,
-   "lo": -0.9,
-   "hi": 5.8,
+   "points": 2.3,
+   "lo": -1.4,
+   "hi": 5.3,
    "common": 0.456,
-   "teams": 252
+   "teams": 251
   },
   {
    "key": "far_end",
    "name": "Ending on their Toggle",
    "unit": "ending there",
    "how": "of matches",
-   "points": -3.8,
-   "lo": -10.5,
-   "hi": 2.4,
-   "common": 0.168,
+   "points": -3.3,
+   "lo": -9.9,
+   "hi": 2.8,
+   "common": 0.167,
    "teams": 196
   },
   {
@@ -798,8 +1208,8 @@
    "how": "of driver control",
    "points": -1.6,
    "lo": -2.6,
-   "hi": -0.5,
-   "common": 0.216,
+   "hi": -0.4,
+   "common": 0.217,
    "teams": 274
   },
   {
@@ -807,9 +1217,9 @@
    "name": "Ending on your own Toggle",
    "unit": "ending there",
    "how": "of matches",
-   "points": -11.2,
-   "lo": -17.7,
-   "hi": -4.1,
+   "points": -10.6,
+   "lo": -17.1,
+   "hi": -4.3,
    "common": 0.19,
    "teams": 206
   },
@@ -818,8 +1228,8 @@
    "name": "Parking in the Midfield",
    "unit": "ending there",
    "how": "of matches",
-   "points": 2.1,
-   "lo": -3.9,
+   "points": 1.6,
+   "lo": -5.1,
    "hi": 8.0,
    "common": 0.151,
    "teams": 178
@@ -830,8 +1240,8 @@
    "unit": "per 10% of driver control",
    "how": "of driver control",
    "points": -2.9,
-   "lo": -4.5,
-   "hi": -1.0,
+   "lo": -4.6,
+   "hi": -1.1,
    "common": 0.12,
    "teams": 272
   },
@@ -843,81 +1253,91 @@
    "points": 0.8,
    "lo": 0.0,
    "hi": 1.6,
-   "common": 0.394,
+   "common": 0.393,
    "teams": 274
   }
  ],
  "setups": [
   {
    "setup": "raider + raider",
-   "n": 30,
-   "won": 0.6,
-   "expected": 0.429,
-   "vs_rating": 16.2
+   "n": 31,
+   "won": 0.581,
+   "expected": 0.42,
+   "vs_rating": 16.9
   },
   {
    "setup": "raider + scorer",
-   "n": 149,
-   "won": 0.503,
+   "n": 146,
+   "won": 0.507,
    "expected": 0.515,
-   "vs_rating": 7.6
+   "vs_rating": 8.1
+  },
+  {
+   "setup": "locker + scorer",
+   "n": 214,
+   "won": 0.519,
+   "expected": 0.522,
+   "vs_rating": 4.1
+  },
+  {
+   "setup": "locker + locker",
+   "n": 51,
+   "won": 0.549,
+   "expected": 0.529,
+   "vs_rating": 2.9
+  },
+  {
+   "setup": "guard + raider",
+   "n": 116,
+   "won": 0.543,
+   "expected": 0.525,
+   "vs_rating": 2.9
   },
   {
    "setup": "locker + raider",
    "n": 88,
-   "won": 0.545,
-   "expected": 0.482,
-   "vs_rating": 4.3
-  },
-  {
-   "setup": "locker + scorer",
-   "n": 213,
-   "won": 0.516,
-   "expected": 0.522,
-   "vs_rating": 3.9
-  },
-  {
-   "setup": "locker + locker",
-   "n": 53,
-   "won": 0.547,
-   "expected": 0.523,
-   "vs_rating": 3.6
+   "won": 0.534,
+   "expected": 0.475,
+   "vs_rating": 2.5
   },
   {
    "setup": "scorer + scorer",
-   "n": 89,
+   "n": 87,
    "won": 0.517,
-   "expected": 0.525,
-   "vs_rating": 3.4
-  },
-  {
-   "setup": "guard + raider",
-   "n": 114,
-   "won": 0.553,
-   "expected": 0.529,
+   "expected": 0.531,
    "vs_rating": 2.2
   },
   {
    "setup": "guard + scorer",
-   "n": 194,
-   "won": 0.474,
-   "expected": 0.51,
-   "vs_rating": -3.8
+   "n": 198,
+   "won": 0.47,
+   "expected": 0.507,
+   "vs_rating": -3.9
   },
   {
    "setup": "guard + locker",
-   "n": 149,
-   "won": 0.436,
-   "expected": 0.495,
-   "vs_rating": -9.3
+   "n": 147,
+   "won": 0.442,
+   "expected": 0.499,
+   "vs_rating": -8.6
   },
   {
    "setup": "guard + guard",
-   "n": 72,
-   "won": 0.458,
-   "expected": 0.493,
-   "vs_rating": -13.7
+   "n": 73,
+   "won": 0.466,
+   "expected": 0.497,
+   "vs_rating": -12.7
   }
  ],
- "robot_matches": 2369
+ "robot_matches": 2377,
+ "auton_set": {
+  "set": {
+   "n": 378,
+   "held": 0.688
+  },
+  "yellow": {
+   "n": 195,
+   "held": 0.395
+  }
+ }
 }

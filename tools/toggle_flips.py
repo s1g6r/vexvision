@@ -33,15 +33,24 @@ def _pos(path, t):
     return np.interp(t, p[:, 0], p[:, 1]) * 1000, np.interp(t, p[:, 0], p[:, 2]) * 1000
 
 
-def obs_of(perc, topdown=None):
+def obs_of(perc, topdown=None, v3=None):
     """Toggle readings: the stream reader's, or for top-down local streams the wall-bar reader's
-    (tools/strategy/toggle2.py, saved in data/strategy/toggles_topdown/) where it saw more."""
+    (tools/strategy/toggle2.py, saved in data/strategy/toggles_topdown/), or the bar finder's re-read of the video
+    (tools/toggle_reread.py, saved in data/strategy/toggles_v3/), whichever saw that wall most."""
     obs = {q: [(t, c) for t, c in v] for q, v in (perc.get("toggle_obs") or {}).items()}
     for q, v in (topdown or {}).items():
         mine = [(t, c) for t, c, s, n in v if c]
         if len(mine) > sum(1 for _, c in obs.get(q, []) if c):
             obs[q] = mine
+    for q in v3_walls(v3):
+        obs[q] = [(t, c) for t, c in v3["obs"][q]]
     return obs
+
+
+def v3_walls(v3):
+    """walls the bar finder read in at least a quarter of its frames: its readings are used there (checked by eye,
+    see tools/toggle_reread.py), ahead of the older readers"""
+    return {q for q, v in ((v3 or {}).get("obs") or {}).items() if v and sum(1 for _, c in v if c) >= 0.25 * len(v)}
 
 
 def unblocked(perc, obs, robots, clear=CLEAR):
@@ -206,6 +215,10 @@ def bad_walls(items, reads=()):
 
 
 TOPDOWN = "data/strategy/toggles_topdown"
+V3 = "data/strategy/toggles_v3"
+def _v3(mid):
+    p = os.path.join(V3, mid + ".json")
+    return json.load(open(p)) if os.path.exists(p) else None
 # walls whose reads were checked frame by frame against the video (Dec 2026). Cornfield's bottom Toggle really does
 # show blue after some autonomous runs (a robot pushing it lands it on the wrong face), so the rule above would drop it.
 CHECKED = {("Illini Cornfield Clash Jr. (Fall 2026)", q) for q in "ESW"}
@@ -219,7 +232,7 @@ def main(raw, rdir, out_path):
     for f in sorted(glob.glob(os.path.join(rdir, "*.json"))):
         mid = os.path.basename(f)[:-5]
         pp = os.path.join(raw, mid + ".perc.json")
-        if mid == "index" or not os.path.exists(pp):
+        if mid == "index" or not os.path.exists(pp) or os.path.getsize(pp) == 0:
             continue
         R = json.load(open(f))
         if not isinstance(R, dict) or "robots" not in R:
@@ -227,6 +240,7 @@ def main(raw, rdir, out_path):
         td = os.path.join(TOPDOWN, mid + ".json")
         P = json.load(open(pp))
         if P.get("t_start") is not None:
+            # the "read wrong" test is for the old readers (the bar finder's walls skip it, see below)
             Ou = unblocked(P, obs_of(P, json.load(open(td)) if os.path.exists(td) else None), R["robots"])
             ae.append((R.get("event"), auton_end(P, Ou))); rd.append((R.get("event"), auton_reads(P, Ou)))
         files.append((f, mid, pp, td))
@@ -235,13 +249,21 @@ def main(raw, rdir, out_path):
     print("walls read wrong, skipped:", sorted(BAD))
     for f, mid, pp, td in files:
         R = json.load(open(f)); P = json.load(open(pp))
-        O = obs_of(P, json.load(open(td)) if os.path.exists(td) else None)
-        bad = {q for (ev, q) in BAD if ev == R.get("event")}
+        O = obs_of(P, json.load(open(td)) if os.path.exists(td) else None, _v3(mid))
+        V = _v3(mid)
+        # Walls the bar finder re-read skip the "read wrong" test: it was checked by eye (94 of 94 readings right on
+        # five matches, two camera set-ups), and on some fields a Toggle isn't reset between matches, so it really
+        # does start in the other alliance's colour, which the test would take for a misread.
+        mine = v3_walls(V)
+        bad = {q for (ev, q) in BAD if ev == R.get("event") and q not in mine}
         fl = flips(P, R["robots"], {(x["q"], x["t"]) for x in SPLIT.get(mid, [])}, driver=R.get("driver") or 15.0, bad=bad, obs=O)
         # the old colour-change events were unreliable and unused; flips replace them
         R["events"] = [e for e in R["events"] if e.get("type") not in ("toggle", "flip", "half")] + fl
         R["events"].sort(key=lambda e: e["t"])
-        R["toggles"] = series(P, unblocked(P, O, R["robots"]), R.get("driver") or 15.0, bad, fl, R["robots"])
+        U = unblocked(P, O, R["robots"])
+        if mine:   # the bar finder needs a long thin bar right at the Toggle, so only a robot on top of it hides it
+            U.update({q: v for q, v in unblocked(P, {q: O[q] for q in mine}, R["robots"], clear=350.0).items()})
+        R["toggles"] = series(P, U, R.get("driver") or 15.0, bad, fl, R["robots"])
         json.dump(R, open(f, "w"), separators=(",", ":"))
         allf[mid] = fl; n += sum(e["type"] == "flip" for e in fl)
     json.dump(allf, open(out_path, "w"), indent=0)

@@ -59,3 +59,5 @@ an empty clock pill.
     also scrolls so the current page is visible (Event prep was cut off at the right edge).
 12. Skeptic, Read a frame with your own screenshot: works (4 robots, field lined up, 9.5 s in a headless browser).
     Robots whose alliance colour wasn't read said "Robot 1" twice; the label now says the colour wasn't read.
+13. Skeptic, root cause of round 1. Built a new Toggle reader (bar finder) and re-read 188 matches; far-wall Toggle
+    colours now on 245 replays (was 134), near wall 209 (was 112), Great Lakes on all four walls. Details in LOG.md.
