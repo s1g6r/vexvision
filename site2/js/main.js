@@ -981,7 +981,7 @@ function showEvent(eid, me) {
   out.innerHTML = evHeader(ev, eid, me)
     + (here ? (mine.length ? matches(ev, me, mine) : `<p class="scout-note">The match schedule for this event isn't out yet.${known.length ? "" : " The pick list below is ready now."}</p>`) : "")
     + (!mine.length && known.length ? `<h4 class="disp" style="font-size:34px;margin:30px 0 4px">Teams to know</h4>
-      <p class="scout-note">The strongest teams here that we've watched${ev.matches.length ? "" : ", so you know their autons before the schedule comes out"}.</p>
+      <p class="scout-note">The highest-rated teams here that we've watched${ev.matches.length ? "" : ", so you know their autons before the schedule comes out"}.</p>
       <div class="pm-grid know">${known.map((t) => teamCard(t.n, "", ev, here ? me : null, false)).join("")}</div>` : "")
     + noVideo(ev, me) + thinVideo(ev, me)
     + evPick(ev, eid, me);
@@ -2007,16 +2007,19 @@ function storyOf(R) {
   const result = o && o.rs != null ? (o.rs === o.bs ? `It finished tied at ${o.rs} (official result).` : `${o.rs > o.bs ? "Red" : "Blue"} won ${Math.max(o.rs, o.bs)}–${Math.min(o.rs, o.bs)} (official result).`) : "";
   for (const [q, ser] of Object.entries(R.toggles || {})) {
     const ss = ser.filter(([t]) => t <= end); if (!ss.length || !WN[q]) continue;
-    const [own, wall] = WN[q], last = ss[ss.length - 1][1];
+    const [own, wall] = WN[q], last = ss[ss.length - 1][1], seenAt = ss[ss.length - 1][0];
+    if (end - seenAt > 20) { // the camera lost this wall well before the end: say when, claim nothing about the buzzer
+      if (last !== own) bits.push(`${Cap(own)}'s ${wall} Toggle was ${last === "red" || last === "blue" ? last : "unset"} the last time the camera could read it, with ${clock(seenAt)}.`);
+      continue; }
     if ((last === "red" || last === "blue") && last !== own) {
       let k = ss.length - 1; while (k > 0 && ss[k - 1][1] === last) k--;
       bits.push(`${Cap(own)}'s ${wall} Toggle ended ${last}${k > 0 && ss[k][0] > drv ? `, taken with ${clock(ss[k][0])}` : ""}, so every yellow half in that quadrant counted for ${last}.`);
     } else if (last !== own && last !== "red" && last !== "blue") bits.push(`${Cap(own)}'s ${wall} Toggle wasn't set at the buzzer, so its quadrant's yellows counted for nobody.`);
   }
   const cnt = { red: 0, blue: 0 };
-  for (const r of R.robots || []) { const p = r.path.filter((x) => x[0] <= end).pop(); if (p && Math.abs(p[1]) + Math.abs(p[2]) <= 0.6096) cnt[r.alliance]++; }
+  for (const r of R.robots || []) { const p = r.path.filter((x) => x[0] <= end).pop(); if (p && p[0] >= end - 10 && Math.abs(p[1]) + Math.abs(p[2]) <= 0.6096) cnt[r.alliance]++; }
   if (cnt.red || cnt.blue) bits.push(`Midfield at the buzzer: red ${cnt.red}, blue ${cnt.blue}, so the Center Goal's yellows went to ${cnt.red === cnt.blue ? "nobody" : cnt.red > cnt.blue ? "red" : "blue"}.`);
-  return bits.length ? `${result ? result + " " : ""}At the buzzer, as far as the camera can tell: ${bits.join(" ")}` : "";
+  return bits.length ? `${result ? result + " " : ""}As far as the camera can tell: ${bits.join(" ")}` : "";
 }
 rpRoot.addEventListener("replay-meta", (e) => { const R = e.detail;
   { const st = document.getElementById("rp-story"), txt = storyOf(R); if (st) { st.textContent = txt; st.hidden = !txt; } }
