@@ -330,3 +330,4 @@ tips. Print checks keep the one-page plan on one page.
      header, plan-against jumping to your scheduled match, shortlist from team pages), accessibility (heading
      levels, axe clean), and wide-screen alignment. The forecast's "from the final rankings / current rankings"
      wording follows the event's status, checked on a simulated live event.
+111. Phone user on mobile data: the frame reader's own-screenshot mode downloads about 28 MB of models; the phone teaser now says so before you tap.
