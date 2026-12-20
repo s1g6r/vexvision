@@ -101,7 +101,13 @@ p{margin:0}.mute{color:var(--mute)}
 .uses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-top:clamp(28px,4vw,48px)}
 .uses a{display:flex;flex-direction:column;gap:6px;padding:18px 20px 20px;border-radius:22px;background:var(--panel);border:1px solid var(--line);color:inherit;text-decoration:none;transition:border-color .2s,transform .2s}
 .uses a:hover{border-color:color-mix(in oklab,var(--gold) 55%,var(--line));transform:translateY(-2px)}
-.uses small{font-size:12.5px;color:var(--gold);letter-spacing:.02em}.uses b{font:800 30px/1 "Big Shoulders Display",sans-serif}.uses span{font-size:14.5px;line-height:1.45;color:var(--mute)}
+.uses small{font-size:12.5px;color:var(--gold);letter-spacing:.02em}.uses b{font:800 30px/1 "Big Shoulders Display",sans-serif}
+.event-day{padding-top:clamp(28px,4vw,44px)}.ed-h{font:800 30px/1 "Big Shoulders Display",sans-serif;margin:0 0 14px;letter-spacing:.01em}
+.ed-steps{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:ed}
+.ed-steps li{counter-increment:ed;font-size:14.5px;line-height:1.5;color:var(--mute);padding-top:12px;border-top:1px solid var(--line)}
+.ed-steps li::before{content:counter(ed);display:block;font:800 22px/1 "Big Shoulders Display",sans-serif;color:var(--gold);margin-bottom:6px}
+.ed-steps b{color:var(--ink);font-weight:600}.ed-steps a{color:var(--ink)}
+@media(max-width:900px){.ed-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.ed-steps{grid-template-columns:1fr}}.uses span{font-size:14.5px;line-height:1.45;color:var(--mute)}
 @media(max-width:900px){.uses{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.uses{gap:10px}.uses a{padding:13px 14px;border-radius:18px;gap:4px}.uses b{font-size:23px}.uses span{font-size:12.5px;line-height:1.35}.uses small{font-size:11.5px}}
 @media(prefers-reduced-motion:reduce){.uses a{transition:none}.uses a:hover{transform:none}}
@@ -598,7 +604,7 @@ details .off-head > b{display:none}
 .rep-sec h4.sub{margin-top:18px}
 
 /* one view at a time: each menu item is its own page instead of one long scroll (Dec 19, laptop feedback) */
-body[data-view]:not([data-view="home"]) main > .hero,body[data-view]:not([data-view="home"]) main > .ticker,body[data-view]:not([data-view="home"]) main > .uses,body[data-view]:not([data-view="home"]) main > #replay,
+body[data-view]:not([data-view="home"]) main > .hero,body[data-view]:not([data-view="home"]) main > .ticker,body[data-view]:not([data-view="home"]) main > .uses,body[data-view]:not([data-view="home"]) main > .event-day,body[data-view]:not([data-view="home"]) main > #replay,
 body[data-view]:not([data-view="read"]) main > #read,body[data-view]:not([data-view="teams"]) main > #teams,
 body[data-view]:not([data-view="plan"]) main > #plan,body[data-view]:not([data-view="prep"]) main > #prep{display:none}
 body[data-view]:not([data-view="home"]) main > .sec{padding-top:calc(68px + clamp(24px,4vh,48px))}
@@ -653,6 +659,15 @@ body[data-view]:not([data-view="home"]) main > .sec{padding-top:calc(68px + clam
   <a href="#prep" data-uses="pick"><small>Alliance selection</small><b>Pick list</b><span>Who fits with you, your shortlist, and each team's chance of still being there when you choose.</span></a>
   <a href="#teams"><small>Any team, any time</small><b>Scouting report</b><span>How it scores, its autons, its Toggle fights and how its losses went, with clips to check.</span></a>
 </nav>
+<div class="wrap event-day">
+  <h2 class="ed-h">At an event, in order</h2>
+  <ol class="ed-steps">
+    <li><b>The night before.</b> Open <a href="#prep">Event prep</a> for your event: read Teams to know and shortlist the teams you'd pick.</li>
+    <li><b>Before each match.</b> Your next match is open at the top of Event prep, with its six-line plan. Send it to your partner from <a href="#plan">Game plan</a>.</li>
+    <li><b>In the stands.</b> Add notes on the team cards, and watch the teams the site has little or no video of; Event prep lists their matches.</li>
+    <li><b>Alliance selection.</b> The pick list keeps your shortlist on top, shows who's likely still there, and moves teams down as you mark them picked.</li>
+  </ol>
+</div>
 
 <section class="sec replay" id="replay"><div class="wrap">
   <div class="head">

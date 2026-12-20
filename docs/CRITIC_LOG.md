@@ -376,3 +376,4 @@ tips. Print checks keep the one-page plan on one page.
 144. Phone check of the new "seen in only one or two matches" box: reads cleanly.
 145. Live site check after the thin-video change: passes.
 146. Teams to know cards say "On your shortlist" for teams you've shortlisted for that event.
+147. The user's worry, again: people may miss features. The home page now has "At an event, in order" under the four tiles: the night before (Event prep, shortlist), before each match (next match's plan, send to partner), in the stands (notes, watch thin-video teams), alliance selection (pick list). Home only.
