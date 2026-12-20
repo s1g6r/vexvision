@@ -276,3 +276,5 @@ camera can tell" or give counts).
     "picked". New "Shortlist" button on every pick-list row: shortlisted teams stay at the top (gold edge) above the
     rest of the available teams, whatever the sort, and are saved per event on that device. On phones the button
     sits inside the opened row so the row stays one clean line.
+85. Captain with a shortlist: the forecast line now starts with each shortlisted team's chance of still being there
+    when you choose ("Your shortlist: 2360C (51% there), 2360A (likely gone)").
