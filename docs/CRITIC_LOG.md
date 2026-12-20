@@ -304,3 +304,4 @@ tips. Print checks keep the one-page plan on one page.
     keyboard keys.
 97. Game plan with the same team typed twice ("2360A & 2360A vs...") built a nonsense plan. It now asks for four different teams.
 98. Event prep for a finished event with a team that wasn't there said "before the schedule comes out"; that part now only shows before a schedule exists.
+99. Pipeline: tools/finalize.py now runs the buzzer summaries after it merges the replay index, so new replays get "How its losses went" data without a manual step.

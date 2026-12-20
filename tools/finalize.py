@@ -28,6 +28,7 @@ def main():
         # no video here (read on the PC or the Mac): a 3D replay without the broadcast stills
         run("tools.export_replay", os.path.join(raw, i + ".json"), vid,
             "--out", rep, f"--id={i}", "--meta", json.dumps(meta), *([] if os.path.exists(vid) else ["--no-stills"]))
+    run("tools.buzzer", rep)               # buzzer summaries for "How its losses went" (merge_index rewrote index.json)
     run("tools.team_stats", "--raw", raw, "--index", os.path.join(rep, "index.json"),
         "--out", os.path.join(os.path.dirname(rep.rstrip("/")), "team_stats.json"), "--extra", *extra)
 
