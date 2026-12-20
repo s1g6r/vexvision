@@ -1660,7 +1660,7 @@ function storyOf(R) {
   const o = OFF.matches?.[R.id], drv = R.driver ?? 15, end = drv + 105, bits = [];
   const clock = (t) => { const c = Math.max(0, Math.round(t <= 15 ? t : 15 + (t - drv))), l = Math.max(0, 120 - c); return `${Math.floor(l / 60)}:${String(l % 60).padStart(2, "0")} left`; };
   const WN = { S: ["red", "bottom"], W: ["red", "left"], N: ["blue", "bottom"], E: ["blue", "left"] }, Cap = (x) => x[0].toUpperCase() + x.slice(1);
-  if (o && o.rs != null) bits.push(o.rs === o.bs ? `It finished tied at ${o.rs}.` : `${o.rs > o.bs ? "Red" : "Blue"} won ${Math.max(o.rs, o.bs)}–${Math.min(o.rs, o.bs)}.`);
+  const result = o && o.rs != null ? (o.rs === o.bs ? `It finished tied at ${o.rs} (official result).` : `${o.rs > o.bs ? "Red" : "Blue"} won ${Math.max(o.rs, o.bs)}–${Math.min(o.rs, o.bs)} (official result).`) : "";
   for (const [q, ser] of Object.entries(R.toggles || {})) {
     const ss = ser.filter(([t]) => t <= end); if (!ss.length || !WN[q]) continue;
     const [own, wall] = WN[q], last = ss[ss.length - 1][1];
@@ -1672,10 +1672,10 @@ function storyOf(R) {
   const cnt = { red: 0, blue: 0 };
   for (const r of R.robots || []) { const p = r.path.filter((x) => x[0] <= end).pop(); if (p && Math.abs(p[1]) + Math.abs(p[2]) <= 0.6096) cnt[r.alliance]++; }
   if (cnt.red || cnt.blue) bits.push(`Midfield at the buzzer: red ${cnt.red}, blue ${cnt.blue}, so the Center Goal's yellows went to ${cnt.red === cnt.blue ? "nobody" : cnt.red > cnt.blue ? "red" : "blue"}.`);
-  return bits.length > 1 ? bits.join(" ") : "";
+  return bits.length ? `${result ? result + " " : ""}At the buzzer, as far as the camera can tell: ${bits.join(" ")}` : "";
 }
 rpRoot.addEventListener("replay-meta", (e) => { const R = e.detail;
-  { const st = document.getElementById("rp-story"), txt = storyOf(R); if (st) { st.textContent = txt ? `At the buzzer, as far as the camera can tell: ${txt}` : ""; st.hidden = !txt; } }
+  { const st = document.getElementById("rp-story"), txt = storyOf(R); if (st) { st.textContent = txt; st.hidden = !txt; } }
   document.getElementById("rp-sub").innerHTML = `${esc(R.match)} at ${esc(R.event)}: <span style="color:var(--red)">${R.red.join(" &amp; ")}</span> vs <span style="color:var(--blue)">${R.blue.join(" &amp; ")}</span>, followed for the whole match from one YouTube video.${R.stills && R.stills.n ? " The broadcast plays in the corner with the same four robots marked, so you can check it against the real thing." : ""}${R.robots.some((r) => r.named === false) ? " Robot plates are too small to read on this stream, so partners we can't tell apart are shown as Red 1 and Red 2." : ""}${(() => { const y = IDX.find((x) => x.id === R.id)?.yt; return y ? ` <a class="rp-fix" href="https://www.youtube.com/watch?v=${encodeURIComponent(y[0])}&t=${y[1]}s" target="_blank" rel="noopener">Watch autonomous on YouTube</a> ·` : ""; })()} <a class="rp-fix" href="${fixLink(R)}" target="_blank" rel="noopener">Wrong team on a robot? Tell us</a>`; });
 /* a prefilled GitHub issue: which match, what the replay shows, and room to say what's wrong */
 function fixLink(R) {

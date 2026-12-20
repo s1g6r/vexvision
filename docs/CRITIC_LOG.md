@@ -38,3 +38,6 @@ Each round: task → worst problem found → fix → site check → commit → d
    report opened with the big "Look up who you play next" header, and "Official results" was a heading inside a
    section with the same name. The header now hides once a team is showing (search box stays), the inner repeat is
    gone, and on phones the team name no longer lands under the two-row top bar (landing offset now follows the bar).
+7. Rookie, Event prep before an event: honest and clear (3 of 32 teams scouted, says why, lists the rest). No change.
+8. Skeptic, replay headline. "At the buzzer, as far as the camera can tell: Blue won 100–52" credited the official
+   score to the camera. Now: "Blue won 100–52 (official result). At the buzzer, as far as the camera can tell: ...".
