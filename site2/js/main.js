@@ -974,7 +974,7 @@ const bar = (v, cls = "", label = true) => `<span class="bar ${cls}"><i style="w
 /* which report section a summary sentence belongs to, so each sentence is said once, next to its detail */
 const sentenceFor = (R) => {
   const by = { auton: [], goals: [], robot: [], driver: [] };
-  for (const x of R.summary || []) {
+  for (const x of new Set(R.summary || [])) {
     if (/autonomous/i.test(x)) by.auton.push(x);
     else if (/speed|fastest|faster|quicker|slower/i.test(x)) by.robot.push(x);
     else if (/Goal|colour|yellow|gambler/i.test(x) && !/Toggle/.test(x)) by.goals.push(x);

@@ -545,6 +545,10 @@ def ranks(out):
             r["summary"].insert(min(3, len(r["summary"])), "Takes its time between Goals compared with most robots.")
         elif kv is not None and kv >= 0.8 and not sc:      # with scoring read, Pins say more than visits
             r["summary"].insert(min(3, len(r["summary"])), "One of the busiest robots at the Goals.")
+    # running ranks() again on reports that already have these lines (the report merge does) must not repeat them
+    for r in out.values():
+        if r.get("summary"):
+            r["summary"] = list(dict.fromkeys(r["summary"]))
 
 def main():
     ap = argparse.ArgumentParser()

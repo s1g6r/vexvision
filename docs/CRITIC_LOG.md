@@ -355,3 +355,8 @@ tips. Print checks keep the one-page plan on one page.
      visit), text sweeps over 50 random plans and event pages with a site-check guard, render speed on a slow
      phone, share sheet on phones for plans/notes/replays, and "pick up where you left off".
 131. Coach reading a report: "Its alliance wins the autonomous bonus: 32% of its matches" sat beside a big "24%", which was actually the share of teams it beats. Ranking numbers now read "beats 24%" (autonomous bonus and the speed ranks).
+132. Coach reading a report: "Takes its time between Goals compared with most robots" appeared twice, and the
+     Pins sentence too. Cause: my report merge on Dec 20 ran the ranking step on reports that already had its
+     lines, so every team (465 of 465) got some summary lines twice. Removed the repeats from reports.json (nothing
+     else in the file changed), made the ranking step skip lines a report already has, and the page drops any
+     repeat as well.
