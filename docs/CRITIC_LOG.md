@@ -188,3 +188,4 @@ checking claims for small samples.
     out across every replay: losing alliances ended with one of their own Toggles in the other colour 54% of the time,
     winners 25% (690 alliance-matches with Toggles read). Losing the Midfield count barely differs (25% vs 22%), so the
     plan no longer suggests "win the Midfield" from a team's losses. The team section now quotes the league numbers.
+    Strategy doc updated to match (rev 103): new summary bullet with the 54% / 25% loser-winner Toggle numbers.
