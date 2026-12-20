@@ -947,6 +947,13 @@ function noVideo(ev, me) {
   return `<div class="novid"><b>No usable video yet of ${none.length} of the ${ev.teams.length} teams here,</b> so there's nothing to scout them from. Most of them only play at events nobody streams. If you can film their matches at a league night (one phone, up high, whole field in view, one clip per match), they can be read like any streamed match.
     <span class="novid-list">${none.slice(0, 24).map((t) => `<a href="#team-${esc(t.n)}">${esc(t.n)}</a>`).join("")}${none.length > 24 ? `<span>and ${none.length - 24} more</span>` : ""}</span>${watchLive(ev, none)}</div>`;
 }
+// teams seen in only one or two matches: their lines here rest on very little, so they're worth watching too
+function thinVideo(ev, me) {
+  const thin = ev.teams.filter((t) => t.n !== me && REP[t.n] && (REP[t.n].n ?? 0) < 3).sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
+  if (!thin.length) return "";
+  return `<div class="novid"><b>Seen in only one or two matches: ${thin.length} team${thin.length === 1 ? "" : "s"} here,</b> so what the site says about them rests on very little.
+    <span class="novid-list">${thin.slice(0, 24).map((t) => `<a href="#team-${esc(t.n)}">${esc(t.n)}</a>`).join("")}${thin.length > 24 ? `<span>and ${thin.length - 24} more</span>` : ""}</span>${watchLive(ev, thin)}</div>`;
+}
 // with a schedule out: the matches still to play where those teams are on the field, so a scout in the stands can watch them
 function watchLive(ev, none) {
   const set = new Set(none.map((t) => t.n)), rows = [];
@@ -969,7 +976,7 @@ function showEvent(eid, me) {
     + (!mine.length && known.length ? `<h4 class="disp" style="font-size:34px;margin:30px 0 4px">Teams to know</h4>
       <p class="scout-note">The strongest teams here that we've watched${ev.matches.length ? "" : ", so you know their autons before the schedule comes out"}.</p>
       <div class="pm-grid know">${known.map((t) => teamCard(t.n, "", ev, here ? me : null, false)).join("")}</div>` : "")
-    + noVideo(ev, me)
+    + noVideo(ev, me) + thinVideo(ev, me)
     + evPick(ev, eid, me);
   alt("prep")?.after?.(out, ev, me, mine);
 }
