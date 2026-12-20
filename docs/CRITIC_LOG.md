@@ -200,3 +200,9 @@ checking claims for small samples.
     pattern holds (3+ losses).
 59. Phone user: the five-page menu doesn't fit a phone, and the cut-off edge looked like a layout bug rather than
     "there's more". Both ends now fade out, the usual sign a row scrolls.
+60. Skeptic on the speed check ("8995H is about 0.8 ft/s faster"): top speeds spread about 1.25 ft/s across the 461
+    tracked teams, and the call needs a 0.6 ft/s gap, so it's not reading noise as a difference. No change.
+
+Goal check after 60 rounds: on target. 51-60 built the "how its losses went" thread end to end (buzzer summaries,
+team section, league baseline 54% vs 25%, plan and Event prep lines, strategy doc rev 103) and kept trimming
+first-screen clutter on phones. Next: a last pass on what a returning user sees first on each page, DESIGN.md notes.
