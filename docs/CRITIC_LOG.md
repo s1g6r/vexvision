@@ -407,3 +407,4 @@ tips. Print checks keep the one-page plan on one page.
 170. Goal check after 170 rounds: on target. 161-170: accessibility (pick-row button outside its header, readable team-label colours, headings on phone pages), a no-change official re-check, the shortlist compare page, and plan wording that reads right for the partner team too.
 171. Same partner-reading fix for the Speed check notes: they compared the opponents with "you" meaning only the first team; they now name it ("2360H is about 0.6 ft/s faster than 2360A flat out").
 172. Compare page: added top speed and time between Goals (both from tracked video).
+173. Teams search: typing "499R vs 355V" (or a comma list, up to four) opens the compare page; the box's placeholder says so.

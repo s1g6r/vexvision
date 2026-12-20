@@ -1294,6 +1294,9 @@ q.addEventListener("keydown", (e) => {
 q.addEventListener("blur", () => setTimeout(() => sugg.classList.remove("open"), 150));
 $("#find").addEventListener("submit", (e) => {
   e.preventDefault();
+  // "499R vs 355V" (or "499R, 355V") opens the side-by-side compare
+  const many = q.value.trim().toUpperCase().split(/\s*(?:,|\bVS\.?\b|\bAND\b|&)\s*|\s+/).filter((x) => /^\d{1,5}[A-Z]?$/.test(x));
+  if (many.length >= 2) { location.hash = "compare-" + many.slice(0, 4).join("-"); return; }
   const s = q.value.trim().toUpperCase().replace(/\s+/g, "");
   if (!s) return q.focus();
   location.hash = "team-" + (T.has(s) || OFF.teams?.[s] || !list[cur] ? s : list[cur].id);
