@@ -272,3 +272,7 @@ camera can tell" or give counts).
     Lakes #1 had grown to 20 pages (each match spilling its team cards onto a second page). Printing now leaves out
     the cards' links, source line and tags and uses smaller text and field pictures: 16 pages, each match on its
     own page except the first, which shares a page with the event header.
+84. Captain the night before alliance selection: there was no way to mark "these are the teams we want", only
+    "picked". New "Shortlist" button on every pick-list row: shortlisted teams stay at the top (gold edge) above the
+    rest of the available teams, whatever the sort, and are saved per event on that device. On phones the button
+    sits inside the opened row so the row stays one clean line.
