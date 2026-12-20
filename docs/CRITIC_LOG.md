@@ -325,3 +325,4 @@ tips. Print checks keep the one-page plan on one page.
 106. Big screen (1920 px): pages hold up; the home page's "Replay intro" chip floated out at the window edge instead of lining up with the menu. Aligned to the page edge now.
 107. "Plan a match against X" now jumps straight to the full plan when your team has a scheduled match against X coming up (partner and the other opponent filled in); otherwise it fills what it can as before.
 108. Pit crew during an event: the next match's header now says how many qualification matches are left before it ("2 matches before this one", "Up next"), once results have started coming in. Tested by replaying Great Lakes #1 as if it were live from Qual 20.
+109. Phone Event prep on event day (simulated): the event header took a third of the screen. Its facts now sit on two short lines under a smaller title, so the next match's plan starts higher.
