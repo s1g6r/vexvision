@@ -1725,9 +1725,19 @@ function setView(v) {
     if (row && cur) row.scrollLeft = Math.max(0, cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2); }
   window.scrollTo(0, 0);
 }
+// the last plan, event or team you opened, offered on the home page next time
+function rememberPlace(h) {
+  const lab = h.startsWith("plan-") ? (() => { const [a, b2, c, d] = h.slice(5).toUpperCase().split("-"); return d ? `the plan for ${a} & ${b2} vs ${c} & ${d}` : null; })()
+    : h.startsWith("event-") ? (() => { const [, eid, ...r] = h.split("-"); const ev = OFF.events[eid]; return ev ? `${ev.short.replace(/ \(Fall 2026\)$/, "")}${r.join("-") ? ` for ${r.join("-").toUpperCase()}` : ""}` : null; })()
+    : h.startsWith("team-") && h.length > 5 ? `${h.slice(5).toUpperCase()}'s team page` : null;
+  if (lab) try { localStorage.setItem("vv-last", JSON.stringify({ h, lab })); } catch {}
+}
+{ try { const L = JSON.parse(localStorage.getItem("vv-last") || "null"); const el = document.getElementById("h-resume");
+  if (L && el) { el.innerHTML = `Pick up where you left off: <a href="#${esc(L.h)}">${esc(L.lab)}</a>`; el.hidden = false; } } catch {} }
 var tsWaiting = false;
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
+  rememberPlace(h);
   setView(viewOf(h));
   // team, event and plan pages read team_stats.json: until it lands, say so rather than draw a page with gaps
   if (!window.__tsReady && (/^(team-.|report-.|event-|plan-)/.test(h) || h === "teams")) {

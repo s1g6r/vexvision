@@ -76,6 +76,7 @@ p{margin:0}.mute{color:var(--mute)}
 .hero h1{font:600 clamp(26px,2.6vw,38px)/1.12 Geist,sans-serif;letter-spacing:-.02em;max-width:17em;margin:0 0 14px;text-wrap:balance}
 .hero .lede{color:#c9c2b5;max-width:34em;margin-bottom:22px}
 .hero .now{margin-top:22px;font-size:13.5px;color:var(--mute)}.hero .now b{font-weight:600;color:#d7d0c3}.hero .now .r{color:var(--red);font-weight:600}.hero .now .b{color:var(--blue);font-weight:600}
+.hero .resume{margin-top:8px}.hero .resume a{color:var(--gold)}
 .hero .ctas{display:flex;gap:10px;flex-wrap:wrap}
 .readout{width:min(360px,100%);background:rgba(21,20,18,.78);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:16px 18px;font-size:14px}
 .readout header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;color:var(--mute);font-size:13px}
@@ -636,6 +637,7 @@ body[data-view]:not([data-view="home"]) main > .sec{padding-top:calc(68px + clam
       <p class="lede">vexvision rebuilds every streamed VEX Override match in 3D, then turns it into scouting: how each team plays, a plan for your next match, and who to pick.</p>
       <div class="ctas"><a class="btn solid" href="#plan">Plan a match</a><a class="btn ghost" href="#replay">Watch a match rebuilt</a></div>
       <p class="now" id="h-now"></p>
+      <p class="now resume" id="h-resume" hidden></p>
     </div>
 
   </div>

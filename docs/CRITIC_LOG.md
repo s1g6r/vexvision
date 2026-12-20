@@ -350,3 +350,4 @@ tips. Print checks keep the one-page plan on one page.
 126. Phone user sending a plan to their partner team: "Copy a link to this plan" and "Share this moment" now open the phone's share sheet (text, AirDrop, Discord...) on touch devices; laptops still copy the link.
 127. Same for "Copy my notes for this event" on phones: it opens the share sheet with the notes as text, so a scout can send them straight to the captain.
 128. On phones those buttons now say what they do: "Send this plan", "Send my notes for this event".
+129. Phone user coming back between matches: the home page now offers "Pick up where you left off" with the last plan, event or team page opened.
