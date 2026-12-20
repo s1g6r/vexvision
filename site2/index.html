@@ -19,14 +19,15 @@
 <link rel="modulepreload" href="js/options.js">
 <!-- the 3D library is preloaded only when the site opens on a page that shows 3D (front page, replay, Read a frame);
      elsewhere main.js fetches it a few seconds after the scouting data -->
-<script>(function(){var h=decodeURIComponent(location.hash.slice(1));if(/^(plan(-|$)|event-|prep$|team-|report-|compare-|teams$|result$)/.test(h))return;
-["js/field3d.js","js/vendor/three.module.js","js/vendor/three.core.js","js/replay.js"].forEach(function(u){var l=document.createElement("link");l.rel="modulepreload";l.href=u;l.fetchPriority="low";document.head.appendChild(l)})})()</script>
+<script>window.__pre3d=function(){if(window.__pre3dDone)return;window.__pre3dDone=1;["js/field3d.js","js/vendor/three.module.js","js/vendor/three.core.js","js/replay.js"].forEach(function(u){var l=document.createElement("link");l.rel="modulepreload";l.href=u;document.head.appendChild(l)})};
+/* Read a frame: at once. The front page: once its photo has loaded (the inline script after the photo), so the photo isn't sharing the line */
+if(decodeURIComponent(location.hash.slice(1))==="read")window.__pre3d();</script>
 <!-- the data files start with the page (main.js fetches the same URLs). On the front page the big hero photo is what
      people see first, so the data goes at low priority there and the photo gets the line; team_stats.json is only read
      by team pages, so it's preloaded only when the site opens on one -->
 <script>(function(){var h=decodeURIComponent(location.hash.slice(1)),front=!/^(plan(-|$)|event-|prep$|team-|report-|compare-|teams$|result$|read$)/.test(h),
-f=["data/frames.json","data/official.json","data/reports_lite.json","data/replays/index.json"];if(/^(team-.|report-.)/.test(h))f.push("data/team_stats.json");
-f.forEach(function(u,i){var l=document.createElement("link");l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href=u;if(front&&i)l.fetchPriority="low";document.head.appendChild(l)})})()</script>
+f=front?["data/frames.json"]:["data/frames.json","data/official.json","data/reports_lite.json","data/replays/index.json"];if(/^(team-.|report-.)/.test(h))f.push("data/team_stats.json");
+f.forEach(function(u){var l=document.createElement("link");l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href=u;document.head.appendChild(l)})})()</script>
 <style>
 /* VOICE  a broadcast truck's replay desk: calm,exact,a little theatrical
    IDEA   the stream turns into a model of the match you can walk around
@@ -662,7 +663,7 @@ body[data-view]:not([data-view="home"]) main > .sec{padding-top:calc(68px + clam
   <div class="giant disp" aria-hidden="true">VEXVISION</div>
   <img class="photo" id="h-photo" data-src="data/frames/hero.jpg" alt="Qual 19 at the Great Planes Signature event, as broadcast">
   <script>/* the big broadcast photo is only fetched when the page opens on the front page (main.js loads it later if you go there) */
-  (function(){var h=decodeURIComponent(location.hash.slice(1));if(!/^(plan(-|$)|event-|prep$|team-|report-|compare-|teams$|result$|read$)/.test(h)){var i=document.getElementById("h-photo");i.fetchPriority="high";i.src=i.dataset.src}})()</script>
+  (function(){var h=decodeURIComponent(location.hash.slice(1));if(!/^(plan(-|$)|event-|prep$|team-|report-|compare-|teams$|result$|read$)/.test(h)){var i=document.getElementById("h-photo");i.fetchPriority="high";i.addEventListener("load",window.__pre3d,{once:true});i.addEventListener("error",window.__pre3d,{once:true});i.src=i.dataset.src}})()</script>
   <canvas id="h-canvas" aria-label="The same match rebuilt in 3D. Drag to look around."></canvas>
   <div class="marks" id="h-marks"></div>
   <div class="shade"></div>
