@@ -415,3 +415,4 @@ tips. Print checks keep the one-page plan on one page.
 178. Phone screenshot pass over home, Teams, a team page, Game plan, Event prep and compare: consistent; nothing broken.
 179. Search placeholder reworded so the compare hint reads as optional.
 180. Goal check after 180 rounds: on target. 171-180: partner-friendly plan wording, compare page grown (speed, cycle time, unknown teams, phone layout) and reachable by typing "A vs B", WebKit pass, "How the numbers are made" in every footer for anyone deciding whether to trust the site.
+181. Alliance selection on a phone: marking a team picked keeps your place in the list (no jump). No change.
