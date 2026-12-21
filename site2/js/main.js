@@ -2199,7 +2199,7 @@ function showPlan(me, partner, op1, op2) {
   out.innerHTML = `<div class="gp-top"><h3>${esc(me)} &amp; ${esc(partner)} vs ${esc(op1)} &amp; ${esc(op2)}</h3>${odds ? `<span class="gp-odds">Going by season ratings: <b>${Math.round(odds.win * 100)}%</b> to win, about ${odds.pts >= 0 ? "+" : "−"}${Math.abs(Math.round(odds.pts))} points${oddsRecord(odds.win)}</span>` : ""}</div>
     ${schedLine}${planBrief()}<div class="gp"><div class="gp-main">${addWhy(calls)}${addWhy(sp) || `<div class="gp-card"><p class="scout-note">There aren't enough tracked matches of these opponents to say what to score where. The rules below still apply.</p></div>`}${tp ? `<div class="gp-card tp-card">${foldWhy(tp)}</div>` : ""}${planBlock(me, partner, op)}</div>
     <div class="gp-side">${speedCard(me, partner, op)}${metBefore(me, partner, op)}<h4 class="disp" style="font-size:26px;margin:6px 0 0">Who you're up against</h4>${op.map((n) => planCard(n, "op")).join("")}
-      <h4 class="disp" style="font-size:26px;margin:6px 0 0">Your partner</h4>${planCard(partner, "partner")}<p class="scout-note like-ptr">What teams a level above ${esc(me)} do better, and how robots like it play: <a href="#labs">Robot Lab, in Labs</a>.</p></div></div>
+      <h4 class="disp" style="font-size:26px;margin:6px 0 0">Your partner</h4>${planCard(partner, "partner")}<p class="scout-note like-ptr">What decided ${esc(me)}'s losses, and what teams a level above it do better: <a href="#labs">Robot Lab, in Labs</a>.</p></div></div>
     ${planRules()}
     <div class="gp-acts"><button type="button" class="btn ghost" onclick="print()">Print the one-page plan</button><button type="button" class="btn ghost gp-copy">${CAN_SHARE ? "Send this plan" : "Copy a link to this plan"}</button></div>`;
   drawNew();
