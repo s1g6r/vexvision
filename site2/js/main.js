@@ -470,7 +470,7 @@ function matchList(id, rows, show = 6) {
     const more = i >= show ? " more" : "";
     if (r.event !== ev) { ev = r.event; html += `<li class="ml-ev${more}">${esc(ev)}</li>`; }
     html += `<li class="ml-row${more}"><div class="ml-m"><b>${esc(r.match)}</b><span class="ml-al">${sideLine(r, id)}</span>${r.tracked && !r.named ? `<small>Couldn't tell which robot was ${esc(id)}</small>` : r.tracked && !r.used ? `<small>Too unclear to use for scouting</small>` : !r.tracked ? `<small>Not read yet</small>` : ""}</div>
-      <div class="ml-a">${r.replay ? `<button type="button" class="watch" data-replay="${esc(r.replay)}">3D replay</button>` : ""}${r.yt ? `<a class="watch" href="${esc(r.yt)}" target="_blank" rel="noopener">YouTube</a>` : ""}</div></li>`;
+      <div class="ml-a">${r.replay && IDX.find((x) => x.id === r.replay)?.yt ? `<button type="button" class="watch" data-replay="${esc(r.replay)}" data-mode="video">Video with data</button>` : ""}${r.replay ? `<button type="button" class="watch" data-replay="${esc(r.replay)}" data-mode="3d">3D replay</button>` : ""}${r.yt && !r.replay ? `<a class="watch" href="${esc(r.yt)}" target="_blank" rel="noopener">YouTube</a>` : ""}</div></li>`;
     i++;
   }
   return `<ul class="ml${rows.length > show ? " clip" : ""}">${html}</ul>${rows.length > show ? `<button type="button" class="btn ghost ml-all" aria-expanded="false">Show all ${rows.length} matches</button>` : ""}`;
@@ -1391,7 +1391,7 @@ document.addEventListener("click", (e) => {
   if (document.body.dataset.view !== "home" && location.hash !== "#replay") history.pushState(null, "", "#replay");   // Back returns to where you were
   setView("home");
   toStage();
-  loadReplay(b.dataset.replay, true, b.dataset.t != null ? +b.dataset.t : null);
+  loadReplay(b.dataset.replay, true, b.dataset.t != null ? +b.dataset.t : null, b.dataset.mode || null);
 });
 // phones: the broadcast corner is small; tap it to see it bigger, tap again to shrink it
 document.querySelector(".rp-pip")?.addEventListener("click", (e) => { if (matchMedia("(max-width: 640px)").matches) e.currentTarget.classList.toggle("big"); });
@@ -2428,7 +2428,8 @@ function showReal(on) {
     tick();
   }).catch(() => { /* no API: the guessed clock still moves the data roughly in step */ });
 }
-document.addEventListener("click", (e) => { const b = e.target.closest(".rp-real"); if (b) showReal(b.getAttribute("aria-pressed") !== "true"); });
+const rpPref = () => { try { return localStorage.getItem("vv-rpmode") || "video"; } catch { return "video"; } };
+document.addEventListener("click", (e) => { const b = e.target.closest(".rp-real"); if (!b) return; const on = b.getAttribute("aria-pressed") !== "true"; try { localStorage.setItem("vv-rpmode", on ? "video" : "3d"); } catch {} showReal(on); });
 /* one line on what decided a replayed match: the score, Toggles that changed hands and held, and the Midfield count */
 /* across every replay: how often the losing / winning alliance ended with one of its own Toggles in the other colour */
 var BUZZ_LG = null;   // var, not let: pages can render before this line runs
@@ -2581,7 +2582,7 @@ addEventListener("keydown", (e) => {
   if (e.key === " ") { e.preventDefault(); rpRoot.querySelector(".rp-play")?.click(); }
   else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); current.seek(Math.max(-2, current.t + (e.key === "ArrowRight" ? 5 : -5))); }
 });
-async function loadReplay(id, autoplay, start = null) {
+async function loadReplay(id, autoplay, start = null, mode = null) {
   curReplay = id;
   if (current) { current.destroy(); const c = rpRoot.querySelector("canvas"), n = c.cloneNode(); c.replaceWith(n); }
   rpRoot.querySelector(".rp-play").replaceWith(rpRoot.querySelector(".rp-play").cloneNode(true));
@@ -2597,6 +2598,8 @@ async function loadReplay(id, autoplay, start = null) {
   if (document.documentElement.classList.contains("no3d")) return no3dNote();
   const { mountReplay } = await import("./replay.js");
   try { current = await mountReplay(rpRoot, pk ? `data/replays/pack/${pk}.json#${id}` : `data/replays/${id}.json`, { reduced, autoplay, start, scoring: SCORING[id] || null, names: Object.fromEntries(Object.entries(OFF.teams || {}).map(([k, v]) => [k, v.name])) }); } catch (e) { if (!/webgl/i.test(String(e?.message || e))) throw e; current = null; no3d(e); no3dNote(); return; }
+  // opened from a Watch button: the real video with the data on top if this match has one, unless you last chose 3D
+  if (autoplay && yt && current && curReplay === id && (mode === "video" || (mode !== "3d" && rpPref() === "video"))) showReal(true);
 }
 Promise.resolve(IDX).then((idx) => {
   const good = idx.filter((x) => !x.error && x.replay !== false && x.calibrated >= 0.6 && x.seen >= 0.6);
