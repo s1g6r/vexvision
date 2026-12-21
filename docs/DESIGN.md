@@ -230,3 +230,14 @@ Owner said the UI could be better: design and efficiency. Judged the rendered pa
 - **Game plan odds line** shortened to "Odds like these came true 70% of the time in 608 past matches." The range is in its tooltip.
 
 Scanner: the same 5 known findings, no new ones. Site check passes, including the no-WebGL pass. No independent reviewer was used; this was judged from screenshots by the builder.
+
+## Dec 20, late night: real game-piece shapes, and the Auton clock table
+
+- **People said the 3D pieces didn't look like Override at all, and they were right.** Pins were drawn as traffic cones and Toggles as a black bar with two pegs. Rebuilt from the game manual's glossary and compared with real broadcast frames:
+  - **Pin:** two eight-sided cones joined at a collar, 165 mm long, each half red, blue or yellow (red/blue, red/yellow, blue/yellow, yellow/yellow).
+  - **Cup:** an open hourglass, 80 mm across the ends and 165 mm tall, one grey half and one clear half.
+  - **Goals:** octagonal red, blue or black bases at the manual's heights (Center 223 mm, neutral 147 mm, Alliance 83 mm).
+  - **Stacks:** alternate Pin, Cup, Pin. Each Pin's lower half sits in the Goal or the Cup below.
+  - **Toggle:** a 656 mm triangular bar with red, blue and yellow faces, on top of the perimeter. It turns to show its owner, and the replay now turns it to match the colour read from video. Unknown is grey.
+  - Robots carry a Pin instead of a cone. The stacks and loose pieces are still placed for looks, not read from each match.
+- **Auton clock table:** rounded squares with gaps instead of a ruled grid, three colours (likely collision or same start, close, clear) with a key, column and row labels that say whose routes they are and how often each route ran, and the chosen pair outlined in gold. "Same start" replaces the time in the square, rather than adding a third line.
