@@ -1752,31 +1752,45 @@ function likeCard(me, ov) {
    half riding on them, from the stack reader's count at the buzzer; tools/buzzer.py checked that against official scores),
    the Midfield count (the Center Goal's yellow), and what's left over. `gain` is Robot Lab's biggest robot target in points
    a match, to compare: which fix would have flipped more of these losses. */
+/* Points riding on the buzzer for one alliance in one replayed match: its own Toggles that ended in the other colour (or
+   unset), the other alliance's Toggles it held, and the Midfield count (the Center Goal's yellow). 20 points of margin per
+   yellow half on a Toggle that changed hands (10 if left unset); where a quadrant wasn't read, the team's usual count. */
+function buzzPts(x, A, team) {
+  const WALL = { red: [["S", "bottom"], ["W", "left"]], blue: [["N", "bottom"], ["E", "left"]] }, O = A === "red" ? "blue" : "red";
+  const G = REP[team]?.sections?.goals || {}, usual = { bottom: G.bottom_stake, left: G.left_stake };
+  const clock = (l) => `${Math.floor(l / 60)}:${String(l % 60).padStart(2, "0")} left`, r1 = (v) => (Math.round(v * 10) / 10).toString();
+  const out = { bits: [], lost: 0, won: 0, guess: false, steal: null, read: false };
+  for (const [w, name] of WALL[A]) {
+    const t = x.bz?.t?.[w]; if (!t) continue; out.read = true;
+    if (t[0] === A) continue;
+    const seen = x.bz.y?.[w], y = seen ?? usual[name]; if (y == null) { out.bits.push(`your ${name} Toggle ended ${t[0] === O ? O : "unset"}, and we couldn't count what rode on it`); continue; }
+    const pts = Math.round((t[0] === O ? 20 : 10) * y); out.lost += pts; if (seen == null) out.guess = true;
+    if (t[2] != null && out.steal == null) out.steal = t[2];
+    out.bits.push(`your ${name} Toggle ended ${t[0] === O ? O : "unset"}${t[1] != null ? ` (taken with ${clock(t[1])})` : ""} with ${seen != null ? `${r1(y)} yellow ${y === 1 ? "half" : "halves"} on it` : `about ${r1(y)} yellow halves usually on it`}: <b>${pts} points</b>`);
+  }
+  for (const [w, name] of WALL[O]) {
+    const t = x.bz?.t?.[w]; if (!t) continue; out.read = true;
+    if (t[0] !== A) continue; const y = x.bz.y?.[w]; if (!y) continue;
+    const pts = Math.round(20 * y); out.won += pts; if (t[2] != null && out.steal == null) out.steal = t[2];
+    out.bits.push(`you held their ${name} Toggle with ${r1(y)} yellow ${y === 1 ? "half" : "halves"} on it: <b>${pts} points</b> your way`);
+  }
+  if (x.bz?.m) { const [r, b] = x.bz.m, mine = A === "red" ? r : b, their = A === "red" ? b : r, yc = x.bz.y?.C;
+    if (yc && their !== mine) { const pts = Math.round(20 * yc), you = mine > their;
+      if (you) out.won += pts; else out.lost += pts;
+      out.bits.push(`${you ? "you" : "they"} had more robots in the Midfield (${Math.max(mine, their)} to ${Math.min(mine, their)}), which gave ${you ? "you" : "them"} the Center Goal's ${r1(yc)} yellow ${yc === 1 ? "half" : "halves"}: <b>${pts} points</b>`); } }
+  return out;
+}
 function lossBreak(me, gain) {
-  const WALL = { red: [["S", "bottom"], ["W", "left"]], blue: [["N", "bottom"], ["E", "left"]] };
-  const G = REP[me]?.sections?.goals || {}, usual = { bottom: G.bottom_stake, left: G.left_stake };
-  const clock = (l) => `${Math.floor(l / 60)}:${String(l % 60).padStart(2, "0")} left`;
-  const r1 = (v) => (Math.round(v * 10) / 10).toString();
   const rows = [];
   for (const x of IDX) {
     if (!x.bz) continue;
     const A = (x.red || []).includes(me) ? "red" : (x.blue || []).includes(me) ? "blue" : null; if (!A) continue;
     const o = OFF.matches?.[x.id]; if (!o || o.rs == null || (!o.rs && !o.bs)) continue;
-    const O = A === "red" ? "blue" : "red", my = o[A === "red" ? "rs" : "bs"], th = o[A === "red" ? "bs" : "rs"];
+    const my = o[A === "red" ? "rs" : "bs"], th = o[A === "red" ? "bs" : "rs"];
     if (my >= th) continue;
-    const mar = th - my, bits = []; let swing = 0, guess = false, steal = null, readAny = false;
-    for (const [w, name] of WALL[A]) {
-      const t = x.bz.t[w]; if (!t) continue; readAny = true;
-      if (t[0] === A) continue;
-      const seen = x.bz.y?.[w], y = seen ?? usual[name]; if (y == null) { bits.push(`your ${name} Toggle ended ${t[0] === O ? O : "unset"}, and we couldn't count what rode on it`); continue; }
-      const pts = Math.round((t[0] === O ? 20 : 10) * y); swing += pts; if (seen == null) guess = true;
-      if (t[2] != null && steal == null) steal = t[2];
-      bits.push(`your ${name} Toggle ended ${t[0] === O ? O : "unset"}${t[1] != null ? ` (taken with ${clock(t[1])})` : ""} with ${seen != null ? `${r1(y)} yellow ${y === 1 ? "half" : "halves"} on it` : `about ${r1(y)} yellow halves usually on it`}: <b>${pts} points</b>`);
-    }
-    if (x.bz.m) { const [r, b] = x.bz.m, mine = A === "red" ? r : b, their = A === "red" ? b : r, yc = x.bz.y?.C;
-      if (their > mine && yc) { const pts = Math.round(20 * yc); swing += pts; bits.push(`they had more robots in the Midfield (${their} to ${mine}), which gave them the Center Goal's ${r1(yc)} yellow ${yc === 1 ? "half" : "halves"}: <b>${pts} points</b>`); } }
+    const mar = th - my, P = buzzPts(x, A, me), bits = P.bits, swing = P.lost, guess = P.guess, steal = P.steal, readAny = P.read;
     const verdict = my === 0 ? `You scored 0, which usually means a disqualification or a robot that didn't run, so this one wasn't decided on the field.`
-      : swing >= mar ? `${bits.length > 1 ? "Getting these right" : /Midfield/.test(bits[0]) ? "Winning the Midfield count" : "Holding it"} would have won it${guess ? " (probably; one count is a usual figure)" : ""}.`
+      : swing >= mar ? `${bits.filter((b) => !/your way|^you had more/.test(b)).length > 1 ? "Getting these right" : /Midfield/.test(bits[0]) ? "Winning the Midfield count" : "Holding it"} would have won it${guess ? " (probably; one count is a usual figure)" : ""}.`
       : gain && gain >= mar ? `Your top robot target alone (+${Math.round(gain)}) would have closed it.`
       : swing + (gain || 0) >= mar && swing ? `Holding the Toggles plus your top robot target would have closed it.`
       : readAny ? `Not close: they outscored you by more than the Toggles${gain ? " or the robot gaps" : ""} explain.` : `The camera couldn't read the Toggles at the end.`;
@@ -2381,7 +2395,15 @@ function matchRecap(ev, m, me) {
     if (t[0] === A) { bits.push(`you held their ${name} Toggle`); if (t[2] != null && steal == null) steal = t[2]; } }
   if (x.bz.m) { const [r, b] = x.bz.m, mine = A === "red" ? r : b, th = A === "red" ? b : r; if (mine || th) bits.push(`Midfield at the end: you ${mine}, them ${th}`); }
   if (!any) bits.push("the camera couldn't read the Toggles at the end");
-  return `<p class="pm-recap"><b>At the buzzer, as far as the camera can tell:</b> ${esc(bits.join("; "))}. ${watchBtn(x, steal != null ? Math.max(0, steal - 6) : null, steal != null ? "Watch the Toggle change" : "Watch the match")}</p>`;
+  // what that was worth, in points, against the official result
+  let worth = "";
+  if (m.rs != null && (m.rs || m.bs)) {
+    const P = buzzPts(x, A, me), my = A === "red" ? m.rs : m.bs, th = A === "red" ? m.bs : m.rs, gap = Math.abs(my - th);
+    if (my < th && my > 0 && P.lost) worth = ` That cost about ${P.lost} points${P.guess ? " (one count is your usual figure)" : ""}; you lost by ${gap}, ${P.lost >= gap ? "so <b>holding the buzzer would have won it</b>" : "so it wasn't the whole story"}.`;
+    else if (my > th && P.won) worth = ` That was worth about ${P.won} points to you; you won by ${gap}${P.won >= gap ? ", so <b>it decided the match</b>" : ""}.`;
+    else if (my > th && P.lost && P.lost >= gap) worth = ` That put about ${P.lost} points at risk against a ${gap}-point win: closer than the score looks.`;
+  }
+  return `<p class="pm-recap"><b>At the buzzer, as far as the camera can tell:</b> ${esc(bits.join("; "))}.${worth} ${watchBtn(x, steal != null ? Math.max(0, steal - 6) : null, steal != null ? "Watch the Toggle change" : "Watch the match")}</p>`;
 }
 /* how a team's losses on video ended, from the buzzer summary in index.json: its own Toggles, theirs, the Midfield */
 setInterval(() => document.querySelectorAll("[data-ago]").forEach((e) => (e.textContent = checkedAgo(e.dataset.ago))), 60e3);
@@ -2426,7 +2448,9 @@ function lossesBlock(id) {
     if (bits.some((b) => b.includes("wasn't set"))) tally.unset++;
     if (midLost) tally.mid++;
     if (!any) bits.push("the camera couldn't read the Toggles at the end");
-    rows.push({ x, my, th, bits, steal, ev: evName(x.event || "") });
+    const P = buzzPts(x, A, id), gap = th - my;
+    const worth = my > 0 && P.lost ? ` About ${P.lost} points rode on the buzzer against it${P.guess ? " (partly from its usual counts)" : ""}${P.lost >= gap ? `, more than the ${gap} it lost by` : ""}.` : "";
+    rows.push({ x, my, th, bits, steal, worth, ev: evName(x.event || "") });
   }
   if (!rows.length) return null;
   rows.sort((a, b) => evDate(b.x.event).localeCompare(evDate(a.x.event)) || rank(a.x.match) - rank(b.x.match));
@@ -2438,7 +2462,7 @@ function lossesBlock(id) {
     const sd = m.r.includes(id) ? "r" : m.b.includes(id) ? "b" : null; if (sd && (sd === "r" ? m.rs < m.bs : m.bs < m.rs)) offL++; }
   const sub = `${n} loss${n === 1 ? "" : "es"} on video${offL > n ? ` of ${offL} official` : ""}`;
   const lead = parts.length ? `<p class="sp-lead">Of ${id}'s ${n} loss${n === 1 ? "" : "es"} on video, it ${parts.join(", ")}${tally.read < n ? (tally.read ? ` (the camera could read the Toggles at the buzzer in only ${tally.read} of them)` : ` (the camera couldn't read the Toggles at the buzzer in any of them)`) : ""}.${wins.read >= 3 ? ` In its wins that happened ${wins.lost ? `${wins.lost} of ${wins.read} times` : `in none of ${wins.read}`}${n >= 3 && tally.read >= 3 && tally.lost / tally.read >= wins.lost / wins.read + 0.25 ? `, so losing a Toggle goes with its losses far more than its wins: make it defend them` : ""}.` : ""}${n < 3 ? " Only a few losses, so read these one by one." : ""}${(() => { const B = buzzLeague(); return B.loss != null ? ` Across every replay, losing alliances ended with a Toggle of their own in the other colour ${pct(B.loss)} of the time and winners ${pct(B.win)}.` : ""; })()}</p>` : `<p class="sp-lead">${n} loss${n === 1 ? "" : "es"} on video, and nothing the camera read at the buzzer (Toggles, Midfield) went against it, so they came down to scoring.</p>`;
-  const html = `${lead}<ul class="loss-list">${rows.map((r) => `<li><b>${esc(r.x.match)}</b> <span class="mute">${esc(r.ev.replace(/ Signature$/, ""))}</span> · lost ${r.my}–${r.th}<br>${r.bits.length ? esc(r.bits.join("; ").replace(/^./, (c) => c.toUpperCase())) + "." : "Nothing the camera read at the buzzer went against it."} ${watchBtn(r.x, r.steal != null ? Math.max(0, r.steal - 6) : null, r.steal != null ? "Watch the steal" : "Watch")}</li>`).join("")}</ul>`;
+  const html = `${lead}<ul class="loss-list">${rows.map((r) => `<li><b>${esc(r.x.match)}</b> <span class="mute">${esc(r.ev.replace(/ Signature$/, ""))}</span> · lost ${r.my}–${r.th}<br>${r.bits.length ? esc(r.bits.join("; ").replace(/^./, (c) => c.toUpperCase())) + "." : "Nothing the camera read at the buzzer went against it."}${esc(r.worth || "")} ${watchBtn(r.x, r.steal != null ? Math.max(0, r.steal - 6) : null, r.steal != null ? "Watch the steal" : "Watch")}</li>`).join("")}</ul>`;
   return { sub, html, n, tally, wins };
 }
 // one line for a match plan: how this opponent's losses ended, when there's a clear pattern
