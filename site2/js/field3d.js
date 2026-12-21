@@ -4,7 +4,7 @@
 // point (x, y) sits at (x, 0, -y).
 import * as THREE from "./vendor/three.module.js";
 
-const TILE = 0.6096, WALL = 1.79, HALF = 3 * TILE;
+const TILE = 0.6096, WALL = 1.79, HALF = 3 * TILE, TOG_Y = 0.29, TOG_IN = 0.04;
 const GOALS = [
   ["C", 0, 0, "center", 0.2227], ["NW", -0.6, 1.2, "neutral", 0.1465], ["NE", 0.6, 1.2, "blue", 0.0825],
   ["EN", 1.2, 0.6, "blue", 0.0825], ["ES", 1.2, -0.6, "neutral", 0.1465], ["SE", 0.6, -1.2, "neutral", 0.1465],
@@ -79,8 +79,18 @@ function checker() {
   return t;
 }
 
-function coneGeometry() {
-  const pts = [[0.0, 0], [0.046, 0], [0.047, 0.006], [0.036, 0.012], [0.026, 0.07], [0.014, 0.096], [0.0, 0.1]];
+// Game pieces, to the game manual's sizes. A Pin is two faceted (eight-sided) cones joined at a collar, 165 mm long,
+// each half red, blue or yellow. A Cup is an hourglass, 80 mm across the ends and 165 mm tall: one opaque grey half,
+// one clear half. Goals are octagonal bases (red, blue or black) a Pin half sits in. Built around y = 0 (the collar /
+// the Cup's waist), so a stack is easy to place.
+function pinHalfGeometry() {
+  // from the collar (y = 0) to the open tip (y = 0.0825)
+  const pts = [[0.03, 0], [0.03, 0.005], [0.026, 0.008], [0.0135, 0.081], [0.0115, 0.0825], [0.0095, 0.078]];
+  return new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 8);
+}
+function cupHalfGeometry() {
+  // from the waist (y = 0) to the open rim (y = 0.0822); open, so you can see into it
+  const pts = [[0.017, 0], [0.039, 0.078], [0.04, 0.0822], [0.0375, 0.0822], [0.0365, 0.079], [0.0155, 0.004]];
   return new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 24);
 }
 
@@ -147,59 +157,105 @@ export function createField(canvas, opts = {}) {
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.025, wallH + 0.03, 0.025), railMat);
       post.position.set(i * TILE, (wallH + 0.03) / 2, -HALF - 0.02); post.castShadow = true; side.add(post);
     }
-    // toggle on this wall
-    const tog = new THREE.Group(); tog.position.set(0, 0, -HALF + 0.07); side.add(tog);
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.656, 0.05, 0.06), new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.5 }));
-    bar.position.y = 0.06; bar.castShadow = true; tog.add(bar);
-    const pins = [];
-    for (const x of [-0.24, 0.24]) {
-      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.08, 16), new THREE.MeshStandardMaterial({ color: COL.yellow, roughness: 0.45 }));
-      pin.position.set(x, 0.12, 0); pin.castShadow = true; tog.add(pin); pins.push(pin);
+    // Toggle on this wall: a triangular bar 656 mm long with 52 mm faces, red, blue and yellow, mounted along the top of
+    // the perimeter. It turns so the face toward the field shows who owns it.
+    const tog = new THREE.Group(); tog.position.set(0, TOG_Y, -HALF + TOG_IN); side.add(tog);
+    const spin = new THREE.Group(); tog.add(spin);
+    const FACE = 0.052, RIN = FACE / (2 * Math.sqrt(3)), faceGeo = new THREE.BoxGeometry(0.656, FACE, 0.004);
+    const faces = {}, faceCol = { red: COL.red, blue: COL.blue, yellow: COL.yellow }, faceAng = { red: 60, blue: 180, yellow: 300 };
+    for (const c of ["red", "blue", "yellow"]) {
+      const a = faceAng[c] * Math.PI / 180, m = new THREE.Mesh(faceGeo, new THREE.MeshStandardMaterial({ color: faceCol[c], roughness: 0.45 }));
+      m.position.set(0, Math.sin(a) * RIN, Math.cos(a) * RIN); m.rotation.x = -a; m.castShadow = true; spin.add(m); faces[c] = m;
     }
-    togs.push({ group: tog, bar, pins });
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(RIN * 0.9, RIN * 0.9, 0.66, 12), new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.5 }));
+    bar.rotation.z = Math.PI / 2; spin.add(bar);
+    for (const x of [-0.345, 0.345]) { const mnt = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.05, 0.05), railMat); mnt.position.set(x, 0, -TOG_IN / 2); tog.add(mnt); }
+    const pins = Object.values(faces);
+    const set = (c) => {
+      if (c === "grey") { pins.forEach((m) => m.material.color.setHex(0x56524c)); return; }
+      pins.forEach((m, i) => m.material.color.setHex(Object.values(faceCol)[i]));
+      if (faceAng[c] != null) spin.rotation.x = (faceAng[c] - 60) * Math.PI / 180;
+    };
+    set("yellow");
+    togs.push({ group: tog, bar, pins, set });
   }
 
-  // goals: octagonal pedestals with stacks of cones
-  const coneGeo = coneGeometry();
+  // goals, stacks of Pins and Cups, and loose pieces
+  const pinGeo = pinHalfGeometry(), cupGeo = cupHalfGeometry();
   const mats = {
-    body: new THREE.MeshStandardMaterial({ color: 0x2c2e33, roughness: 0.55 }),
-    red: new THREE.MeshStandardMaterial({ color: COL.red, roughness: 0.5 }),
-    blue: new THREE.MeshStandardMaterial({ color: COL.blue, roughness: 0.5 }),
-    yellow: new THREE.MeshStandardMaterial({ color: COL.yellow, roughness: 0.45 }),
-    grey: new THREE.MeshStandardMaterial({ color: 0x6d7076, roughness: 0.5 }),
+    body: new THREE.MeshStandardMaterial({ color: 0x1a1b1e, roughness: 0.55 }),
+    red: new THREE.MeshStandardMaterial({ color: COL.red, roughness: 0.5, side: THREE.DoubleSide }),
+    blue: new THREE.MeshStandardMaterial({ color: COL.blue, roughness: 0.5, side: THREE.DoubleSide }),
+    yellow: new THREE.MeshStandardMaterial({ color: COL.yellow, roughness: 0.45, side: THREE.DoubleSide }),
+    cupGrey: new THREE.MeshStandardMaterial({ color: 0x55585e, roughness: 0.45, side: THREE.DoubleSide }),
+    cupClear: new THREE.MeshPhysicalMaterial({ color: 0xe8eef2, roughness: 0.08, metalness: 0, transparent: true, opacity: opts.twin ? 0.28 : 0.38, depthWrite: false, side: THREE.DoubleSide }),
+    goalRed: new THREE.MeshStandardMaterial({ color: 0xc8232b, roughness: 0.55 }),
+    goalBlue: new THREE.MeshStandardMaterial({ color: 0x1d5cc9, roughness: 0.55 }),
+    goalBlack: new THREE.MeshStandardMaterial({ color: 0x17181b, roughness: 0.6 }),
+    label: new THREE.MeshStandardMaterial({ color: 0xb9b9b4, roughness: 0.7 }),
   };
   const r = rng(11);
-  const cone = (kind) => {
+  const PIN_KINDS = [["red", "blue"], ["red", "yellow"], ["blue", "yellow"], ["yellow", "yellow"]];
+  const pinKind = () => PIN_KINDS[Math.floor(r() * 4)];
+  const cast = (m) => { m.castShadow = true; m.receiveShadow = true; return m; };
+  // a Pin: [bottom colour, top colour], centred on its collar
+  const pin = (cols = pinKind()) => {
     const g = new THREE.Group();
-    const m = new THREE.Mesh(coneGeo, mats[kind]); m.castShadow = true; m.receiveShadow = true; g.add(m);
-    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.017, 0.03, 16), mats.yellow);
-    tip.position.y = 0.088; tip.castShadow = true; g.add(tip);
+    const top = cast(new THREE.Mesh(pinGeo, mats[cols[1]])); g.add(top);
+    const bot = cast(new THREE.Mesh(pinGeo, mats[cols[0]])); bot.rotation.x = Math.PI; g.add(bot);
+    g.rotation.y = Math.PI / 8; g.userData.len = 0.165;
     return g;
   };
-  for (const [, x, y, kind, h] of GOALS) {
-    const g = new THREE.Group(); g.position.copy(at(x, y)); world.add(g);
-    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, h, 8), new THREE.MeshStandardMaterial({ color: 0x141518, roughness: 0.5, metalness: 0.1 }));
-    ped.position.y = h / 2; ped.rotation.y = Math.PI / 8; ped.castShadow = true; ped.receiveShadow = true; g.add(ped);
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.083, 0.083, 0.03, 8), kind === "red" ? mats.red : kind === "blue" ? mats.blue : mats.body);
-    band.position.y = 0.015; band.rotation.y = Math.PI / 8; band.castShadow = true; g.add(band);
-    const n = kind === "center" ? 5 : 1 + Math.floor(r() * 4);
-    for (let i = 0; i < n; i++) {
-      const c = cone(["grey", "grey", "red", "blue"][Math.floor(r() * 4)]);
-      c.position.y = h + i * 0.045; c.rotation.y = r() * 6.28; g.add(c);
-    }
+  // a Cup, centred on its waist; clearUp says which half is the clear one
+  const cup = (clearUp = r() < 0.5) => {
+    const g = new THREE.Group();
+    const up = new THREE.Mesh(cupGeo, clearUp ? mats.cupClear : mats.cupGrey), dn = new THREE.Mesh(cupGeo, clearUp ? mats.cupGrey : mats.cupClear);
+    dn.rotation.x = Math.PI; [up, dn].forEach((m) => { m.castShadow = m.material !== mats.cupClear; m.receiveShadow = true; g.add(m); });
+    if (clearUp) up.renderOrder = 2; else dn.renderOrder = 2;
+    return g;
+  };
+  // an octagonal Goal base: wide skirt, sloped sides, a flat top the Pin's lower half sits in
+  function goal(kind, h) {
+    const g = new THREE.Group(), mat = kind === "red" ? mats.goalRed : kind === "blue" ? mats.goalBlue : mats.goalBlack;
+    const rb = kind === "center" ? 0.105 : kind === "neutral" ? 0.095 : 0.085, rt = 0.042, skirt = Math.min(0.022, h * 0.25);
+    const sk = cast(new THREE.Mesh(new THREE.CylinderGeometry(rb, rb + 0.004, skirt, 8), mat)); sk.position.y = skirt / 2; g.add(sk);
+    const body = cast(new THREE.Mesh(new THREE.CylinderGeometry(rt, rb - 0.006, h - skirt - 0.006, 8), mat)); body.position.y = skirt + (h - skirt - 0.006) / 2; g.add(body);
+    const lip = cast(new THREE.Mesh(new THREE.CylinderGeometry(rt + 0.003, rt + 0.003, 0.006, 8), mat)); lip.position.y = h - 0.003; g.add(lip);
+    // the field-element tag on one face
+    const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.014, 0.014), mats.label);
+    const ty = skirt + (h - skirt) * 0.38, tr = rb - 0.006 + (rt - rb + 0.006) * ((ty - skirt) / (h - skirt)) + 0.0015;
+    tag.position.set(0, ty, tr * Math.cos(Math.PI / 8)); tag.rotation.x = -Math.atan2(rb - rt, h - skirt) * 0.9; g.add(tag);
+    g.children.forEach((m) => { if (m.geometry.type === "CylinderGeometry") m.rotation.y = Math.PI / 8; });
+    return g;
   }
-  // loose cones on the tiles, kept clear of goals
+  // a stack: Pin, Cup, Pin, Cup... Each Pin's lower half sits in the Goal (or the Cup below), so its collar is at the
+  // top of what it sits in; each Cup's lower half slides over the Pin's upper half.
+  function stack(n, h) {
+    const g = new THREE.Group(); let y = h;
+    for (let i = 0; i < n; i++) {
+      const p = pin(); p.position.y = y; p.rotation.y += r() * 0.2; g.add(p);
+      if (i < n - 1 || r() < 0.4) { const c = cup(); c.position.y = y + 0.0825 - 0.002; c.rotation.y = r() * 6.28; g.add(c); y += 0.165 - 0.004; } else break;
+    }
+    return g;
+  }
+  for (const [, x, y, kind, h] of GOALS) {
+    const g = goal(kind, h); g.position.copy(at(x, y)); world.add(g);
+    const n = kind === "center" ? 2 + Math.floor(r() * 3) : Math.floor(r() * 4);
+    if (n) g.add(stack(n, h));
+  }
+  // loose Pins and Cups on the tiles, kept clear of goals: mostly lying down, a few standing
   const loose = new THREE.Group(); world.add(loose);
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 30; i++) {
     let x, y, ok = false;
     for (let tries = 0; tries < 30 && !ok; tries++) {
       x = (r() - 0.5) * 3.2; y = (r() - 0.5) * 3.2;
-      ok = GOALS.every(([, gx, gy]) => Math.hypot(gx - x, gy - y) > 0.2);
+      ok = GOALS.every(([, gx, gy]) => Math.hypot(gx - x, gy - y) > 0.22);
     }
-    const c = cone(["grey", "red", "blue", "grey"][Math.floor(r() * 4)]);
-    c.position.copy(at(x, y));
-    if (r() < 0.55) { c.rotation.z = Math.PI / 2; c.rotation.y = r() * 6.28; c.position.y = 0.046; }
-    loose.add(c);
+    const isCup = r() < 0.4, c = isCup ? cup() : pin();
+    const holder = new THREE.Group(); holder.position.copy(at(x, y)); holder.rotation.y = r() * 6.28; holder.add(c);
+    if (r() < (isCup ? 0.75 : 0.85)) { c.rotation.z = Math.PI / 2; c.position.y = isCup ? 0.039 : 0.029; c.rotation.x = (r() - 0.5) * (isCup ? 0.5 : 0.25); }
+    else c.position.y = 0.0825;
+    loose.add(holder);
   }
 
   // robots: perforated aluminium C-channel, omni wheels, motors, a lift and an intake
@@ -279,8 +335,8 @@ export function createField(canvas, opts = {}) {
     put(mesh(new THREE.BoxGeometry(0.075, 0.003, 0.05), screenMat), -0.02, 0.112, 0);
     put(mesh(new THREE.BoxGeometry(0.11, 0.035, 0.06), solid(0x8f1d24, 0.5)), 0.09, 0.095, -0.05);
     if (q() < 0.6) put(mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.13, 16), solid(0xd8dadc, 0.25, 0.3)), 0.06, 0.1, 0.08, 0, 0, Math.PI / 2);
-    // a carried cone on some robots
-    if (q() < 0.5) { const c = cone(["grey", "red", "blue"][Math.floor(q() * 3)]); c.position.set(L / 2 - 0.04, 0.12, 0); g.add(c); }
+    // a carried Pin on some robots, held upright in the intake
+    if (q() < 0.5) { const c = pin(PIN_KINDS[Math.floor(q() * 4)]); c.position.set(L / 2 - 0.04, 0.13, 0); g.add(c); }
     g.userData.height = H + z0;
     return g;
   }
@@ -333,7 +389,7 @@ export function createField(canvas, opts = {}) {
 
   return {
     THREE, scene, camera, renderer, world, robots, lines, lineMat, togs,
-    setRobots, photoView, freeView, apply, mix, resize,
+    setRobots, photoView, freeView, apply, mix, resize, TOG_Y, TOG_IN, HALF,
     get size() { return [W, H]; },
     render() { renderer.render(scene, camera); },
     project(x, y, h = 0) { camera.updateMatrixWorld(true); const v = at(x, y, h).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; },

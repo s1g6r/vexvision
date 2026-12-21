@@ -140,7 +140,7 @@ function stageField3d(canvas, marks, frame, opts = {}) {
   const F = createField(canvas, { twin: true, ...opts });
   const { THREE } = F;
   // a single frame isn't read for Toggles, so they're drawn grey (unknown) rather than as unset yellow
-  for (const t of F.togs || []) { t.pins.forEach((p) => p.material.color.setHex(0x56524c)); t.bar.material.color.setHex(0x3a3733); }
+  for (const t of F.togs || []) t.set("grey");
   let view = null, anim = null, orbit = null, dragging = false, visible = true, idle = opts.idle ?? 0;
   const target = new THREE.Vector3(...(opts.target || [0, 0.05, -0.05]));
   const labels = [];

@@ -126,13 +126,14 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
   // Toggle flips: from a seen flip the Toggle shows the colour it was set to, until we see it
   // change again; the robot that flipped it says so on its label for a moment. A Toggle we
   // haven't seen fully set keeps the plain look. Only flips we actually saw are in the data.
-  const TOG = { N: [0, -1.759, 0], S: [0, 1.759, 0], E: [1.759, 0, 1], W: [-1.759, 0, 1] };
+  const TI = F.HALF - F.TOG_IN, TY = F.TOG_Y;   // the Toggle bars sit on top of the perimeter
+  const TOG = { N: [0, -TI, 0], S: [0, TI, 0], E: [TI, 0, 1], W: [-TI, 0, 1] };
   const barGeo = new THREE.BoxGeometry(0.68, 0.075, 0.085);
   const flipEvents = R.events.filter((e) => e.type === "flip" && TOG[e.q] && robots[e.robot]);
   const flipGlows = flipEvents.map((e) => {
     const col = { red: 0xff4550, blue: 0x4c86ff, yellow: 0xf2c230 }[e.to] ?? (e.alliance === "blue" ? 0x4c86ff : 0xff4550);
     const m = new THREE.Mesh(barGeo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
-    const [x, z, rot] = TOG[e.q]; m.position.set(x, 0.065, z); if (rot) m.rotation.y = Math.PI / 2; m.renderOrder = 4; F.world.add(m);
+    const [x, z, rot] = TOG[e.q]; m.position.set(x, TY, z); if (rot) m.rotation.y = Math.PI / 2; m.renderOrder = 4; F.world.add(m);
     return { e, m };
   });
   const FLIP_SHOW = 2.6;
@@ -150,14 +151,15 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
   const COLS = { red: 0xff4550, blue: 0x4c86ff, yellow: 0xf2c230, split: 0x6d675e };
   const stateBars = Object.entries(TS_).filter(([q]) => TOG[q]).map(([q, ser]) => {
     const m = new THREE.Mesh(barGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
-    const [x, z, rot] = TOG[q]; m.position.set(x, 0.064, z); if (rot) m.rotation.y = Math.PI / 2; m.renderOrder = 4; F.world.add(m);
+    const [x, z, rot] = TOG[q]; m.position.set(x, TY, z); if (rot) m.rotation.y = Math.PI / 2; m.renderOrder = 4; F.world.add(m);
     return { q, ser, m };
   });
   // unknown Toggles: grey bar and pins until (unless) the camera reads that wall
   const GREY = 0x56524c, YEL = 0xf2c230;
   const togOf = (q) => { const [x, z] = TOG[q]; let best = null, bd = 9; for (const g of F.togs || []) { const v = new THREE.Vector3(); g.group.getWorldPosition(v); const d = Math.hypot(v.x - x, v.z - z); if (d < bd) { bd = d; best = g; } } return bd < 0.5 ? best : null; };
   const unknown = Object.keys(TOG).map((q) => ({ q, ser: TS_[q] || [], t: togOf(q) })).filter((u) => u.t);
-  const setUnknown = (u, on) => { if (u.on === on) return; u.on = on; u.t.pins.forEach((p) => p.material.color.setHex(on ? GREY : YEL)); u.t.bar.material.color.setHex(on ? 0x3a3733 : 0x1b1c1f); };
+  const setUnknown = (u, on) => { if (u.on === on) return; u.on = on; if (on) u.t.set("grey"); else u.t.set(u.col || "yellow"); };
+  const showTog = (q, c) => { const u = unknown.find((x) => x.q === q); if (!u || !c || c === "split" || u.col === c) return; u.col = c; if (!u.on) u.t.set(c); };
   // when a Toggle changes hands, its whole quadrant flashes in the new owner's colour: every yellow there just moved
   const QTRI = { N: [[0, 0], [-1.83, 1.83], [1.83, 1.83]], S: [[0, 0], [1.83, -1.83], [-1.83, -1.83]], E: [[0, 0], [1.83, 1.83], [1.83, -1.83]], W: [[0, 0], [-1.83, -1.83], [-1.83, 1.83]] };
   const quadFlash = stateBars.map(({ q, ser }) => {
@@ -370,7 +372,7 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
       for (const [tt, c] of changes) { const a = t - tt; if (a >= 0 && a < 1.6) { op = 0.32 * (1 - a / 1.6) * (a < 0.15 ? a / 0.15 : 1); m.material.color.setHex(COLS[c]); } }
       m.material.opacity = reduced ? 0 : op;
     });
-    stateBars.forEach(({ ser, m }) => { const c = togAt(ser, t); m.material.opacity = c ? 0.92 : 0; if (c) m.material.color.setHex(COLS[c] ?? 0xffffff); });
+    stateBars.forEach(({ q, ser, m }) => { const c = togAt(ser, t); m.material.opacity = c ? 0.3 : 0; if (c) { m.material.color.setHex(COLS[c] ?? 0xffffff); showTog(q, c); } });
     unknown.forEach((u) => setUnknown(u, t >= 2 && !togAt(u.ser, t) && !flipEvents.some((e) => e.q === u.q && e.t <= t)));
     flipGlows.forEach(({ e, m }) => {
       const a = t - e.t, held = a >= 0 && (e.until == null || t < e.until);
