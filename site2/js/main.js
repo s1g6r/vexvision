@@ -585,6 +585,7 @@ function startPanel(edit) {
     : `<label for="h-start-in">Which team are you?</label><input id="h-start-in" placeholder="Like 2360A" spellcheck="false" autocomplete="off" value="${esc(me || "")}"><button type="button" class="btn ghost" data-start-save>Go</button><small>Event prep, your match plans and the pick list are all about your team.</small>`;
 }
 startPanel();
+trackPanel();
 document.addEventListener("click", (e) => {
   if (e.target.closest("[data-start-edit]")) { startPanel(true); document.getElementById("h-start-in")?.focus(); }
   if (e.target.closest("[data-start-save]")) { const v = document.getElementById("h-start-in")?.value.trim().toUpperCase(); if (!v) return; try { localStorage.setItem("vv-me", v); } catch {} location.reload(); }
@@ -2041,6 +2042,37 @@ document.getElementById("lab-like-team")?.addEventListener("submit", (e) => { e.
 const PLAN_KEYS = ["me", "partner", "op1", "op2"];
 const planIn = (k) => document.getElementById("plan-" + k);
 const seasonRating = (n) => OFF.teams?.[n]?.season?.rating ?? null;
+/* Track record for the win odds: every played match at a finished event, odds worked out from the ratings teams had
+   BEFORE that event (official.json "pre"), so nothing from the match itself leaks in. Buckets by how sure the odds were. */
+var TRACK = null;
+function trackOdds() {
+  if (TRACK) return TRACK;
+  const k = STRAT.win_slope || 0.04, B = [[0.5, 0.6], [0.6, 0.7], [0.7, 0.8], [0.8, 0.9], [0.9, 1.01]].map(([lo, hi]) => ({ lo, hi, n: 0, won: 0, said: 0 }));
+  let n = 0, fav = 0;
+  for (const e of Object.values(OFF.events || {})) {
+    const pre = {}; for (const t of e.teams || []) pre[t.n] = t.pre;
+    for (const m of e.matches || []) {
+      if (m.rs == null || (!m.rs && !m.bs) || m.rs === m.bs) continue;
+      const r = [...m.r, ...m.b].map((t) => pre[t]); if (r.length !== 4 || r.some((x) => x == null)) continue;
+      const p = 1 / (1 + Math.exp(-k * (r[0] + r[1] - r[2] - r[3]))), sure = Math.max(p, 1 - p), right = (p > 0.5) === (m.rs > m.bs);
+      n++; if (right) fav++;
+      const b = B.find((b) => sure >= b.lo && sure < b.hi); if (b) { b.n++; b.won += right; b.said += sure; }
+    }
+  }
+  return (TRACK = { n, fav: n ? fav / n : null, B });
+}
+function oddsRecord(win) {
+  const T = trackOdds(), sure = Math.max(win, 1 - win), b = T.B.find((b) => sure >= b.lo && sure < b.hi);
+  if (!b || b.n < 30) return "";
+  return `<small class="gp-rec">Odds this one-sided (${Math.round(b.lo * 100)}–${Math.min(100, Math.round(b.hi * 100))}% for the favourite) came true ${pct(b.won / b.n)} of the time in ${b.n.toLocaleString()} matches, counted from ratings before each event.</small>`;
+}
+function trackPanel() {
+  const el = document.getElementById("track"); if (!el || !OFF.events) return;
+  const T = trackOdds(); if (!T.n) return;
+  const hi = T.B.filter((b) => b.lo >= 0.8), hn = hi.reduce((a, b) => a + b.n, 0), hw = hi.reduce((a, b) => a + b.won, 0);
+  el.querySelector("[data-tr=odds]").innerHTML = `<b>${pct(hw / hn)}</b><span>of teams we gave 80% or more before an event went on to win (${hn.toLocaleString()} matches). The odds land where they say: ${T.B.map((b) => `said ${Math.round((b.said / b.n) * 100)}%, won ${pct(b.won / b.n)}`).join(" · ")}.</span>`;
+  const R3 = (IDX || []).filter((x) => x.replay !== false), reps = R3.length; if (reps) el.querySelector("[data-tr=reps]").innerHTML = `<b>${reps.toLocaleString()}</b><span>streamed Override matches rebuilt in 3D, from ${new Set(R3.map((x) => x.event)).size} events.</span>`;
+}
 function planOdds(me, partner, op) {
   const r = [me, partner, ...op].map(seasonRating); if (r.some((x) => x == null)) return null;
   const d = r[0] + r[1] - r[2] - r[3];
@@ -2150,7 +2182,7 @@ function showPlan(me, partner, op1, op2) {
   // the same four teams in a scheduled match: name it and link back to that event's page
   const sched = myMatchesAll(me).find(({ m }) => { const v = matchView(m, me); return v.partner[0] === partner && [...v.op].sort().join() === [...op].sort().join(); });
   const schedLine = sched ? `<p class="scout-note gp-sched">This is ${esc(sched.m.m)} at <a href="#event-${esc(sched.eid)}-${esc(me)}">${esc(sched.ev.short.replace(/ \(Fall 2026\)$/, ""))}</a>${sched.done ? ", already played" : ""}. All of ${esc(me)}'s matches there are in Event prep.</p>` : "";
-  out.innerHTML = `<div class="gp-top"><h3>${esc(me)} &amp; ${esc(partner)} vs ${esc(op1)} &amp; ${esc(op2)}</h3>${odds ? `<span class="gp-odds">Going by season ratings: <b>${Math.round(odds.win * 100)}%</b> to win, about ${odds.pts >= 0 ? "+" : "−"}${Math.abs(Math.round(odds.pts))} points</span>` : ""}</div>
+  out.innerHTML = `<div class="gp-top"><h3>${esc(me)} &amp; ${esc(partner)} vs ${esc(op1)} &amp; ${esc(op2)}</h3>${odds ? `<span class="gp-odds">Going by season ratings: <b>${Math.round(odds.win * 100)}%</b> to win, about ${odds.pts >= 0 ? "+" : "−"}${Math.abs(Math.round(odds.pts))} points${oddsRecord(odds.win)}</span>` : ""}</div>
     ${schedLine}${planBrief()}<div class="gp"><div class="gp-main">${addWhy(calls)}${addWhy(sp) || `<div class="gp-card"><p class="scout-note">There aren't enough tracked matches of these opponents to say what to score where. The rules below still apply.</p></div>`}${tp ? `<div class="gp-card tp-card">${foldWhy(tp)}</div>` : ""}${planBlock(me, partner, op)}</div>
     <div class="gp-side">${speedCard(me, partner, op)}${metBefore(me, partner, op)}<h4 class="disp" style="font-size:26px;margin:6px 0 0">Who you're up against</h4>${op.map((n) => planCard(n, "op")).join("")}
       <h4 class="disp" style="font-size:26px;margin:6px 0 0">Your partner</h4>${planCard(partner, "partner")}<p class="scout-note like-ptr">What teams a level above ${esc(me)} do better, and how robots like it play: <a href="#labs">Robot Lab, in Labs</a>.</p></div></div>

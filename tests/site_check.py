@@ -81,7 +81,7 @@ async def main():
                     # Labs: Robot Lab draws its spec sheet and the Robots-like-yours analysis under it, and the frame reader sits below
                     await pg.evaluate("location.hash = 'labs'")
                     try:
-                        await pg.wait_for_function("document.querySelectorAll('#lab-like-out .rl-sheet tbody tr').length >= 5 && !!document.querySelector('#lab-like-out .like-cols') && !!document.querySelector('#read')", timeout=20000)
+                        await pg.wait_for_function("document.querySelectorAll('#lab-like-out .rl-sheet tbody tr').length >= 5 && /\d/.test(document.querySelector('#track [data-tr=odds] b')?.textContent || '') && !!document.querySelector('#lab-like-out .like-cols') && !!document.querySelector('#read')", timeout=20000)
                     except Exception:
                         problems.append(f"{screen} labs: Robot Lab didn't draw")
                     try:   # the two newer tools: title odds (a row per partner) and the auton clock (a field and a verdict)
