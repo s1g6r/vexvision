@@ -349,12 +349,53 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
   const helper = new THREE.PerspectiveCamera(30, 16 / 9, 0.05, 60);
 
   let dead = false;
+  /* Data on top of the real video: robot tags where the tracked robots are, and a strip with each Toggle's owner,
+     the Midfield count and the latest steal. Positions use the same broadcast camera as the corner picture. */
+  let vid = null;
+  const WALLN = { S: "Red's bottom", W: "Red's left", N: "Blue's bottom", E: "Blue's left" };
+  function setVideo(v) {
+    vid = v;
+    if (!v) return;
+    v.el.innerHTML = `<div class="vo-tags">${robots.map((r) => `<div class="vo-tag ${r.side}"><b>${esc(r.label)}<span class="tg">Toggled</span></b></div>`).join("")}</div>
+      <div class="vo-hud"><div class="vo-togs">${["S", "W", "N", "E"].map((q) => `<span data-q="${q}"><i></i>${WALLN[q]}</span>`).join("")}</div><div class="vo-mid"></div></div><div class="vo-toast" hidden></div>`;
+    v.tags = [...v.el.querySelectorAll(".vo-tag")]; v.chips = Object.fromEntries([...v.el.querySelectorAll(".vo-togs span")].map((e) => [e.dataset.q, e]));
+    v.mid = v.el.querySelector(".vo-mid"); v.toast = v.el.querySelector(".vo-toast"); v.key = "";
+    setPlaying(false);
+  }
+  function videoOverlay(flipping) {
+    const box = vid.el.parentElement, W = box.clientWidth, H = box.clientHeight, vw = Math.min(W, H * 16 / 9), vh = vw * 9 / 16;
+    Object.assign(vid.el.style, { width: `${vw}px`, height: `${vh}px`, left: `${(W - vw) / 2}px`, top: `${(H - vh) / 2}px` });
+    const c = camAt(R.cams, t);
+    helper.position.set(...c[1]); helper.quaternion.set(...c[2]); helper.fov = (2 * Math.atan(360 / c[3]) * 180) / Math.PI; helper.updateProjectionMatrix(); helper.updateMatrixWorld();
+    robots.forEach((r, i) => {
+      const p = meshes[i].position.clone(); p.y = 0.45; p.project(helper);
+      const ok = Math.abs(p.x) < 1.02 && Math.abs(p.y) < 1.02 && p.z < 1 && t >= (r.path[0]?.[0] ?? 0) - 0.5;
+      vid.tags[i].style.opacity = ok ? 1 : 0;
+      vid.tags[i].style.transform = `translate(${((p.x + 1) / 2) * vw}px, ${((1 - p.y) / 2) * vh}px)`;
+      vid.tags[i].classList.toggle("flipped", flipping.has(i));
+    });
+    let key = "";
+    for (const q of ["S", "W", "N", "E"]) { const col = TS_[q] ? togAt(TS_[q], t) || "unknown" : "unknown"; key += col; vid.chips[q].className = `vo-${col}`; vid.chips[q].title = col === "unknown" ? "Not read yet" : `Showing ${col}`; }
+    const cnt = { red: 0, blue: 0 }; robots.forEach((r) => { if (inMid(sample(r.path, t))) cnt[r.side]++; });
+    key += cnt.red + "" + cnt.blue;
+    if (key !== vid.key) { vid.key = key; vid.mid.innerHTML = `Midfield <b class="r">${cnt.red}</b>–<b class="b">${cnt.blue}</b>`; }
+    // the latest steal, for a few seconds
+    const st = steals3.filter((x) => x.t <= t && t - x.t < 5).pop();
+    vid.toast.hidden = !st; if (st && vid.toast.dataset.k !== String(st.t)) { vid.toast.dataset.k = String(st.t); vid.toast.className = `vo-toast ${st.side}`; vid.toast.textContent = st.text; }
+  }
+  // steals for the overlay: a Toggle turning to the other alliance's colour after autonomous
+  const steals3 = Object.entries(TS_).flatMap(([q, ser]) => ser.filter(([tt, c], i) => i && (c === "red" || c === "blue") && c !== HOME[q] && tt > AUTON && ser[i - 1][1] !== c).map(([tt, c]) => {
+    const e = R.events.find((x) => x.type === "flip" && x.q === q && Math.abs(x.t - tt) < 5);
+    return { t: tt, side: c, text: `${e?.team ? e.team : c === "red" ? "Red" : "Blue"} took ${WALLN[q]} Toggle` };
+  })).sort((a, b) => a.t - b.t);
   function frame(now) {
     if (dead) return;
     requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     if (!visible) return;
-    if (playing) {
+    if (vid) {                            // the real video drives the clock
+      const vt = vid.get(); if (vt != null) t = Math.max(t0, Math.min(t1, vt - vid.off));
+    } else if (playing) {
       t += dt * speed;
       if (t > (R.auton_seen === false ? t0 + 2 : AUTON + 2) && t < DRV - 2) t = DRV - 2;      // skip the field reset between autonomous and driver control
       if (t >= t1) { t = t1; setPlaying(false); }
@@ -406,6 +447,7 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
       if (a >= 0 && a < FLIP_SHOW) flipping.add(e.robot);
     });
     pins.forEach((p, i) => p.classList.toggle("flipped", flipping.has(i)));
+    if (vid) videoOverlay(flipping);
 
     // camera
     const target = mode === "broadcast" ? F.photoView(frameFor(camAt(R.cams, t)), F.size[1] > F.size[0] * 0.7) : (!dragging && !reduced && (orbit.az += 0.0006 * (playing ? 1 : 0.3)), orbitView());
@@ -445,7 +487,8 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
     new Image().src = `${R.stills.dir}s0.jpg`; setTimeout(() => { for (let k = 1; k < sheets; k++) new Image().src = `${R.stills.dir}s${k}.jpg`; }, 3000); }
   requestAnimationFrame((n) => { last = n; frame(n); });
   return {
-    setPlaying, seek: (x) => (t = x), get t() { return t; },
+    setPlaying, setVideo, seek: (x) => (t = x), get t() { return t; },
+    get videoOffset() { return R.stills?.abs != null ? R.stills.abs - R.stills.t0 : null; },
     destroy() { dead = true; io.disconnect(); F.renderer.forceContextLoss(); F.dispose(); },
   };
 }

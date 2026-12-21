@@ -191,7 +191,17 @@ button.tk{background:none;border:0;padding:0;margin:0;color:inherit;cursor:point
 .rp-wrap.real .rp-mid{visibility:hidden}
 @media(max-width:640px){.rp-mid{left:8px;bottom:8px;font-size:11px;padding:6px 9px;gap:0 8px;border-radius:11px}.rp-mid b{font-size:10.5px}.rp-mid em{display:none}}
 .rp-pip{position:absolute;right:14px;bottom:14px;width:min(30%,320px);margin:0;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 20px 40px -12px rgba(0,0,0,.8);background:#000}
-.rp-yt{position:absolute;inset:0;z-index:6;background:#000}.rp-yt iframe{display:block;width:100%;height:100%;border:0}
+.rp-yt{position:absolute;inset:0;z-index:6;background:#000}.rp-vbox{position:absolute;inset:0}.rp-yt iframe{display:block;width:100%;height:100%;border:0}
+.rp-vo{position:absolute;pointer-events:none;overflow:hidden}
+.vo-tags{position:absolute;inset:0}.vo-tag{position:absolute;left:0;top:0;transition:opacity .2s}
+.vo-tag b{position:absolute;transform:translate(-50%,-100%);display:block;white-space:nowrap;font:700 12px/1 Geist,sans-serif;color:#fff;padding:4px 7px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.vo-tag.red b{background:#d8262e}.vo-tag.blue b{background:#1f63d6}.vo-tag .tg{display:none;margin-left:5px;color:#111;background:var(--gold);border-radius:999px;padding:1px 5px;font-size:10px}.vo-tag.flipped .tg{display:inline-block}
+.vo-hud{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:calc(100% - 20px)}
+.vo-togs{display:flex;flex-wrap:wrap;gap:5px}.vo-togs span,.vo-mid{font:600 11px/1 Geist,sans-serif;color:#fff;background:rgba(12,11,10,.78);border-radius:999px;padding:5px 9px 5px 7px;display:inline-flex;align-items:center;gap:6px}
+.vo-togs i{width:10px;height:10px;border-radius:3px;background:#56524c}.vo-togs .vo-red i{background:#ef3b45}.vo-togs .vo-blue i{background:#4c86ff}.vo-togs .vo-yellow i{background:#f2c230}.vo-togs .vo-split i{background:linear-gradient(90deg,#ef3b45 50%,#4c86ff 50%)}
+.vo-mid b.r{color:#ff7d84}.vo-mid b.b{color:#8fb1ff}
+.vo-toast{position:absolute;top:44px;left:50%;transform:translateX(-50%);font:700 13px/1 Geist,sans-serif;color:#fff;padding:8px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.4)}.vo-toast.red{background:#d8262e}.vo-toast.blue{background:#1f63d6}
+@media(max-width:640px){.vo-hud{top:6px;left:6px}.vo-toast{top:56px}.vo-togs span,.vo-mid{font-size:10px;padding:4px 7px 4px 5px}.vo-tag b{font-size:10px;padding:3px 5px}}
 .rp-wrap.real .rp-top,.rp-wrap.real .rp-pip,.rp-wrap.real .rp-labels{visibility:hidden}
 .rp-still{display:block;width:100%;aspect-ratio:16/9;background:#000 no-repeat}
 .rp-pipmarks{position:absolute;left:0;top:0;right:0;aspect-ratio:16/9;pointer-events:none}
@@ -781,7 +791,7 @@ body[data-view]:not([data-view="home"]) main > .sec{padding-top:calc(68px + clam
       <button class="btn solid rp-play" type="button" title="Space plays or pauses; the arrow keys step 5 seconds">Play</button>
       <div class="rp-scrub"><div class="rp-ticks"></div><div class="rp-fill"></div><input class="rp-range" type="range" aria-label="Match time"></div>
       <button class="chipbtn rp-heat" type="button" aria-pressed="false">Where they drove</button>
-      <button class="chipbtn rp-real" type="button" aria-pressed="false" hidden>Real video</button>
+      <button class="chipbtn rp-real" type="button" aria-pressed="false" hidden>Video with data</button>
       <button class="chipbtn rp-link" type="button">Share this moment</button>
       <div class="seg rp-speed" role="group" aria-label="Speed"><button type="button" data-s="1" aria-pressed="true">1×</button><button type="button" data-s="2" aria-pressed="false">2×</button><button type="button" data-s="4" aria-pressed="false">4×</button></div>
     </div>

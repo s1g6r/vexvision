@@ -2394,17 +2394,39 @@ const relayout = () => {
 };
 PHONE.addEventListener("change", relayout); NARROW.addEventListener("change", relayout);
 const rpRoot = document.getElementById("rp");
-/* the original YouTube video in place of the 3D view, from the same moment of the match */
+/* the original YouTube video in place of the 3D view, from the same moment of the match, with the data on top of it:
+   robot tags, each Toggle's owner, the Midfield count and steals, all following the video's own clock (YouTube's
+   player API reports where the video is). The 3D view stays one tap away. */
+let ytApi = null;
+const loadYT = () => ytApi ||= new Promise((res, rej) => {
+  if (window.YT?.Player) return res(window.YT);
+  const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { prev?.(); res(window.YT); };
+  const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; sc.onerror = () => { ytApi = null; rej(new Error("YouTube player API didn't load")); }; document.head.appendChild(sc);
+});
+let ytPlayer = null;
 function showReal(on) {
   const box = rpRoot.querySelector(".rp-yt"), b = rpRoot.querySelector(".rp-real");
   if (!box || !b) return;
   const wrap = rpRoot.querySelector(".rp-wrap"); wrap?.classList.toggle("real", !!on);
-  if (!on) { box.hidden = true; box.innerHTML = ""; b.setAttribute("aria-pressed", "false"); b.textContent = "Real video"; return; }
+  if (!on) { current?.setVideo?.(null); try { ytPlayer?.destroy?.(); } catch {} ytPlayer = null; box.hidden = true; box.innerHTML = ""; b.setAttribute("aria-pressed", "false"); b.textContent = "Video with data"; return; }
   const [vid, s0] = JSON.parse(b.dataset.yt);
-  const at = Math.max(0, Math.round(s0 + 3 + (current?.t ?? 0)));
+  const off = current?.videoOffset ?? s0 + 3, at = Math.max(0, Math.round(off + (current?.t ?? 0)));
   current?.setPlaying?.(false);
-  box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?start=${at}&autoplay=1&rel=0" title="The match on YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  box.innerHTML = `<div class="rp-vbox"><iframe id="rp-ytf" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?start=${at}&autoplay=1&rel=0&enablejsapi=1&playsinline=1&origin=${encodeURIComponent(location.origin)}" title="The match on YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><div class="rp-vo" aria-hidden="true"></div></div>`;
   box.hidden = false; b.setAttribute("aria-pressed", "true"); b.textContent = "Back to 3D";
+  const vo = box.querySelector(".rp-vo"), frame = box.querySelector("iframe"), mine = frame;
+  let last = at, lastAt = performance.now(), playingV = true;
+  // until the player API answers, guess the clock from the start time
+  current?.setVideo?.({ off, el: vo, get: () => (playingV ? last + (performance.now() - lastAt) / 1000 : last) });
+  loadYT().then((YT) => {
+    if (box.querySelector("iframe") !== mine) return;
+    ytPlayer = new YT.Player(frame, { events: {
+      onReady: () => {},
+      onStateChange: (e) => { playingV = e.data === 1; last = ytPlayer.getCurrentTime?.() ?? last; lastAt = performance.now(); },
+    } });
+    const tick = () => { if (box.querySelector("iframe") !== mine || !ytPlayer) return; const v = ytPlayer.getCurrentTime?.(); if (typeof v === "number" && v > 0) { last = v; lastAt = performance.now(); } setTimeout(tick, 250); };
+    tick();
+  }).catch(() => { /* no API: the guessed clock still moves the data roughly in step */ });
 }
 document.addEventListener("click", (e) => { const b = e.target.closest(".rp-real"); if (b) showReal(b.getAttribute("aria-pressed") !== "true"); });
 /* one line on what decided a replayed match: the score, Toggles that changed hands and held, and the Midfield count */
@@ -2569,7 +2591,7 @@ async function loadReplay(id, autoplay, start = null) {
   const pk = IDX.find((x) => x.id === id)?.pack;
   showReal(false);
   const yt = IDX.find((x) => x.id === id)?.yt;
-  const rb = rpRoot.querySelector(".rp-real"); rb.hidden = !yt; rb.dataset.yt = yt ? JSON.stringify(yt) : "";
+  const rb = rpRoot.querySelector(".rp-real"); rb.hidden = !yt; rb.dataset.yt = yt ? JSON.stringify(yt) : ""; if (rb.getAttribute("aria-pressed") !== "true") rb.textContent = "Video with data";
   const SCORING = await (window.__scoring ??= fetch("data/scoring.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
   const no3dNote = () => { const st = rpRoot.querySelector(".rp-stage"); if (st && !st.querySelector(".rp-no3d")) st.insertAdjacentHTML("afterbegin", `<p class="rp-no3d">This browser couldn't start the 3D field, so replays can't play here. Everything else on the site works.</p>`); };
   if (document.documentElement.classList.contains("no3d")) return no3dNote();
