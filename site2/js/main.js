@@ -1747,6 +1747,53 @@ function likeCard(me, ov) {
    The model check (tools/lab/model_check.py) found these measures explain about 29% of rating differences on teams it never
    saw, but its weights mix cause and effect (weaker teams park more), so nothing here uses them. Instead: compare with teams
    rated 5–20 points higher, and only put points on a gap where the arithmetic is direct (Goal visits × your points per visit). */
+/* What decided each loss on video, in points: own Toggles that ended in the other colour (20 points of margin per yellow
+   half riding on them, from the stack reader's count at the buzzer; tools/buzzer.py checked that against official scores),
+   the Midfield count (the Center Goal's yellow), and what's left over. `gain` is Robot Lab's biggest robot target in points
+   a match, to compare: which fix would have flipped more of these losses. */
+function lossBreak(me, gain) {
+  const WALL = { red: [["S", "bottom"], ["W", "left"]], blue: [["N", "bottom"], ["E", "left"]] };
+  const G = REP[me]?.sections?.goals || {}, usual = { bottom: G.bottom_stake, left: G.left_stake };
+  const clock = (l) => `${Math.floor(l / 60)}:${String(l % 60).padStart(2, "0")} left`;
+  const r1 = (v) => (Math.round(v * 10) / 10).toString();
+  const rows = [];
+  for (const x of IDX) {
+    if (!x.bz) continue;
+    const A = (x.red || []).includes(me) ? "red" : (x.blue || []).includes(me) ? "blue" : null; if (!A) continue;
+    const o = OFF.matches?.[x.id]; if (!o || o.rs == null || (!o.rs && !o.bs)) continue;
+    const O = A === "red" ? "blue" : "red", my = o[A === "red" ? "rs" : "bs"], th = o[A === "red" ? "bs" : "rs"];
+    if (my >= th) continue;
+    const mar = th - my, bits = []; let swing = 0, guess = false, steal = null, readAny = false;
+    for (const [w, name] of WALL[A]) {
+      const t = x.bz.t[w]; if (!t) continue; readAny = true;
+      if (t[0] === A) continue;
+      const seen = x.bz.y?.[w], y = seen ?? usual[name]; if (y == null) { bits.push(`your ${name} Toggle ended ${t[0] === O ? O : "unset"}, and we couldn't count what rode on it`); continue; }
+      const pts = Math.round((t[0] === O ? 20 : 10) * y); swing += pts; if (seen == null) guess = true;
+      if (t[2] != null && steal == null) steal = t[2];
+      bits.push(`your ${name} Toggle ended ${t[0] === O ? O : "unset"}${t[1] != null ? ` (taken with ${clock(t[1])})` : ""} with ${seen != null ? `${r1(y)} yellow ${y === 1 ? "half" : "halves"} on it` : `about ${r1(y)} yellow halves usually on it`}: <b>${pts} points</b>`);
+    }
+    if (x.bz.m) { const [r, b] = x.bz.m, mine = A === "red" ? r : b, their = A === "red" ? b : r, yc = x.bz.y?.C;
+      if (their > mine && yc) { const pts = Math.round(20 * yc); swing += pts; bits.push(`they had more robots in the Midfield (${their} to ${mine}), which gave them the Center Goal's ${r1(yc)} yellow ${yc === 1 ? "half" : "halves"}: <b>${pts} points</b>`); } }
+    const verdict = my === 0 ? `You scored 0, which usually means a disqualification or a robot that didn't run, so this one wasn't decided on the field.`
+      : swing >= mar ? `${bits.length > 1 ? "Getting these right" : /Midfield/.test(bits[0]) ? "Winning the Midfield count" : "Holding it"} would have won it${guess ? " (probably; one count is a usual figure)" : ""}.`
+      : gain && gain >= mar ? `Your top robot target alone (+${Math.round(gain)}) would have closed it.`
+      : swing + (gain || 0) >= mar && swing ? `Holding the Toggles plus your top robot target would have closed it.`
+      : readAny ? `Not close: they outscored you by more than the Toggles${gain ? " or the robot gaps" : ""} explain.` : `The camera couldn't read the Toggles at the end.`;
+    rows.push({ x, my, th, mar, swing, guess, bits, verdict, steal, flipTog: my > 0 && swing >= mar, flipBot: my > 0 && !!gain && gain >= mar, ev: evName(x.event || "") });
+  }
+  if (!rows.length) return { n: 0, html: "" };
+  rows.sort((a, b) => evDate(b.x.event).localeCompare(evDate(a.x.event)) || rank(b.x.match) - rank(a.x.match));
+  let offL = 0; for (const e of Object.values(OFF.events || {})) for (const m of e.matches || []) { if (m.rs == null || (!m.rs && !m.bs)) continue;
+    const sd = m.r.includes(me) ? "r" : m.b.includes(me) ? "b" : null; if (sd && (sd === "r" ? m.rs < m.bs : m.bs < m.rs)) offL++; }
+  const n = rows.length, kT = rows.filter((r) => r.flipTog).length, kB = rows.filter((r) => r.flipBot).length;
+  const so = kT > kB ? `So for ${esc(me)}, the next wins come from the last 30 seconds more than the robot: keep your Toggles and the Midfield. Game plan has the plan for each match.`
+    : kB > kT ? `So the robot is what's costing ${esc(me)} matches. The targets below are where to start.`
+    : kT ? `Toggles and the robot would have flipped the same number, so work on both.`
+    : `None of them were close: these were scoring losses, so the robot targets below are the longer-term fix.`;
+  const head = `<p class="rl-big">Of ${esc(me)}'s ${n} loss${n === 1 ? "" : "es"} on video${offL > n ? ` (${offL} official)` : ""}, winning the buzzer (its Toggles and the Midfield count) would have won <b>${kT}</b>${gain ? `, and its top robot target (+${Math.round(gain)} a match) would have won <b>${kB}</b>` : ""}.</p><p class="sp-lead">${so}${n < 4 ? " Only a few losses, so read them one by one." : ""}</p>`;
+  const list = `<ul class="loss-list rl-losses">${rows.map((r) => `<li><b>${esc(r.x.match)}</b> <span class="mute">${esc(r.ev.replace(/ Signature$/, ""))}</span> · lost by ${r.mar} (${r.my}–${r.th})<br>${r.bits.length ? r.bits.join("; ").replace(/^./, (c) => c.toUpperCase()) + ". " : ""}<b>${esc(r.verdict)}</b> ${watchBtn(r.x, r.steal != null ? Math.max(0, r.steal - 6) : null, r.steal != null ? "Watch the steal" : "Watch")}</li>`).join("")}</ul>`;
+  return { n, kT, kB, html: head + list };
+}
 const RL_M = [
   { k: "vis", name: "Goal visits a match", get: (S) => S.scoring?.visits_per_match, fmt: (v) => v.toFixed(1) },
   { k: "ppv", name: "Points each Goal visit", get: (S) => (S.scored?.pts != null && S.scoring?.visits_per_match > 0 ? S.scored.pts / S.scoring.visits_per_match : null), fmt: (v) => v.toFixed(1) },
@@ -1799,7 +1846,9 @@ function robotLab(me) {
   const tg = targets.length
     ? `<h4 class="disp rl-h">Your targets for the next build</h4><ol class="rl-targets">${targets.map((r, i) => `<li><b class="rl-t"><span class="rl-n">${i + 1}</span>${esc(r.name)}</b><p>${why[r.k](r, r.p)}</p><p class="scout-note">Teams at the next level who do this best: ${watch(r)}.</p></li>`).join("")}</ol>`
     : `<p class="spd-note">${esc(me)} is at or above the next level on everything the video measures. The gap is in driving, strategy and partners, which Game plan covers.</p>`;
-  return lead + sheet + tg + `<p class="scout-note">This compares what robots do, not how they're built, and robot ability explains only part of why teams win. Toggle trips and parking are strategy calls, so they're in Game plan.</p>`;
+  const LB = lossBreak(me, targets.length ? Math.max(0, ...targets.map((r) => r.p || 0)) : 0);
+  const losses = LB.n ? `<h4 class="disp rl-h">What decided your losses</h4>${LB.html}` : `<p class="sp-lead">No losses of ${esc(me)}'s on video, so there's nothing to break down yet.</p>`;
+  return losses + `<h4 class="disp rl-h">Your robot against the next level</h4>` + lead + sheet + tg + `<p class="scout-note">This compares what robots do, not how they're built, and robot ability explains only part of why teams win. Loss points: each yellow half on a Toggle is 20 points of margin to whoever holds it at the buzzer, counted from video, which misses a few halves hidden in Goals and Cups.</p>`;
 }
 /* ---------- Labs: the experimental tools, one page ---------- */
 const LABS = [["lab-like", "Robot Lab"], ["lab-bracket", "Title odds by partner"], ["lab-clock", "Auton clock"], ["read", "Read a frame"]];

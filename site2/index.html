@@ -360,7 +360,7 @@ tr.starred td{background:rgba(242,194,48,.06)}
 .rl-targets{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:12px}.rl-targets li{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--bg)}
 .rl-targets b.rl-t{display:block;font:800 22px/1.1 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin-bottom:6px}.rl-targets .rl-n{color:var(--gold);margin-right:8px}.rl-targets .rl-you{font-size:12px;color:var(--gold);margin-left:8px;font-weight:600}
 .rl-struggle{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 16px}.rl-struggle span{font-weight:600;margin-right:4px}.rl-struggle button[aria-pressed=true]{background:var(--gold);color:#111}
-.rl-h{font-size:24px;margin:8px 0 12px}.rl-more{margin-top:18px}.rl-more summary{cursor:pointer;font-weight:600}
+.rl-h{font-size:24px;margin:22px 0 12px}.rl-big{font-size:20px;line-height:1.35;margin:0 0 8px}.rl-big b{color:var(--gold);font-size:26px}.rl-losses li{line-height:1.55}.rl-more{margin-top:18px}.rl-more summary{cursor:pointer;font-weight:600}
 @media(max-width:640px){.rl-sheet small{display:block}.rl-sheet th{font-size:10px;padding:6px 4px}.rl-sheet td{padding:9px 4px;font-size:14px}}
 .lab-tag{display:inline-block;font:600 11px/1 Geist,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:999px;padding:6px 10px;margin-bottom:12px}
 .lab-index{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 34px}.lab-index a{font-weight:600;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:9px 16px;background:var(--panel)}.lab-index a:hover{border-color:var(--gold)}
@@ -768,7 +768,7 @@ body[data-view]:not([data-view="home"]) main > .sec{padding-top:calc(68px + clam
   <nav class="lab-index" id="lab-index" aria-label="Labs tools"></nav>
   <div class="lab" id="lab-like">
     <div class="lab-h"><span class="lab-tag">Experimental</span><h3>Robot Lab</h3>
-      <p>Your robot as the video measures it, next to teams rated a level above you. The biggest gaps become your targets for the next build, so you know what the robot needs to do better before anyone opens CAD.</p></div>
+      <p>What decided each of your losses, in points, and what would have won them: holding your Toggles, or a better robot. Then your robot next to teams a level above, with targets for the next build.</p></div>
     <form class="lab-team" id="lab-like-team"><label for="lab-like-in">Robot</label><input id="lab-like-in" list="plan-teams" spellcheck="false" placeholder="Team number"><button class="btn ghost" type="submit">Show</button></form>
     <div id="lab-like-out"></div>
   </div>

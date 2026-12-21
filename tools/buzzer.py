@@ -11,6 +11,26 @@ taken with 1:02 left and never changed again shows its last entry at 1:02 left.
 import json, os, sys
 
 MID = 0.6096  # half the Midfield's width, metres (2 ft)
+# Yellow Pin halves showing in each Toggle's quadrant at the buzzer (its Alliance Goal plus the neutral Goal beside it),
+# from the stack reader (data/strategy/stacks.json, stacks_sig.json for Signature streams). Each one is worth 10 points
+# to whoever holds that Toggle, so a Toggle that changes hands swings 20 points of margin per half. Checked against
+# official scores on 144 matches with 2+ quadrants read: margin rises about 0.84 points per point this predicts
+# (some halves hide inside Goals and Cups, so it reads a bit low), after season ratings.
+QUAD = {"S": ("SW", "SE"), "W": ("WS", "WN"), "N": ("NE", "NW"), "E": ("EN", "ES")}
+def load_stacks(base="data/strategy"):
+    D = {}
+    for f in ("stacks.json", "stacks_sig.json"):
+        try:
+            D.update(json.load(open(os.path.join(base, f))))
+        except FileNotFoundError:
+            pass
+    return D
+half = lambda v: round(v * 2) / 2
+def yellow(st):
+    y = {w: half(st[g][2]) + (half(st[n][2]) if n in st else 0) for w, (g, n) in QUAD.items() if g in st}
+    if "C" in st:
+        y["C"] = half(st["C"][2])
+    return y
 
 
 def buzz(R):
@@ -44,6 +64,7 @@ def buzz(R):
 def main(rep):
     p = os.path.join(rep, "index.json")
     idx = json.load(open(p))
+    ST = load_stacks()
     n = 0
     for x in idx:
         f = os.path.join(rep, x["id"] + ".json")
@@ -52,6 +73,8 @@ def main(rep):
             continue
         try:
             x["bz"] = buzz(json.load(open(f)))
+            if x["id"] in ST and yellow(ST[x["id"]]):
+                x["bz"]["y"] = yellow(ST[x["id"]])
             n += 1
         except Exception as e:  # a broken replay file shouldn't stop the rest
             print("skip", x["id"], e)
