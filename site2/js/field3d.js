@@ -238,10 +238,24 @@ export function createField(canvas, opts = {}) {
     }
     return g;
   }
-  for (const [, x, y, kind, h] of GOALS) {
-    const g = goal(kind, h); g.position.copy(at(x, y)); world.add(g);
+  const goalAt = {};
+  for (const [key, x, y, kind, h] of GOALS) {
+    const g = goal(kind, h); g.position.copy(at(x, y)); world.add(g); goalAt[key] = { g, h, st: null };
+    if (opts.stacks === false) continue;   // a replay fills its Goals from what was read in that match
     const n = kind === "center" ? 2 + Math.floor(r() * 3) : Math.floor(r() * 4);
-    if (n) g.add(stack(n, h));
+    if (n) { goalAt[key].st = stack(n, h); g.add(goalAt[key].st); }
+  }
+  // a stack from a list of Pins, bottom first, each [bottom colour, top colour] (or one colour), with a Cup between Pins
+  function setStack(key, cols) {
+    const G = goalAt[key]; if (!G) return;
+    if (G.st) { G.g.remove(G.st); G.st = null; }
+    if (!cols.length) return;
+    const g = new THREE.Group(); let y = G.h;
+    cols.forEach((c, i) => {
+      const p = pin(Array.isArray(c) ? c : [c, c]); p.position.y = y; p.rotation.y = Math.PI / 8 + ((i * 37) % 10) * 0.02; g.add(p);
+      if (i < cols.length - 1) { const cp = cup(i % 2 === 0); cp.position.y = y + 0.0825 - 0.002; cp.rotation.y = i * 1.3; g.add(cp); y += 0.165 - 0.004; }
+    });
+    G.st = g; G.g.add(g);
   }
   // loose Pins and Cups on the tiles, kept clear of goals: mostly lying down, a few standing
   const loose = new THREE.Group(); world.add(loose);
@@ -389,7 +403,7 @@ export function createField(canvas, opts = {}) {
 
   return {
     THREE, scene, camera, renderer, world, robots, lines, lineMat, togs,
-    setRobots, photoView, freeView, apply, mix, resize, TOG_Y, TOG_IN, HALF,
+    setRobots, setStack, photoView, freeView, apply, mix, resize, TOG_Y, TOG_IN, HALF,
     get size() { return [W, H]; },
     render() { renderer.render(scene, camera); },
     project(x, y, h = 0) { camera.updateMatrixWorld(true); const v = at(x, y, h).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; },

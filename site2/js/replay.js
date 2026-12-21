@@ -36,7 +36,7 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
   root.dispatchEvent(new CustomEvent("replay-meta", { detail: R, bubbles: true }));
   const $ = (s) => root.querySelector(s);
   const canvas = $("canvas"), labels = $(".rp-labels"), pip = $(".rp-pip .rp-still"), pipMarks = $(".rp-pip .rp-pipmarks");
-  const F = createField(canvas, { twin: true });
+  const F = createField(canvas, { twin: true, stacks: false });
   const { THREE } = F;
   // A robot is shown by team number only once we know which of the alliance's two
   // it is. Otherwise it is "Red 1" / "Red 2" and its card names both possibilities.
@@ -113,6 +113,11 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
   const heatBtn = $(".rp-heat");
   heatBtn.addEventListener("click", () => { heatOn = !heatOn; heatBtn.setAttribute("aria-pressed", heatOn); });
 
+  // stacks: Pin halves read at a Goal, taken two at a time as one Pin (bottom, top), so the stacks grow as the match plays
+  const placeAt = {}; for (const e of R.events) if (e.type === "placement" && e.goal) (placeAt[e.goal] ||= []).push(e);
+  Object.values(placeAt).forEach((l) => l.sort((a, b) => a.t - b.t));
+  const stackN = {};
+  const stacksAt = (t) => { for (const [k, l] of Object.entries(placeAt)) { let n = 0; while (n < l.length && l[n].t <= t) n++; n = Math.min(n, 14); if (stackN[k] !== n) { stackN[k] = n; const c = l.slice(0, n).map((e) => (e.colour === "red" || e.colour === "blue" ? e.colour : "yellow")), pins = []; for (let i = 0; i < c.length; i += 2) pins.push([c[i], c[i + 1] ?? c[i]]); F.setStack(k, pins); } } };
   // scoring flashes at goals
   const GOALS = { C: [0, 0], NW: [-0.6, 1.2], NE: [0.6, 1.2], EN: [1.2, 0.6], ES: [1.2, -0.6], SE: [0.6, -1.2], SW: [-0.6, -1.2], WS: [-1.2, -0.6], WN: [-1.2, 0.6] };
   const ringGeo = new THREE.RingGeometry(0.09, 0.115, 40);
@@ -336,6 +341,7 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
       if (t >= t1) { t = t1; setPlaying(false); }
     }
     range.value = t;
+    stacksAt(t);
     $(".rp-fill").style.width = `${((t - t0) / span) * 100}%`;
     for (const h of togPlays) h.style.left = `${((t - t0) / span) * 100}%`;
     tally();
