@@ -216,3 +216,17 @@ Brief: for 2360A's drive team and scouts, make the buzzer-time Toggle fight visi
 - Noted: the odds that come with the official data (`p`) pick the winner 67.5% of the time against our 64.3% from pre-event ratings (Brier 0.212 vs 0.218). Worth looking into whether they can be used for scheduled matches.
 - The buzzer points now show wherever a match is looked back on, not only in Robot Lab: one helper (`buzzPts`) feeds the Event prep recap for a played match ("That cost about 30 points; you lost by 21, so holding the buzzer would have won it", or for a win, whether the buzzer decided it), each loss on a team's scouting report, and Robot Lab. Held opponent Toggles and a won Midfield count as points your way.
 - Looked into the odds in the official data (`p`): they get sharper later in an event (early quals 66%, late 68%) while pre-event ratings stay flat, so they look like live in-event odds, not hindsight. Our Game plan odds already use current season ratings, refreshed about every 20 minutes during an event, so they're live too. No switch.
+
+## Dec 20, night: design pass (critique first, then fixes)
+
+Owner said the UI could be better: design and efficiency. Judged the rendered pages at 390 px and 1360 px before changing anything. What was wrong, and what changed:
+
+- **Plan lines were paragraphs.** The drive team reads the plan in the seconds before a match, but each line was 2–4 sentences at the same weight. Now every line puts the decision first in bold (Run your best routine, Watch your left Toggle, Into the Midfield at 0:05) with the reason under it in a quieter colour (`doWhy` in main.js). It splits at the first colon outside brackets, never a clock time, and otherwise after the first sentence. Same on Event prep and Game plan.
+- **Cards inside cards on Event prep.** The match was a card holding the plan card and the Toggle plan card. The match is now an open section with a top rule, so the plan is the only box. On a phone that gives the text about 34 px more width, and the plan now starts inside the first screen.
+- **Event prep on phones.** Removed the field-picture note above the match tabs (the same note sits beside the picture). Tighter top spacing. The result (Won 128–30) sits on the same line as the match name.
+- **The track record was a second row of four same-size cards** (big number, small label) straight after the four feature cards. Now: a calibration chart (said vs won, dots sized by match count, a dashed line for right-on) beside a short list of the other three checks. The chart is the actual proof, not a stat tile.
+- **Robot Lab.** Headings no longer uppercase, matching every other heading on the site. Targets are a divided list, not cards inside the Lab card. Text and the table are capped at 820 px so numbers sit near their labels. Each loss reads: match and result, then the verdict (gold when holding the buzzer would have won it), then the details in a quieter colour.
+- **Team page on laptops.** Fold-out sections are one line each (title, summary, +), with less gap between them.
+- **Game plan odds line** shortened to "Odds like these came true 70% of the time in 608 past matches." The range is in its tooltip.
+
+Scanner: the same 5 known findings, no new ones. Site check passes, including the no-WebGL pass. No independent reviewer was used; this was judged from screenshots by the builder.

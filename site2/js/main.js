@@ -1806,7 +1806,7 @@ function lossBreak(me, gain) {
     : kT ? `Toggles and the robot would have flipped the same number, so work on both.`
     : `None of them were close: these were scoring losses, so the robot targets below are the longer-term fix.`;
   const head = `<p class="rl-big">Of ${esc(me)}'s ${n} loss${n === 1 ? "" : "es"} on video${offL > n ? ` (${offL} official)` : ""}, winning the buzzer (its Toggles and the Midfield count) would have won <b>${kT}</b>${gain ? `, and its top robot target (+${Math.round(gain)} a match) would have won <b>${kB}</b>` : ""}.</p><p class="sp-lead">${so}${n < 4 ? " Only a few losses, so read them one by one." : ""}</p>`;
-  const list = `<ul class="loss-list rl-losses">${rows.map((r) => `<li><b>${esc(r.x.match)}</b> <span class="mute">${esc(r.ev.replace(/ Signature$/, ""))}</span> · lost by ${r.mar} (${r.my}–${r.th})<br>${r.bits.length ? r.bits.join("; ").replace(/^./, (c) => c.toUpperCase()) + ". " : ""}<b>${esc(r.verdict)}</b> ${watchBtn(r.x, r.steal != null ? Math.max(0, r.steal - 6) : null, r.steal != null ? "Watch the steal" : "Watch")}</li>`).join("")}</ul>`;
+  const list = `<ul class="rl-losses">${rows.map((r) => `<li><div class="rl-lh"><span><b>${esc(r.x.match)}</b> <span class="mute">${esc(r.ev.replace(/ Signature$/, ""))}</span> · lost by ${r.mar} (${r.my}–${r.th})</span>${watchBtn(r.x, r.steal != null ? Math.max(0, r.steal - 6) : null, r.steal != null ? "Watch the steal" : "Watch")}</div><p class="rl-v${r.flipTog ? " flip" : ""}">${esc(r.verdict)}</p>${r.bits.length ? `<p class="rl-d">${r.bits.join("; ").replace(/^./, (c) => c.toUpperCase())}.</p>` : ""}</li>`).join("")}</ul>`;
   return { n, kT, kB, html: head + list };
 }
 const RL_M = [
@@ -2078,14 +2078,27 @@ function trackOdds() {
 function oddsRecord(win) {
   const T = trackOdds(), sure = Math.max(win, 1 - win), b = T.B.find((b) => sure >= b.lo && sure < b.hi);
   if (!b || b.n < 30) return "";
-  return `<small class="gp-rec">Odds this one-sided (${Math.round(b.lo * 100)}–${Math.min(100, Math.round(b.hi * 100))}% for the favourite) came true ${pct(b.won / b.n)} of the time in ${b.n.toLocaleString()} matches, counted from ratings before each event.</small>`;
+  return `<small class="gp-rec" title="Favourite given ${Math.round(b.lo * 100)}–${Math.min(100, Math.round(b.hi * 100))}%, using ratings from before each event">Odds like these came true ${pct(b.won / b.n)} of the time in ${b.n.toLocaleString()} past matches.</small>`;
 }
 function trackPanel() {
   const el = document.getElementById("track"); if (!el || !OFF.events) return;
   const T = trackOdds(); if (!T.n) return;
-  const hi = T.B.filter((b) => b.lo >= 0.8), hn = hi.reduce((a, b) => a + b.n, 0), hw = hi.reduce((a, b) => a + b.won, 0);
-  el.querySelector("[data-tr=odds]").innerHTML = `<b>${pct(hw / hn)}</b><span>of teams we gave 80% or more before an event went on to win (${hn.toLocaleString()} matches). The odds land where they say: ${T.B.map((b) => `said ${Math.round((b.said / b.n) * 100)}%, won ${pct(b.won / b.n)}`).join(" · ")}.</span>`;
-  const R3 = (IDX || []).filter((x) => x.replay !== false), reps = R3.length; if (reps) el.querySelector("[data-tr=reps]").innerHTML = `<b>${reps.toLocaleString()}</b><span>streamed Override matches rebuilt in 3D, from ${new Set(R3.map((x) => x.event)).size} events.</span>`;
+  const B = T.B.filter((b) => b.n >= 20), hi = T.B.filter((b) => b.lo >= 0.8), hn = hi.reduce((a, b) => a + b.n, 0), hw = hi.reduce((a, b) => a + b.won, 0);
+  // calibration plot: what the odds said before the event (x) against how often that side won (y); on the dashed line = right
+  const narrow = el.clientWidth < 560, W = narrow ? 330 : 440, H = narrow ? 260 : 300, L = 44, R = 16, Tp = 14, Bt = 40, x = (v) => L + ((v - 0.5) / 0.5) * (W - L - R), y = (v) => Tp + (1 - (v - 0.4) / 0.6) * (H - Tp - Bt);
+  const ticks = [0.5, 0.6, 0.7, 0.8, 0.9, 1], yt = [0.4, 0.6, 0.8, 1], nMax = Math.max(...B.map((b) => b.n));
+  const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Win odds said before each event against how often that side won">
+    ${yt.map((v) => `<line class="ax" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${Math.round(v * 100)}%</text>`).join("")}
+    ${ticks.map((v) => `<text x="${x(v)}" y="${H - Bt + 18}" text-anchor="middle">${Math.round(v * 100)}%</text>`).join("")}
+    <text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">What the odds said before the event</text>
+    <line class="ideal" x1="${x(0.5)}" y1="${y(0.5)}" x2="${x(1)}" y2="${y(1)}"/>
+    ${B.map((b) => { const sx = b.said / b.n, wy = b.won / b.n, r = 5 + 9 * Math.sqrt(b.n / nMax);
+      return `<circle class="dot" cx="${x(sx)}" cy="${y(wy)}" r="${r.toFixed(1)}"><title>Said ${Math.round(sx * 100)}%, won ${Math.round(wy * 100)}% of ${b.n} matches</title></circle><text class="lab" x="${x(sx) - r - 6}" y="${y(wy) + 4}" text-anchor="end">${Math.round(wy * 100)}%</text>`; }).join("")}
+  </svg>`;
+  el.querySelector(".tr-plot").innerHTML = svg;
+  el.querySelector("[data-tr=odds]").innerHTML = `Each dot is a group of matches, sized by how many: the number is how often the side we favoured won. On the dashed line, the odds were exactly right. Teams we gave 80% or more won <b>${pct(hw / hn)}</b> of ${hn.toLocaleString()} matches; ${T.n.toLocaleString()} matches in all, using ratings from before each event.`;
+  const R3 = (IDX || []).filter((x) => x.replay !== false), reps = R3.length;
+  if (reps) el.querySelector("[data-tr=reps]").innerHTML = `<b>${reps.toLocaleString()}</b><span>streamed Override matches rebuilt in 3D, from ${new Set(R3.map((x) => x.event)).size} events.</span>`;
 }
 function planOdds(me, partner, op) {
   const r = [me, partner, ...op].map(seasonRating); if (r.some((x) => x == null)) return null;
@@ -2133,14 +2146,35 @@ function matchBrief(me, partner, op) {
   try { callSheet(me, partner, op); scorePlan(me, partner, op); } catch { return ""; }
   return planBrief(`<a class="more" href="#plan-${esc([me, partner, ...op].join("-"))}">The full plan, with the numbers behind each line</a>`);
 }
+/* A plan line read in the seconds before a match: the decision in bold, the reason after it in a quieter colour.
+   Splits at the first colon outside brackets (within the first 90 characters), else after the first sentence;
+   brackets in the decision move to the reason, so the bold part stays a short command. */
+function doWhy(v) {
+  let d = 0, cut = -1, stop = -1;
+  for (let i = 0; i < v.length; i++) {
+    const c = v[i];
+    if (c === "(") d++; else if (c === ")") d = Math.max(0, d - 1);
+    else if (!d && c === ":" && !/\d/.test(v[i + 1] || "") && i < 90 && cut < 0) { cut = i; break; }
+    else if (!d && c === "." && v[i + 1] === " " && stop < 0) stop = i;
+  }
+  let head, tail;
+  if (cut >= 0) { head = v.slice(0, cut); tail = v.slice(cut + 1).trim(); }
+  else if (stop >= 0) { head = v.slice(0, stop + 1); tail = v.slice(stop + 1).trim(); }
+  else return `<b class="do">${v}</b>`;
+  const br = head.match(/\s*\([^)]*\)/g) || [];
+  head = br.reduce((h, b) => h.replace(b, ""), head).trim();
+  if (br.length) tail = br.map((b) => b.trim().replace(/^\(|\)$/g, "").replace(/^./, (c) => c.toUpperCase())).join(". ") + ". " + tail.replace(/^./, (c) => c.toUpperCase());
+  else tail = tail.replace(/^./, (c) => c.toUpperCase());
+  return `<b class="do">${head}</b> <span class="why">${tail}</span>`;
+}
 function planBrief(note) {
   const T = (PB.tog || []).filter((t) => t.lvl >= 0).sort((a, b) => b.lvl - a.lvl || b.halves - a.halves), best = T[0];
   const tog = !T.length ? `Count the yellow halves in each of their quadrants at 0:45: ${PB.need || 3} or more and that Toggle is worth a trip.`
     : best.lvl >= 2 ? `Go for ${best.label}: about ${(Math.round(best.halves * 10) / 10)} ${Math.round(best.halves * 10) === 10 ? "yellow half usually rides" : "yellow halves usually ride"} on it. ${{ early: "Go as early as 0:45; they rarely take one back.", late: "Go in the last 25 seconds, since they take Toggles back.", mid: "Decide at 0:45 and be on it by 0:30." }[PB.when || "mid"]}`
     : best.lvl === 1 ? `Go for ${best.label} only if you count ${PB.need} or more yellow halves there at 0:45. ${{ early: "If you do, go right away; they rarely take one back.", late: "If you do, go in the last 25 seconds, since they take Toggles back.", mid: "If you do, be on it by 0:30." }[PB.when || "mid"]}`
     : `Their Toggles usually aren't worth a trip (too few yellow halves). Keep scoring unless you count ${PB.need} or more at 0:45.`;
-  const rows = [["Auton", PB.auton], ["Score", PB.show], ["Their Toggles", tog], ["Their scorer", PB.who], ["Your Toggles", PB.mine], ["Last seconds", "Into the Midfield in the last 5 to 2 seconds. Hands off every Toggle for the last 3."]].filter(([, v]) => v);
-  return `<div class="gp-brief"><h4>The plan</h4><ol>${rows.map(([k, v]) => `<li><b>${k}</b><span>${v}</span></li>`).join("")}</ol><p class="role">${note || 'Each line comes from the cards below; open "Show the numbers" on any card for where it comes from.'}</p></div>`;
+  const rows = [["Auton", PB.auton], ["Score", PB.show], ["Their Toggles", tog], ["Their scorer", PB.who], ["Your Toggles", PB.mine], ["Last seconds", "Into the Midfield at 0:05: get there in the last 5 to 2 seconds, and hands off every Toggle for the last 3."]].filter(([, v]) => v);
+  return `<div class="gp-brief"><h4>The plan</h4><ol>${rows.map(([k, v]) => `<li><b>${k}</b><span>${doWhy(v)}</span></li>`).join("")}</ol><p class="role">${note || 'Each line comes from the cards below; open "Show the numbers" on any card for where it comes from.'}</p></div>`;
 }
 document.addEventListener("click", (e) => { if (!e.target.closest('[data-uses="pick"]')) return; let k = 0; const go = () => { const el = document.getElementById("pick-list"); if (el && el.offsetParent) el.scrollIntoView({ behavior: "auto" }); else if (k++ < 20) setTimeout(go, 150); }; setTimeout(go, 200); });
 document.addEventListener("click", (e) => { const b = e.target.closest(".why-btn"); if (!b) return; const c = b.closest(".gp-card"); const on = c.classList.toggle("why"); b.setAttribute("aria-expanded", on); b.textContent = on ? "Hide the numbers" : "Show the numbers"; });

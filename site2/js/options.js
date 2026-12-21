@@ -68,7 +68,7 @@ reg("prep", "b", {
       const link = (i) => `<button type="button" class="lnk" data-goto="pm-${i}">${esc(shortM(mine[i].m))}</button>`;
       const extra = `<div class="meets">${w.length ? `<span>With you in ${w.map(link).join(", ")}</span>` : ""}${a.length ? `<span>Against you in ${a.map(link).join(", ")}</span>` : ""}</div>`;
       return cardOnce(n, side, ev, me, extra); }).join("");
-    return `<div class="pm-sec"><h4 class="disp" style="font-size:34px;margin:30px 0 4px">${esc(me)}'s matches</h4>${V.jumpStrip(mine, me)}${PLAN_NOTE}${matchesHtml}</div>
+    return `<div class="pm-sec"><h4 class="disp" style="font-size:34px;margin:30px 0 4px">${esc(me)}'s matches</h4>${V.jumpStrip(mine, me)}${matchesHtml}</div>
       <div class="pm-sec"><h4 class="disp" style="font-size:34px;margin:40px 0 4px">Who you'll meet</h4>
       <p class="scout-note">Every partner and opponent once, in the order you meet them.</p><div class="pm-grid know">${cards}</div></div>`;
   },
@@ -102,7 +102,7 @@ reg("prep", "c", {
     const next = last + 1 < mine.length ? last + 1 : -1;
     pcState = { ev, me, mine, i: next >= 0 ? next : 0, next };
     return `<div class="pm-sec"><h4 class="disp" style="font-size:34px;margin:30px 0 4px">${esc(me)}'s matches</h4>
-      <nav class="pm-jump pc-tabs" role="tablist" aria-label="Your matches">${pcTabs()}</nav>${PLAN_NOTE}<div id="pc-panel">${pcPanel()}</div></div>`;
+      <nav class="pm-jump pc-tabs" role="tablist" aria-label="Your matches">${pcTabs()}</nav><div id="pc-panel">${pcPanel()}</div></div>`;
   },
 });
 document.addEventListener("click", (e) => {
@@ -403,6 +403,7 @@ css.textContent = `
 .fold > summary span{color:var(--mute);font-size:14px}
 .fold > summary:focus-visible{outline:2px solid var(--gold);border-radius:20px}
 .fold-body{padding:0 18px 18px}
+@media(min-width:900px){.fold{margin-top:8px}.fold > summary{display:flex;align-items:baseline;gap:18px;padding:14px 20px}.fold > summary b{display:block;flex:none}.fold > summary b::after{content:none}.fold > summary span{flex:1;font-size:15px}.fold > summary::after{content:"+";color:var(--mute);font:500 22px Geist,sans-serif;margin-left:auto}.fold[open] > summary::after{content:"–"}.fold-body{padding:0 20px 20px}}
 .fold-body > .rep-sec{margin-top:0;padding:0;border:0;background:none}
 .fold-body > .rep-sec > div:first-child > h4:first-child,.fold-body > .rep-sec > h4:first-child{display:none}
 .fold-body .off{margin:0}
