@@ -142,17 +142,36 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
     return { e, m };
   });
   const FLIP_SHOW = 2.6;
-  // Toggle colours through the match, where the camera reads that wall reliably (data: R.toggles)
-  // A wall's first reading that comes soon after driver control starts, with no flip seen before it, was almost
-  // always set in autonomous (the camera's view of a wall is often blocked early on), so show it from the end of
-  // autonomous. A Toggle we have no reading for yet is drawn grey: unknown, not "nobody toggled it".
+  // Toggle colours through the match (data: R.toggles, the camera's readings of each wall), with the flips it saw
+  // (a robot touching the Toggle as it changed) merged in. The readings only settle once robots move away from a
+  // Toggle, so on their own they can show a change many seconds late; a seen flip is the moment it happened, so the
+  // colour changes there, and a later reading that only confirms it is dropped. A wall the camera never read
+  // steadily still gets its seen flips. A wall's first reading, with no flip seen before it: if it shows that
+  // wall's own alliance colour it was set in autonomous (only that alliance can reach it then), so show it from the
+  // end of autonomous however late the camera first got a clear look; other first readings, only if they come
+  // soon after driver control starts. A Toggle we have no reading for yet is grey: unknown, not untouched.
   const DRV0 = R.driver ?? 15, AEND = R.auton_seen === false ? DRV0 : 15;
-  const TS_ = Object.fromEntries(Object.entries(R.toggles || {}).map(([q, ser]) => {
-    if (!ser.length) return [q, ser];
-    const [t0, c0] = ser[0];
-    const flipBefore = R.events.some((e) => e.type === "flip" && e.q === q && e.t < t0);
-    return [q, t0 > AEND && t0 <= DRV0 + 15 && !flipBefore && c0 !== "split" ? [[AEND, c0], ...ser] : ser];
-  }));
+  const HOME = { S: "red", W: "red", N: "blue", E: "blue" };
+  const seenFlips = R.events.filter((e) => e.type === "flip" && TOG[e.q] && (e.to === "red" || e.to === "blue" || e.to === "yellow"));
+  const TS_ = {};
+  for (const q of new Set([...Object.keys(R.toggles || {}), ...seenFlips.map((e) => e.q)])) {
+    let ser = (R.toggles?.[q] || []).map(([t, c]) => [t, c]);
+    if (ser.length) {
+      const [f0, c0] = ser[0], flipBefore = seenFlips.some((e) => e.q === q && e.t < f0);
+      if (f0 > AEND && !flipBefore && c0 !== "split" && (c0 === HOME[q] || f0 <= DRV0 + 15)) ser.unshift([AEND, c0]);
+    }
+    for (const e of seenFlips.filter((x) => x.q === q)) {
+      const before = ser.filter(([t]) => t <= e.t).pop();
+      if (before && before[1] === e.to) continue;
+      // drop readings that only confirm this flip, up to the next different colour
+      const after = ser.filter(([t]) => t > e.t), nxt = after.findIndex(([, c]) => c !== e.to);
+      const confirm = new Set((nxt < 0 ? after : after.slice(0, nxt)).filter(([t]) => t - e.t <= 25));
+      ser = ser.filter((x) => !confirm.has(x));
+      ser.push([e.t, e.to]); ser.sort((x, y) => x[0] - y[0]);
+    }
+    ser = ser.filter((x, i) => !i || x[1] !== ser[i - 1][1]);
+    if (ser.length) TS_[q] = ser;
+  }
   const COLS = { red: 0xff4550, blue: 0x4c86ff, yellow: 0xf2c230, split: 0x6d675e };
   const stateBars = Object.entries(TS_).filter(([q]) => TOG[q]).map(([q, ser]) => {
     const m = new THREE.Mesh(barGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
