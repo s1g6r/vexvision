@@ -266,8 +266,8 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
     togEl.innerHTML = `<div class="rt-head"><b>Toggles and Midfield</b><span>Whose colour each Toggle showed (a notch marks a steal), and who had more robots in the Midfield.</span></div>` + togRows.map(([q, ser]) => `<div class="rt-row"><span class="rt-k"><i class="${WALL[q][0]}"></i>${WALL[q][0] === "red" ? "Red's" : "Blue's"} ${WALL[q][1]} Toggle</span><div class="rt-bar" data-q="${q}">${seg(ser)}${steals(q, ser)}<span class="rt-play"></span></div></div>`).join("") + midRow + unreadNote;
     stealList.sort((a, b) => a.tt - b.tt);
     if (stealList.length) togEl.insertAdjacentHTML("beforeend", `<div class="rt-steals">${stealList.map(({ tt, q, who }) => `<button type="button" class="rt-jump" data-t="${tt}"><b>${mmss2(clockOf(tt))}</b> ${who ? esc(who) : `${q === "N" || q === "E" ? "Red" : "Blue"}`} took ${WALL[q][0] === "red" ? "Red's" : "Blue's"} ${WALL[q][1]} Toggle</button>`).join("")}</div>`);
-    togEl.querySelectorAll(".rt-jump").forEach((b) => b.addEventListener("click", () => { t = Math.max(t0, +b.dataset.t - 4); setPlaying(true); }));
-    togEl.querySelectorAll(".rt-bar").forEach((b) => b.addEventListener("click", (ev) => { const r = b.getBoundingClientRect(); t = t0 + ((ev.clientX - r.left) / r.width) * span; }));
+    togEl.querySelectorAll(".rt-jump").forEach((b) => b.addEventListener("click", () => jumpTo(Math.max(t0, +b.dataset.t - 4), true)));
+    togEl.querySelectorAll(".rt-bar").forEach((b) => b.addEventListener("click", (ev) => { const r = b.getBoundingClientRect(); jumpTo(t0 + ((ev.clientX - r.left) / r.width) * span); }));
   }
   // Pins scored: every time a Goal's stack grew, the robot that was at it gets the credit (data/scoring.json)
   const scEl = $(".rp-score"), SCN = { r: "red", b: "blue", y: "yellow" };
@@ -282,8 +282,8 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
       ${["red", "blue"].map((sd) => `<div class="rt-row"><span class="rt-k"><i class="${sd}"></i>${sd === "red" ? "Red" : "Blue"} alliance</span><div class="rt-bar sc-bar">${dots(sd)}<span class="rt-play"></span></div></div>`).join("")}
       <p class="sc-tally" aria-live="off"></p>
       ${big.length ? `<div class="rt-steals">${big.map((e) => `<button type="button" class="rt-jump" data-t="${e.tt}"><b>${clockOf2(e.c)}</b> ${esc(e.team)} adds ${e.h >= 1.5 ? Math.round(e.h) : "a"} ${SCN[e.col]} ${e.h >= 1.5 ? "halves" : "half"}</button>`).join("")}</div>` : ""}` : "";
-    scEl.querySelectorAll(".rt-jump").forEach((b) => b.addEventListener("click", () => { t = Math.max(t0, +b.dataset.t - 5); setPlaying(true); }));
-    scEl.querySelectorAll(".rt-bar").forEach((b) => b.addEventListener("click", (ev) => { const r = b.getBoundingClientRect(); t = t0 + ((ev.clientX - r.left) / r.width) * span; }));
+    scEl.querySelectorAll(".rt-jump").forEach((b) => b.addEventListener("click", () => jumpTo(Math.max(t0, +b.dataset.t - 5), true)));
+    scEl.querySelectorAll(".rt-bar").forEach((b) => b.addEventListener("click", (ev) => { const r = b.getBoundingClientRect(); jumpTo(t0 + ((ev.clientX - r.left) / r.width) * span); }));
   }
   const scTally = scEl ? scEl.querySelector(".sc-tally") : null;
   let scLast = "";
@@ -331,8 +331,10 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
   let t = start != null ? clamp(start, t0, t1) : Math.max(t0, -1), playing = false, speed = 1, last = 0, visible = false, started = false;
   const play = $(".rp-play");
   function setPlaying(p) { playing = p; play.textContent = p ? "Pause" : "Play"; }
+  // jumping to a moment: with the real video showing, move the video there (the data follows its clock)
+  function jumpTo(x, go = false) { t = x; if (vid?.seek) vid.seek(x + vid.off, go); else if (go) setPlaying(true); }
   play.addEventListener("click", () => { if (t >= t1 - 0.05) t = t0; setPlaying(!playing); });
-  range.addEventListener("input", () => { t = +range.value; });
+  range.addEventListener("input", () => jumpTo(+range.value));
   root.querySelectorAll(".rp-speed button").forEach((b) => b.addEventListener("click", () => {
     speed = +b.dataset.s; root.querySelectorAll(".rp-speed button").forEach((x) => x.setAttribute("aria-pressed", x === b));
   }));
@@ -356,15 +358,21 @@ export async function mountReplay(root, url, { reduced = false, autoplay = false
   function setVideo(v) {
     vid = v;
     if (!v) return;
-    v.el.innerHTML = `<div class="vo-tags">${robots.map((r) => `<div class="vo-tag ${r.side}"><b>${esc(r.label)}<span class="tg">Toggled</span></b></div>`).join("")}</div>
-      <div class="vo-hud"><div class="vo-togs">${["S", "W", "N", "E"].map((q) => `<span data-q="${q}"><i></i>${WALLN[q]}</span>`).join("")}</div><div class="vo-mid"></div></div><div class="vo-toast" hidden></div>`;
-    v.tags = [...v.el.querySelectorAll(".vo-tag")]; v.chips = Object.fromEntries([...v.el.querySelectorAll(".vo-togs span")].map((e) => [e.dataset.q, e]));
-    v.mid = v.el.querySelector(".vo-mid"); v.toast = v.el.querySelector(".vo-toast"); v.key = "";
+    v.el.innerHTML = `<div class="vo-tags">${robots.map((r) => `<div class="vo-tag ${r.side}"><b>${esc(r.label)}<span class="tg">Toggled</span></b></div>`).join("")}</div>`;
+    const box = v.el.parentElement; box.querySelectorAll(".vo-hud,.vo-toast").forEach((e) => e.remove());
+    box.insertAdjacentHTML("beforeend", `<div class="vo-hud" aria-hidden="true"><div class="vo-togs">${["S", "W", "N", "E"].map((q) => `<span data-q="${q}"><i></i>${WALLN[q]}</span>`).join("")}</div><div class="vo-mid"></div></div><div class="vo-toast" aria-live="polite" hidden></div>`);
+    v.tags = [...v.el.querySelectorAll(".vo-tag")]; v.chips = Object.fromEntries([...box.querySelectorAll(".vo-togs span")].map((e) => [e.dataset.q, e]));
+    v.hud = box.querySelector(".vo-hud"); v.mid = box.querySelector(".vo-mid"); v.toast = box.querySelector(".vo-toast"); v.key = "";
     setPlaying(false);
   }
   function videoOverlay(flipping) {
     const box = vid.el.parentElement, W = box.clientWidth, H = box.clientHeight, vw = Math.min(W, H * 16 / 9), vh = vw * 9 / 16;
     Object.assign(vid.el.style, { width: `${vw}px`, height: `${vh}px`, left: `${(W - vw) / 2}px`, top: `${(H - vh) / 2}px` });
+    // the strip and the steal banner: in the black space below / above the video when there is room (phones),
+    // otherwise inside the video's top corner
+    const room = (H - vh) / 2 >= 56;
+    Object.assign(vid.hud.style, room ? { left: "10px", top: `${(H + vh) / 2 + 10}px`, right: "10px" } : { left: `${(W - vw) / 2 + 10}px`, top: `${(H - vh) / 2 + 10}px`, right: "" });
+    vid.toast.style.top = room ? `${Math.max(8, (H - vh) / 2 - 44)}px` : `${(H - vh) / 2 + 44}px`;
     const c = camAt(R.cams, t);
     helper.position.set(...c[1]); helper.quaternion.set(...c[2]); helper.fov = (2 * Math.atan(360 / c[3]) * 180) / Math.PI; helper.updateProjectionMatrix(); helper.updateMatrixWorld();
     robots.forEach((r, i) => {

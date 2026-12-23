@@ -2425,7 +2425,7 @@ let ytPlayer = null;
 function showReal(on) {
   const box = rpRoot.querySelector(".rp-yt"), b = rpRoot.querySelector(".rp-real");
   if (!box || !b) return;
-  const wrap = rpRoot.querySelector(".rp-wrap"); wrap?.classList.toggle("real", !!on);
+  const wrap = rpRoot.querySelector(".rp-wrap"); wrap?.classList.toggle("real", !!on); rpRoot.classList.toggle("vmode", !!on);
   if (!on) { current?.setVideo?.(null); try { ytPlayer?.destroy?.(); } catch {} ytPlayer = null; box.hidden = true; box.innerHTML = ""; b.setAttribute("aria-pressed", "false"); b.textContent = "Video with data"; return; }
   const [vid, s0] = JSON.parse(b.dataset.yt);
   const off = current?.videoOffset ?? s0 + 3, at = Math.max(0, Math.round(off + (current?.t ?? 0)));
@@ -2435,7 +2435,8 @@ function showReal(on) {
   const vo = box.querySelector(".rp-vo"), frame = box.querySelector("iframe"), mine = frame;
   let last = at, lastAt = performance.now(), playingV = true;
   // until the player API answers, guess the clock from the start time
-  current?.setVideo?.({ off, el: vo, get: () => (playingV ? last + (performance.now() - lastAt) / 1000 : last) });
+  current?.setVideo?.({ off, el: vo, get: () => (playingV ? last + (performance.now() - lastAt) / 1000 : last),
+    seek: (sec, go) => { last = Math.max(0, sec); lastAt = performance.now(); try { ytPlayer?.seekTo?.(last, true); if (go) ytPlayer?.playVideo?.(); } catch {} } });
   loadYT().then((YT) => {
     if (box.querySelector("iframe") !== mine) return;
     ytPlayer = new YT.Player(frame, { events: {
