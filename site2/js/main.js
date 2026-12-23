@@ -654,14 +654,21 @@ function autonGoals(n) {
   return { start: st.start, goals: new Set(all.map((p) => GKEY[p])), moved: st.moved_m };
 }
 const ORD = ["usual", "second", "third", "fourth", "fifth"];
+const CK_CACHE = new Map();
+function routeCheck(me, other) {   // usual pair: closest distance and time; a clear pair of routes each run twice, if any
+  const key = me + "|" + other; if (CK_CACHE.has(key)) return CK_CACHE.get(key);
+  const A = teamRoutes(me), B = teamRoutes(other); if (!A.length || !B.length) { CK_CACHE.set(key, null); return null; }
+  const c = closest(A[0].path, B[0].path), clear = (x) => x.d >= 1 && x.start >= 0.6;
+  let alt = null;
+  if (!clear(c)) A.forEach((a, i) => B.forEach((b, j) => { if ((!i && !j) || a.count < 2 || b.count < 2) return; const x = closest(a.path, b.path); const use = Math.min(a.count, b.count); if (clear(x) && (!alt || use > alt.use || (use === alt.use && x.d > alt.x.d))) alt = { i, j, x, use }; }));
+  const r = { c, clear: clear(c), bad: c.d < 0.6 || c.start < 0.6, start: c.start < 0.6, alt };
+  CK_CACHE.set(key, r); return r;
+}
 function routeClash(me, other) {
   if (!rmHave(me) || !rmHave(other)) return null;
-  const A = teamRoutes(me), B = teamRoutes(other); if (!A.length || !B.length) return null;
-  const c = closest(A[0].path, B[0].path), m = (d) => (Math.round(d * 10) / 10).toFixed(1);
-  const clear = (x) => x.d >= 1 && x.start >= 0.6;
-  if (clear(c)) return `Your usual autons don't overlap: they stay at least ${m(c.d)} m apart.`;
-  let alt = null;
-  A.forEach((a, i) => B.forEach((b, j) => { if ((!i && !j) || a.count < 2 || b.count < 2) return; const x = closest(a.path, b.path); const use = Math.min(a.count, b.count); if (clear(x) && (!alt || use > alt.use || (use === alt.use && x.d > alt.x.d))) alt = { i, j, x, use }; }));
+  const R = routeCheck(me, other); if (!R) return null;
+  const { c, alt } = R, m = (d) => (Math.round(d * 10) / 10).toFixed(1);
+  if (R.clear) return `Your usual autons don't overlap: they stay at least ${m(c.d)} m apart.`;
   const altTxt = alt ? ` Clear instead: ${esc(me)}'s ${ORD[alt.i] || "other"} auton with ${esc(other)}'s ${ORD[alt.j] || "other"} one (${m(alt.x.d)} m apart at the closest).` : " No other pair of routes they've each run twice stays clear, so agree who waits.";
   if (c.start < 0.6) return `Both autons start in the same spot.${altTxt}`;
   if (c.d < 0.6) return `Both autons come within ${m(c.d)} m of each other ${c.t.toFixed(1)} s in: a likely collision.${altTxt}`;
@@ -840,8 +847,11 @@ function pickFit(me, n) {
   if (!a || !b) return null;
   // either most-run auton ran only once: the auton part is a first read, not a habit
   const thin = [me, n].some((x) => (REP[x]?.sections?.auton?.routes?.[0]?.count ?? 0) < 2) ? " (autons not settled yet)" : "";
-  if (a.start === b.start) return { ok: false, text: "Same start tile" + thin };
-  if (a.moved >= 0.6 && b.moved >= 0.6 && [...a.goals].some((g) => b.goals.has(g))) return { ok: false, text: "Same auton Goals" + thin };
+  // with both teams' tracked routes loaded: how close their usual autons actually get (the Auton clock's check)
+  const ck = rmHave(me) && rmHave(n) ? routeCheck(me, n) : null;
+  if (ck && ck.bad && !ck.alt) return { ok: false, text: (ck.start ? "Same start spot" : "Autons collide") + thin };
+  if (!ck && a.start === b.start) return { ok: false, text: "Same start tile" + thin };
+  if (!ck && a.moved >= 0.6 && b.moved >= 0.6 && [...a.goals].some((g) => b.goals.has(g))) return { ok: false, text: "Same auton Goals" + thin };
   const tm = togTrips(me), tn = togTrips(n);
   const tog = tm != null && tn != null ? (tn >= 2 && tm < 1.8 ? " · goes for Toggles while you score" : tn < 1 && tm < 1 ? " · neither of you goes for Toggles" : "") : "";
   const parkRate = (x) => { const F = REP[x]?.sections?.fight; return F && F.n >= 4 ? (F.ends?.mid || 0) / F.n : null; };
