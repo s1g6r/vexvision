@@ -644,6 +644,20 @@ function autonGoals(n) {
   const st = r.steps, all = [...st.stops.map(([, p]) => p), st.end].filter((p) => GKEY[p]);
   return { start: st.start, goals: new Set(all.map((p) => GKEY[p])), moved: st.moved_m };
 }
+const ORD = ["usual", "second", "third", "fourth", "fifth"];
+function routeClash(me, other) {
+  if (!rmHave(me) || !rmHave(other)) return null;
+  const A = teamRoutes(me), B = teamRoutes(other); if (!A.length || !B.length) return null;
+  const c = closest(A[0].path, B[0].path), m = (d) => (Math.round(d * 10) / 10).toFixed(1);
+  const clear = (x) => x.d >= 1 && x.start >= 0.6;
+  if (clear(c)) return `Your usual autons don't overlap: they stay at least ${m(c.d)} m apart.`;
+  let alt = null;
+  A.forEach((a, i) => B.forEach((b, j) => { if ((!i && !j) || a.count < 2 || b.count < 2) return; const x = closest(a.path, b.path); const use = Math.min(a.count, b.count); if (clear(x) && (!alt || use > alt.use || (use === alt.use && x.d > alt.x.d))) alt = { i, j, x, use }; }));
+  const altTxt = alt ? ` Clear instead: ${esc(me)}'s ${ORD[alt.i] || "other"} auton with ${esc(other)}'s ${ORD[alt.j] || "other"} one (${m(alt.x.d)} m apart at the closest).` : " No other pair of routes they've each run twice stays clear, so agree who waits.";
+  if (c.start < 0.6) return `Both autons start in the same spot.${altTxt}`;
+  if (c.d < 0.6) return `Both autons come within ${m(c.d)} m of each other ${c.t.toFixed(1)} s in: a likely collision.${altTxt}`;
+  return `Both autons pass within ${m(c.d)} m ${c.t.toFixed(1)} s in: close, so check the timing.${alt ? altTxt : ""}`;
+}
 function autonClash(me, other, partner) {
   const a = autonGoals(me), b = autonGoals(other);
   if (!a || !b || a.moved < 0.6 || b.moved < 0.6) return null;
@@ -653,6 +667,10 @@ function autonClash(me, other, partner) {
   const q = once.length ? ` (${once.map(why).join("; ")})` : "";
   if (partner) {
     if (a.start === b.start) return `Both autons start at ${a.start.replace(/^its own /, "your own ")}${q}. Agree on who takes that tile.`;
+    // with both teams' tracked routes loaded, say how close the usual routes actually get (the Auton clock's check),
+    // and if they'd collide, which pair of their other routes stays clear
+    const ck = routeClash(me, other);
+    if (ck) return ck + q;
     const both = [...a.goals].filter((g) => b.goals.has(g));
     return both.length ? `Both autons go to ${both.map(shortGoal).join(" and ")}${q}. Check they don't collide.` : `Your autons don't overlap${q}.`;
   }
@@ -1527,7 +1545,7 @@ function autonRow(me, partner, op) {
   PB.auton = us - them >= 0.15 ? `Run your best routine: your alliance wins the bonus more often (${pct(us)} to ${pct(them)}).`
     : them - us >= 0.15 ? `Play it safe and set both your Toggles: they win the bonus more often (${pct(them)} to ${pct(us)}).` : `About even on the bonus (${pct(us)} to ${pct(them)}): run the routine that runs cleanest.`;
   // named, not "you": a plan link sent to the partner team reads right for them too
-  { const c = autonClash(me, partner, true); if (c && !/don't overlap/.test(c)) PB.auton += ` ${c.replace(/^Both autons start/, `${me} and ${partner} both start`).replace(/^Both autons go/, `${me} and ${partner} both go`).replace(/your own /g, "your alliance's ").replace(/\byour (?!alliance)/g, "your alliance's ").replace("Check they don't collide", "Check they won't collide")}`; }
+  { const c = autonClash(me, partner, true); if (c && !/don't overlap/.test(c)) PB.auton += ` ${c.replace(/^Both autons start/, `${me} and ${partner} both start`).replace(/^Both autons go/, `${me} and ${partner} both go`).replace(/^Both autons (come|pass)/, `${me}'s and ${partner}'s usual autons $1`).replace(/your own /g, "your alliance's ").replace(/\byour (?!alliance)/g, "your alliance's ").replace("Check they don't collide", "Check they won't collide")}`; }
   const say = us - them >= 0.15 ? "Your autons win the bonus more often. Run your best routine and don't take risks for it."
     : them - us >= 0.15 ? "Their autons win the bonus more often. Don't chase it: a safe routine that sets both your Toggles is worth more than a risky one that loses the bonus anyway."
     : "About even on the bonus, so it comes down to which autons run clean on the day.";
