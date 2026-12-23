@@ -96,7 +96,7 @@ function loadStats(teams) {
     .catch(() => { TS_TRIED[t] = Date.now(); delete TS_P[t]; RM_MISS.add(t); RM_FAIL[t] = Date.now(); }))));
 }
 const haveStats = (teams) => teams.every((t) => !t || (t in TS_TRIED && (TS_TRIED[t] === true || Date.now() - TS_TRIED[t] < 30e3)));
-const viewOf0 = (h) => (/^(plan(-|$)|event-|prep$|team-|report-|compare-|teams$|result$)/.test(h) ? "" : "3d");   // front page, replay, Read a frame
+const viewOf0 = (h) => (/^(plan(-|$)|event-|prep$|team-|report-|compare-|teams$|result$|labs$)/.test(h) ? "" : "3d");   // front page, replay, Read a frame
 const viewOfEarly = (h) => (/^(team-|report-|compare-|teams$|result$)/.test(h) ? "teams" : "");
 const haveMatches = (teams) => teams.every((t) => !t || !REP[t] || rmHave(t));
 function matchesOf(t) {
@@ -301,7 +301,14 @@ let sMode = "photo", sIndex = 1;
 // compete with the scouting data when the site opens on another page
 let readSeen = false, s3d = false;   // s3d: the 3D library is in, so Read a frame's 3D view can be built
 const readImg = (img, src) => { if (readSeen) img.src = src; else img.dataset.lazySrc = src; };
+let readIO = null;
 function revealRead() {
+  // in Labs, Read a frame sits at the bottom: wait until it's nearly on screen, so its photos and the 3D library don't
+  // hold up the tools above it on slow wifi
+  if (!readSeen && location.hash !== "#read" && "IntersectionObserver" in window) {
+    if (!readIO) { readIO = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { readIO.disconnect(); readIO = "done"; revealRead(); } }, { rootMargin: "600px 0px" }); readIO.observe(document.getElementById("read")); }
+    if (readIO !== "done") return;
+  }
   const first = !readSeen; readSeen = true;
   document.querySelectorAll("#read img[data-lazy-src]").forEach((i) => { i.src = i.dataset.lazySrc; delete i.dataset.lazySrc; });
   if (first) ensure3D().then(() => { s3d = true; pickMatch(sIndex); });   // builds the 3D view and puts the chosen frame on it
@@ -592,7 +599,9 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "h-start-in") document.querySelector("[data-start-save]")?.click(); });
 // the 3D library: right away on the pages that show 3D, otherwise a few seconds after the scouting data, ready for later
-if (viewOf0(decodeURIComponent(location.hash.slice(1))) === "3d") ensure3D(); else P_REP.then(() => setTimeout(ensure3D, 3000));
+// (warming it up only once the page's own per-team files have landed, so it never competes with them on slow wifi)
+const settled = async () => { for (let i = 0; i < 6; i++) { const p = [...Object.values(RM_P), ...Object.values(TS_P)]; await Promise.allSettled(p); await new Promise((r) => setTimeout(r, 1500)); if ([...Object.values(RM_P), ...Object.values(TS_P)].length === p.length) return; } };
+if (viewOf0(decodeURIComponent(location.hash.slice(1))) === "3d") ensure3D(); else P_REP.then(() => new Promise((r) => setTimeout(r, 3000))).then(settled).then(ensure3D);
 // start the per-team match files for the page being opened as soon as the reports land, instead of after the rest of
 // the page has been set up (registered before the main reports handler, so REP isn't filled yet: pass the reports)
 P_REP.then((r) => {

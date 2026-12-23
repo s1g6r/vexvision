@@ -21,7 +21,7 @@
      elsewhere main.js fetches it a few seconds after the scouting data -->
 <script>window.__pre3d=function(){if(window.__pre3dDone)return;window.__pre3dDone=1;["js/field3d.js","js/vendor/three.module.js","js/vendor/three.core.js","js/replay.js"].forEach(function(u){var l=document.createElement("link");l.rel="modulepreload";l.href=u;document.head.appendChild(l)})};
 /* Read a frame: at once. The front page: once its photo has loaded (the inline script after the photo), so the photo isn't sharing the line */
-if(/^(read|labs)$/.test(decodeURIComponent(location.hash.slice(1))))window.__pre3d();</script>
+if(/^read$/.test(decodeURIComponent(location.hash.slice(1))))window.__pre3d();</script>
 <!-- the data files start with the page (main.js fetches the same URLs). On the front page the big hero photo is what
      people see first, so the data goes at low priority there and the photo gets the line. A team page also preloads that
      team's own two small files (its match detail and stats) -->
