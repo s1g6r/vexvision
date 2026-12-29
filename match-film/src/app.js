@@ -96,7 +96,7 @@ const TOGI = { N: 0, W: 1, S: 2, E: 3 }, quads = {}; for (const q in TOGI) { con
 const ANG = { r: 0, b: Math.PI * 2 / 3, y: Math.PI * 4 / 3 }, QC = { r: new THREE.Color("#ff2a22"), b: new THREE.Color("#1f66ff"), y: new THREE.Color("#ffc23a") };
 
 /* ---------- post ---------- */
-const comp = new EffectComposer(R, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); comp.addPass(new RenderPass(S, cam)); const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.42, 0.75, 0.9); comp.addPass(bloom);
+const comp = new EffectComposer(R, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: phone ? 2 : 4 })); comp.addPass(new RenderPass(S, cam)); const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.42, 0.75, 0.9); comp.addPass(bloom);
 const fin = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uA: { value: 1 }, uF: { value: 0.0004 }, uE: { value: 1 } }, vertexShader: "varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}",
   fragmentShader: "varying vec2 u;uniform sampler2D tDiffuse;uniform float uT,uA,uF,uE;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}void main(){vec2 d=u-.5;float r=dot(d,d);vec2 o=d*r*uF*14.;vec3 c=vec3(texture2D(tDiffuse,u+o).r,texture2D(tDiffuse,u).g,texture2D(tDiffuse,u-o).b);c*=uE*(1.-.55*smoothstep(.12,.62,r*1.35));c=aces(c);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));c+=(h(u*vec2(917.,613.)+uT)-.5)*.032;gl_FragColor=vec4(c,1.);}" }); comp.addPass(fin);
 
@@ -177,15 +177,16 @@ function place(p, now) {
 }
 /* ---------- the clockwork ---------- */
 const mouse = { x: 0, y: 0, tx: 0, ty: 0 }; if (!phone) addEventListener("pointermove", (e) => { mouse.tx = e.clientX / innerWidth - 0.5; mouse.ty = e.clientY / innerHeight - 0.5; });
-let dpr = Math.min(devicePixelRatio || 1, phone ? 1.6 : 1.75), P = 0, slow = 0; const run = $("#run");
+let dpr = Math.min(devicePixelRatio || 1, phone ? 1.4 : 1.75), P = 0, slow = 0; const run = $("#run");
 function size() { const s = $(".stage").getBoundingClientRect(); const w = Math.round(s.width), h = Math.round(s.height); W = w; H = h; tall = w / h < 0.95; R.setSize(Math.round(w * dpr), Math.round(h * dpr), false); comp.setPixelRatio(1); comp.setSize(Math.round(w * dpr), Math.round(h * dpr)); bloom.setSize(Math.round(w * dpr / 2), Math.round(h * dpr / 2)); dustM.uniforms.uH.value = h * dpr * 1.6; }
 const target = () => { const r = run.getBoundingClientRect(); return clamp(-r.top / (r.height - H)); };
-let last = 0, idle = 0, auto = null;
+let fps = 60, frames = 0, last = 0, idle = 0, auto = null;
 function tick(now) { requestAnimationFrame(tick); const dt = Math.min(0.1, (now - last) / 1000); const r = run.getBoundingClientRect(); if (r.bottom < 0 || document.hidden) { last = now; return; }
   if (auto) { const y = auto.y0 + (now - auto.t0) / 1000 * auto.v; if (y >= auto.y1) auto = null; else scrollTo(0, y); }
   const g = target(), moving = Math.abs(g - P) > 1e-5; if (!moving && !auto) { if (still && idle > 3) { last = now; return; } if (now - last < 30) return; } idle = moving ? 0 : idle + 1; last = now; P = still ? g : P + (g - P) * (1 - Math.exp(-7 * dt)); if (Math.abs(g - P) < 1e-5) P = g; mouse.x += (mouse.tx - mouse.x) * 0.06; mouse.y += (mouse.ty - mouse.y) * 0.06;
   const s = now / 1000; beamM.uniforms.uT.value = still ? 0 : s; dustM.uniforms.uT.value = still ? 0 : s; fin.uniforms.uT.value = still ? 0 : s % 7; place(P, now); comp.render();
-  slow += ((dt > 0.034 && moving ? 1 : 0) - slow) * 0.04; if (slow > 0.6 && dpr > 0.8) { dpr *= 0.82; slow = 0; size(); } }
+  if (moving) { fps += (1 / Math.max(dt, 0.001) - fps) * 0.03; frames++; if (frames % 20 === 0) $("#speed").textContent = `On this device it runs at about ${Math.round(fps)} pictures a second while you scroll.`; }
+  slow += ((dt > 0.034 && moving ? 1 : 0) - slow) * 0.06; if (slow > 0.5 && dpr > 0.7) { dpr *= 0.82; slow = 0; size(); } }
 const jumpTo = (p, sm2) => scrollTo({ top: run.offsetTop + p * (run.offsetHeight - H) + 1, behavior: still || !sm2 ? "auto" : "smooth" });
 $("#jump").onclick = (e) => { const b = e.target.closest("button"); if (b) { auto = null; jumpTo(+b.dataset.p, true); } };
 $("#says").onclick = (e) => { if (!e.target.closest(".go")) return; const L = run.offsetHeight - H; auto = { t0: performance.now(), y0: scrollY, y1: run.offsetTop + L - 2, v: L / 46 }; };
